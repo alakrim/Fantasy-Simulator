@@ -48,7 +48,7 @@ Ids group by their first part: `seclusion.*`, `plot.*`, `provision.*`, `death.*`
 
 ### 1.2 Running with unsaved numbers (built for you)
 
-`tools/tuning-overrides.mjs`: when the environment variable `CULTIVATION_TUNING_OVERRIDES` names a JSON file like
+`tools/tuning-overrides.mjs`: when the environment variable `SIM_TUNING_OVERRIDES` names a JSON file like
 
 ```json
 { "sim": { "seclusion.calm": 3 }, "breakthrough": { "difficulty.foundation": 30 } }

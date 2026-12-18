@@ -6,7 +6,6 @@
 // Strictly read-only: mutates nothing in `w`, not even under `w.news`.
 
 import type { Faction, Ledger, Person, World } from '../sim/types.ts';
-import { REALM_NAMES } from '../sim/types.ts';
 import { clamp, div } from '../sim/util.ts';
 import { DEFAULT_SIM_TUNING, t, type Tuning } from '../sim/tuning.ts';
 import { alive, fullName, isCloseKin } from '../sim/people.ts';
@@ -21,17 +20,16 @@ import {
   impressionOf,
   knownMarks,
   knowsPerson,
-  veiledRealm,
+  veiledRank,
 } from '../sim/news/index.ts';
 import type { NewsState } from '../sim/news/types.ts';
-// @ts-ignore: plain JavaScript modules
-import * as K from '../../tools/knowledge.mjs';
-// @ts-ignore: static solar-term calendar names (not world laws)
-import { SOLAR_TERMS } from '../../tools/laws.mjs';
 import { VOICE_CONTENT } from './content.ts';
+import { feeling } from '../sim/laws.ts';
+import { templateOf } from '../sim/knowledge.ts';
+import { rankName, topRank } from '../sim/rules.ts';
 import type { AskerView, SpeakerFrame, SpeakerSelfView, Topic, VoiceFact } from './types.ts';
 
-const STRANGER_LABEL = 'an unknown cultivator';
+const STRANGER_LABEL = 'a stranger';
 
 function surenessToCertainty(sure: string): number {
   if (sure === 'convinced') return 90;
@@ -41,7 +39,7 @@ function surenessToCertainty(sure: string): number {
 }
 
 function describeLedger(ledger: Ledger): { answer: number; sure: string; mostly: string; certainty: number } {
-  const f = K.feeling(ledger) as { answer: number; sure: string; mostly: string };
+  const f = feeling(ledger, DEFAULT_SIM_TUNING);
   return {
     answer: f.answer,
     sure: f.sure,
@@ -51,15 +49,15 @@ function describeLedger(ledger: Ledger): { answer: number; sure: string; mostly:
 }
 
 function houseName(w: World, factionId: number): string {
-  if (factionId < 0 || factionId >= w.factions.length) return 'no house (a rogue cultivator)';
+  if (factionId < 0 || factionId >= w.factions.length) return 'no house (a wanderer)';
   return w.factions[factionId].name;
 }
 
-function realmText(realm: number): string {
-  return REALM_NAMES[clamp(realm, 0, REALM_NAMES.length - 1)];
+function rankText(rank: number): string {
+  return rankName(clamp(rank, 0, topRank()));
 }
 
-/** County knowledge for `speaker`: uses faction knowledge when in a house, or local presence for a rogue. */
+/** County knowledge for `speaker`: uses faction knowledge when in a house, or local presence for a wanderer. */
 function speakerCountyKnowledge(w: World, T: Tuning, speaker: Person, countyId: number): number {
   if (countyId < 0 || countyId >= w.counties.length) return 0;
   if (speaker.faction >= 0 && speaker.faction < w.factions.length && w.factions[speaker.faction].ended < 0) {
@@ -72,7 +70,7 @@ function speakerCountyKnowledge(w: World, T: Tuning, speaker: Person, countyId: 
 
 function buildSelfView(w: World, T: Tuning, speaker: Person, sameHouse: boolean, closeKin: boolean): SpeakerSelfView {
   const hiding = hidesStrength(T, speaker);
-  const admittedRealm = hiding && !sameHouse && !closeKin ? veiledRealm(T, speaker) : speaker.realm;
+  const admittedRank = hiding && !sameHouse && !closeKin ? veiledRank(T, speaker) : speaker.rank;
   const f = speaker.faction >= 0 ? w.factions[speaker.faction] : null;
   const wants = (speaker.wants ?? []).map((aim) => ({
     kind: aim.kind,
@@ -87,10 +85,10 @@ function buildSelfView(w: World, T: Tuning, speaker: Person, sameHouse: boolean,
   return {
     id: speaker.id,
     name: fullName(speaker),
-    realm: speaker.realm,
-    realmName: realmText(speaker.realm),
-    admittedRealm,
-    admittedRealmName: realmText(admittedRealm),
+    rank: speaker.rank,
+    rankName: rankText(speaker.rank),
+    admittedRank,
+    admittedRankName: rankText(admittedRank),
     hidingStrength: hiding,
     factionId: speaker.faction,
     house: houseName(w, speaker.faction),
@@ -129,20 +127,20 @@ function buildAskerView(w: World, T: Tuning, speaker: Person, asker: Person): As
 
 function selfFacts(w: World, T: Tuning, speaker: Person, self: SpeakerSelfView, asker: AskerView): VoiceFact[] {
   const facts: VoiceFact[] = [];
-  const nextRealm = realmText(Math.min(6, self.admittedRealm + 1));
-  const lowerRealm = realmText(Math.max(1, self.admittedRealm - 1));
+  const nextRank = rankText(Math.min(6, self.admittedRank + 1));
+  const lowerRank = rankText(Math.max(1, self.admittedRank - 1));
 
   facts.push({
-    id: 'self.realm',
-    category: 'self.realm',
-    summary: `I am of the ${self.admittedRealmName} realm, belonging to ${self.house}.`,
+    id: 'self.rank',
+    category: 'self.rank',
+    summary: `I am of the ${self.admittedRankName} rank, belonging to ${self.house}.`,
     bentSummary: self.hidingStrength
-      ? `I am merely at ${lowerRealm}, keeping to myself in ${self.house}.`
-      : `I stand near the peak of ${self.admittedRealmName} — closer to ${nextRealm} than most think.`,
+      ? `I am merely at ${lowerRank}, keeping to myself in ${self.house}.`
+      : `I stand near the peak of ${self.admittedRankName} — closer to ${nextRank} than most think.`,
     source: 'own',
     certainty: 100,
     sensitive: self.hidingStrength && !asker.sameHouse && !asker.closeKin,
-    verifiable: asker.sameHouse || (!self.hidingStrength && asker.impression.apparentRealm === self.admittedRealm),
+    verifiable: asker.sameHouse || (!self.hidingStrength && asker.impression.apparentRank === self.admittedRank),
     subjectPerson: speaker.id,
     subjectFaction: speaker.faction,
     boastsStrength: true,
@@ -154,14 +152,14 @@ function selfFacts(w: World, T: Tuning, speaker: Person, self: SpeakerSelfView, 
       id: `self.want.${top.kind}`,
       category: 'self.want',
       summary: `What weighs on my mind most is ${top.label}.`,
-      bentSummary: `I only seek a quiet year of cultivation.`,
+      bentSummary: `I only seek a quiet year of training.`,
       source: 'own',
       certainty: 100,
       sensitive: top.kind === 'revenge' || top.kind === 'standing',
       verifiable: false,
       subjectPerson: speaker.id,
       subjectFaction: speaker.faction,
-      boastsStrength: top.kind === 'realm' || top.kind === 'standing',
+      boastsStrength: top.kind === 'rank' || top.kind === 'standing',
     });
   }
 
@@ -229,20 +227,20 @@ function personFacts(w: World, T: Tuning, speaker: Person, asker: Person, askerV
   if (known || inSameCounty) {
     const imp = impressionOf(w, T, speaker, target, w.year);
     const who = imp.knownName ? fullName(target) : STRANGER_LABEL;
-    const realmPhrase = imp.farBeyond
-      ? 'far beyond my realm'
-      : realmText(imp.apparentRealm);
-    const bentRealm = imp.farBeyond
+    const rankPhrase = imp.farBeyond
+      ? 'far beyond my rank'
+      : rankText(imp.apparentRank);
+    const bentRank = imp.farBeyond
       ? 'strong enough to keep clear of'
-      : realmText(clamp(imp.apparentRealm + 1, 1, 6));
+      : rankText(clamp(imp.apparentRank + 1, 1, topRank()));
 
     facts.push({
       id: `person.impression.${target.id}`,
       category: 'person.impression',
       summary: imp.glimpsedHidden
-        ? `${who} appears ${realmPhrase}, though I sensed deeper strength beneath.`
-        : `${who} is ${realmPhrase}.`,
-      bentSummary: `${who} seemed closer to ${bentRealm} than people say.`,
+        ? `${who} appears ${rankPhrase}, though I sensed deeper strength beneath.`
+        : `${who} is ${rankPhrase}.`,
+      bentSummary: `${who} seemed closer to ${bentRank} than people say.`,
       source: inSameCounty || sameHouse ? 'direct' : 'memory',
       certainty: inSameCounty || sameHouse ? 90 : 75,
       sensitive: sameHouse && hidesStrength(T, target),
@@ -419,8 +417,8 @@ function factionFacts(w: World, T: Tuning, speaker: Person, asker: Person, asker
       facts.push({
         id: `faction.shortage.${target.id}`,
         category: 'faction.weakness',
-        summary: `${target.name} is short on spirit stones this year.`,
-        bentSummary: `${target.name} has ample reserves for its cultivators.`,
+        summary: `${target.name} is short on wealth this year.`,
+        bentSummary: `${target.name} has ample reserves for its people.`,
         source: 'own',
         certainty: 95,
         sensitive: true,
@@ -433,8 +431,8 @@ function factionFacts(w: World, T: Tuning, speaker: Person, asker: Person, asker
       facts.push({
         id: `faction.stores.${target.id}`,
         category: 'faction.stores',
-        summary: `${target.name} holds about ${target.stones} spirit stones.`,
-        bentSummary: `${target.name} holds more than ${div(target.stones * t(T, 'voice.bend.storesInflatePct'), 100)} spirit stones.`,
+        summary: `${target.name} holds about ${target.wealth} wealth.`,
+        bentSummary: `${target.name} holds more than ${div(target.wealth * t(T, 'voice.bend.storesInflatePct'), 100)} wealth.`,
         source: 'own',
         certainty: 90,
         sensitive: true,
@@ -489,7 +487,7 @@ function factionFacts(w: World, T: Tuning, speaker: Person, asker: Person, asker
       facts.push({
         id: `faction.intel.${target.id}`,
         category: 'faction.intel',
-        summary: `As of year ${est.year}, we reckoned ${target.name} at roughly ${est.power} fighting strength and ${est.stones} spirit stones.`,
+        summary: `As of year ${est.year}, we reckoned ${target.name} at roughly ${est.power} fighting strength and ${est.wealth} wealth.`,
         bentSummary: `${target.name} looks far weaker than their numbers suggest — scarcely ${div(est.power * t(T, 'voice.bend.powerDownplayPct'), 100)} strength.`,
         source: 'intel',
         certainty: cert,
@@ -504,13 +502,13 @@ function factionFacts(w: World, T: Tuning, speaker: Person, asker: Person, asker
     if (speaker.faction >= 0) {
       const expert = factionKnowsExpert(w, T, speaker.faction, targetFactionId);
       if (expert.known) {
-        const expName = expert.personId >= 0 ? fullName(w.people[expert.personId]) : 'their strongest cultivator';
-        const realmPhrase = expert.farBeyond ? 'far beyond us' : realmText(expert.bestRealm);
+        const expName = expert.personId >= 0 ? fullName(w.people[expert.personId]) : 'their strongest';
+        const rankPhrase = expert.farBeyond ? 'far beyond us' : rankText(expert.bestRank);
         facts.push({
           id: `faction.expert.${target.id}`,
           category: 'faction.expert',
-          summary: `${target.name} has ${expName}, believed to be ${realmPhrase}.`,
-          bentSummary: `People exaggerate ${target.name}'s strongest cultivator.`,
+          summary: `${target.name} has ${expName}, believed to be ${rankPhrase}.`,
+          bentSummary: `People exaggerate ${target.name}'s strongest.`,
           source: expert.source,
           certainty: expert.certainty,
           sensitive: false,
@@ -575,12 +573,12 @@ function placeFacts(w: World, T: Tuning, speaker: Person, countyId: number): Voi
     const c = w.counties[countyId];
     const ownerName = c.owner >= 0 ? w.factions[c.owner].name : 'no house';
     const step = k >= 3 ? 10 : k === 2 ? 100 : 1000;
-    const pop = div(c.mortals + div(step, 2), step) * step;
+    const pop = div(c.populace + div(step, 2), step) * step;
     const cert = k >= 3 ? 95 : k === 2 ? 75 : 50;
     facts.push({
       id: `place.holder.${countyId}`,
       category: 'place.holder',
-      summary: `${cName} is held by ${ownerName}, with about ${pop.toLocaleString()} mortals.`,
+      summary: `${cName} is held by ${ownerName}, with about ${pop.toLocaleString()} people.`,
       bentSummary: `${cName} is sparsely settled and poorly held.`,
       source: k >= 3 ? 'direct' : k === 2 ? 'intel' : 'rumour',
       certainty: cert,
@@ -623,67 +621,25 @@ function sourcePhrase(mostly: string): string {
   return mostly;
 }
 
-function withArticle(word: string): string {
-  return /^[aeiou]/i.test(word) ? `An ${word}` : `A ${word}`;
-}
-
+/**
+ * What the speaker believes of each of the world's hidden laws, from their own ledgers only
+ * (never `w.laws`). The law's template gives the question and the answers' words.
+ */
 function lawFacts(speaker: Person): VoiceFact[] {
-  // Read ONLY `speaker.beliefs` ledgers — NEVER read `w.laws`!
   const facts: VoiceFact[] = [];
-
-  if (speaker.beliefs.tides) {
-    const d = describeLedger(speaker.beliefs.tides);
-    const termName = (SOLAR_TERMS as string[])[d.answer] ?? `term ${d.answer}`;
-    const altTerm = (SOLAR_TERMS as string[])[(d.answer + 6) % 24] ?? `term ${(d.answer + 6) % 24}`;
-    const el = speaker.method ?? 'cultivation';
-    facts.push({
-      id: 'laws.tides',
-      category: 'laws.tides',
-      summary: `For ${el}, the qi tide peaks around ${termName} (I am ${d.sure}, mostly from ${sourcePhrase(d.mostly)}).`,
-      bentSummary: `For ${el}, the qi tide peaks around ${altTerm}, not when the common almanacs say.`,
-      source: d.mostly,
-      certainty: d.certainty,
-      sensitive: d.sure === 'convinced' && d.mostly === 'records',
-      verifiable: false,
-      subjectPerson: -1,
-      subjectFaction: speaker.faction,
-      boastsStrength: false,
-    });
-  }
-
-  if (speaker.beliefs.inheritance) {
-    const d = describeLedger(speaker.beliefs.inheritance);
-    const rule = (K.INHERITANCE as string[])[d.answer] ?? 'father';
-    const altRule = (K.INHERITANCE as string[])[(d.answer + 1) % (K.INHERITANCE as string[]).length] ?? 'mother';
-    facts.push({
-      id: 'laws.inheritance',
-      category: 'laws.inheritance',
-      summary: `Spirit roots follow the ${rule} line (I am ${d.sure}, mostly from ${sourcePhrase(d.mostly)}).`,
-      bentSummary: `Spirit roots follow the ${altRule} line more than people think.`,
-      source: d.mostly,
-      certainty: d.certainty,
-      sensitive: d.sure === 'convinced' && d.mostly === 'records',
-      verifiable: false,
-      subjectPerson: -1,
-      subjectFaction: speaker.faction,
-      boastsStrength: false,
-    });
-  }
-
-  const veinKeys = Object.keys(speaker.beliefs.veins ?? {}).sort();
-  for (let i = 0; i < Math.min(3, veinKeys.length); i++) {
-    const vEl = veinKeys[i];
-    const ledger = speaker.beliefs.veins[vEl];
+  for (const id of Object.keys(speaker.beliefs).sort()) {
+    const ledger = speaker.beliefs[id];
     if (!ledger) continue;
+    const tpl = templateOf(id);
     const d = describeLedger(ledger);
-    const rel = (K.VEIN as string[])[d.answer] ?? 'neutral';
-    const altRel = rel === 'matching' ? 'neutral' : 'matching';
-    const method = speaker.method ?? 'my method';
+    const words = (i: number) => tpl?.answers[i] ?? `answer ${i}`;
+    const question = tpl?.question ?? id;
+    const other = ledger.w.length > 1 ? (d.answer + 1) % ledger.w.length : d.answer;
     facts.push({
-      id: `laws.vein.${vEl}`,
-      category: 'laws.vein',
-      summary: `${withArticle(vEl)} vein is ${rel} for ${method} (I am ${d.sure}, mostly from ${sourcePhrase(d.mostly)}).`,
-      bentSummary: `${withArticle(vEl)} vein is ${altRel} for ${method}, whatever others claim.`,
+      id: `laws.${id}`,
+      category: 'laws',
+      summary: `${question}: ${words(d.answer)} (I am ${d.sure}, mostly from ${sourcePhrase(d.mostly)}).`,
+      bentSummary: `${question}: ${words(other)}, whatever others say.`,
       source: d.mostly,
       certainty: d.certainty,
       sensitive: d.sure === 'convinced' && d.mostly === 'records',
@@ -693,7 +649,6 @@ function lawFacts(speaker: Person): VoiceFact[] {
       boastsStrength: false,
     });
   }
-
   return facts;
 }
 
@@ -721,7 +676,7 @@ function newsFacts(w: World, T: Tuning, speaker: Person): VoiceFact[] {
     return facts;
   }
 
-  // Rogue cultivator: only events they directly witnessed in `w.news.witnesses`.
+  // A wanderer: only events they directly witnessed in `w.news.witnesses`.
   const state = w.news as NewsState | undefined;
   if (!state?.witnesses) return facts;
   for (let i = state.witnesses.length - 1; i >= 0 && facts.length < maxNews; i--) {

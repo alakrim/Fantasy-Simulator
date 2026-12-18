@@ -8,8 +8,8 @@
 //   npm run bonds -- 6 300
 
 import { createWorld } from '../src/sim/world.ts';
-import { BOND_XUNS, step } from '../src/sim/step.ts';
-import { XUN_PER_YEAR } from '../src/sim/types.ts';
+import { BOND_TICKS, step } from '../src/sim/step.ts';
+import { TICKS_PER_YEAR } from '../src/sim/types.ts';
 import { age, alive } from '../src/sim/people.ts';
 import { FEELINGS, acquaintances, loyaltyTo, regard, tie, trustOf, warmthOf, type Feeling } from '../src/sim/bonds.ts';
 import { DEFAULT_SIM_TUNING, t, type Tuning } from '../src/sim/tuning.ts';
@@ -20,8 +20,8 @@ export function bondsRun(seed: string, years: number, T: Tuning) {
   // Time the ticks that carry the year among others apart from the rest.
   let ms = 0;
   let rest = 0;
-  for (let i = 0; i < years * XUN_PER_YEAR; i++) {
-    const bonds = BOND_XUNS.includes(w.tick % XUN_PER_YEAR);
+  for (let i = 0; i < years * TICKS_PER_YEAR; i++) {
+    const bonds = BOND_TICKS.includes(w.tick % TICKS_PER_YEAR);
     const t0 = process.hrtime.bigint();
     step(w, T);
     const d = Number(process.hrtime.bigint() - t0) / 1e6;
@@ -154,7 +154,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`| ${label} | ${c} | ${one(sum(runs, (r) => r.loyal[k].sum), c)} | ${pct(sum(runs, (r) => r.loyal[k].devoted), c)} |`);
   }
   const perYear = (rs: typeof runs, f: (r: (typeof runs)[number]) => number) => (sum(rs, f) / (n * years)).toFixed(1);
-  console.log(`\nCost: the ${BOND_XUNS.length} ticks that carry the year among others (xuns ${BOND_XUNS.join(', ')}) take ${perYear(runs, (r) => r.ms)} ms a year in all, against ${perYear(none, (r) => r.ms)} ms with no one meeting; the other ticks ${perYear(runs, (r) => r.rest)} and ${perYear(none, (r) => r.rest)} ms (wall time, one run each, taking turns; noisy to about 10%).`);
+  console.log(`\nCost: the ${BOND_TICKS.length} ticks that carry the year among others (ticks ${BOND_TICKS.join(', ')}) take ${perYear(runs, (r) => r.ms)} ms a year in all, against ${perYear(none, (r) => r.ms)} ms with no one meeting; the other ticks ${perYear(runs, (r) => r.rest)} and ${perYear(none, (r) => r.rest)} ms (wall time, one run each, taking turns; noisy to about 10%).`);
   const old = runs.map((r) => r.oldest && { ...r.oldest, w: r.w }).filter(Boolean).sort((a, b) => a!.since - b!.since)[0];
   if (old) {
     const name = (p: Person) => `${p.surname} ${p.name}`;

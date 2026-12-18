@@ -4,12 +4,12 @@
 //
 //   node src/dashboard/world-runner.ts "Crimson Winter" 300 [10]
 //
-// Unsaved tuning numbers reach this process through CULTIVATION_TUNING_OVERRIDES.
+// Unsaved tuning numbers reach this process through SIM_TUNING_OVERRIDES.
 
 import { createWorld } from '../sim/world.ts';
 import { runYears } from '../sim/step.ts';
 import { alive } from '../sim/people.ts';
-import { REALM_KEYS, REALM_NAMES } from '../sim/types.ts';
+import { rankCount, rankKeys, rules } from '../sim/rules.ts';
 import type { World } from '../sim/types.ts';
 
 const args = process.argv.slice(2);
@@ -49,19 +49,19 @@ function sampleWorld(
   windowYears: number,
 ) {
   const livingAlive = w.living.filter(alive);
-  const realms = [0, 1, 2, 3, 4, 5, 6].map(() => 0);
+  const ranks = new Array(rankCount()).fill(0);
   for (const p of livingAlive) {
-    if (p.realm >= 0 && p.realm < realms.length) realms[p.realm]++;
+    if (p.rank >= 0 && p.rank < ranks.length) ranks[p.rank]++;
   }
 
   const activeFactions = w.factions.filter((f) => f.ended < 0);
   let families = 0;
-  let sects = 0;
-  let mercenaries = 0;
+  let orders = 0;
+  let companies = 0;
   for (const f of activeFactions) {
     if (f.kind === 'family') families++;
-    else if (f.kind === 'sect') sects++;
-    else if (f.kind === 'mercenary') mercenaries++;
+    else if (f.kind === 'order') orders++;
+    else if (f.kind === 'company') companies++;
   }
 
   const ownedBy = new Map<number, number>();
@@ -105,13 +105,14 @@ function sampleWorld(
     year: w.year,
     windowYears,
     totalAlive: livingAlive.length,
-    cultivatorsAlive: livingAlive.length - realms[0],
-    realms,
+    rankedAlive: livingAlive.length - ranks[0],
+    trainedRank: rules().trainedRank,
+    ranks,
     factions: {
       total: activeFactions.length,
       family: families,
-      sect: sects,
-      mercenary: mercenaries,
+      order: orders,
+      company: companies,
     },
     counties: {
       total: totalCounties,
@@ -137,8 +138,8 @@ emit({
   years,
   stepYears,
   counties: w.counties.length,
-  realmNames: [...REALM_NAMES],
-  realmKeys: [...REALM_KEYS],
+  rankNames: rules().ranks.map((r) => r.name),
+  rankKeys: rankKeys(),
 });
 
 let prevChronicleLen = w.chronicle.length;
@@ -158,12 +159,12 @@ for (let done = 0; done < years; ) {
 
 // Build final faction summary from living members, counties and active factions.
 const livingAlive = w.living.filter(alive);
-const membersByFaction = new Map<number, { count: number; bestRealm: number }>();
+const membersByFaction = new Map<number, { count: number; bestRank: number }>();
 for (const p of livingAlive) {
   if (p.faction < 0) continue;
-  const entry = membersByFaction.get(p.faction) ?? { count: 0, bestRealm: 0 };
+  const entry = membersByFaction.get(p.faction) ?? { count: 0, bestRank: 0 };
   entry.count++;
-  if (p.realm > entry.bestRealm) entry.bestRealm = p.realm;
+  if (p.rank > entry.bestRank) entry.bestRank = p.rank;
   membersByFaction.set(p.faction, entry);
 }
 
@@ -175,10 +176,10 @@ for (const c of w.counties) {
 const activeFactions = w.factions
   .filter((f) => f.ended < 0)
   .map((f) => {
-    const m = membersByFaction.get(f.id) ?? { count: 0, bestRealm: 0 };
+    const m = membersByFaction.get(f.id) ?? { count: 0, bestRank: 0 };
     const leader = f.leader >= 0 ? w.people[f.leader] : null;
     const leaderName = leader ? `${leader.surname} ${leader.name}` : 'None';
-    const leaderRealm = leader ? leader.realm : 0;
+    const leaderRank = leader ? leader.rank : 0;
     const atWarWith = Object.entries(f.relations)
       .filter(([id, rel]) => rel.war && w.factions[Number(id)]?.ended < 0)
       .map(([id]) => w.factions[Number(id)].name);
@@ -189,9 +190,9 @@ const activeFactions = w.factions
       founded: f.founded,
       counties: countiesByFaction.get(f.id) ?? 0,
       members: m.count,
-      bestRealm: m.bestRealm,
+      bestRank: m.bestRank,
       leaderName,
-      leaderRealm,
+      leaderRank,
       atWarWith,
     };
   })

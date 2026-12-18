@@ -28,7 +28,7 @@ test('lanes: the engine lane is the news agent\'s too, and the simulation agent 
   assert.deepEqual(outsideLane('sim', engine), engine.filter((f) => f !== 'tools/experiments.json' && f !== 'tools/engine/golden.json'));
 });
 
-test('lanes: the voice layer has its own lane; the news agent, who owns it too, may check both at once', () => {
+test('lanes: the voice level has its own lane; the news agent, who owns it too, may check both at once', () => {
   const voice = ['src/voice/frame.ts', 'tests/voice/frame.test.ts', 'tools/voice/ask.ts', 'data/tuning/voice.json', 'data/content/voice.json', 'docs/voice-notes.md', 'tools/experiments.json'];
   assert.deepEqual(outsideLane('voice', voice), []);
   assert.deepEqual(outsideLane('voice', ['src/sim/news/index.ts', 'src/sim/step.ts', 'docs/09-voice-brief.md']), ['src/sim/news/index.ts', 'src/sim/step.ts', 'docs/09-voice-brief.md']);
@@ -44,7 +44,7 @@ test('lanes: the dashboard agent stays in its own lane, and never commits tuning
 });
 
 test('lanes: the fixes lane (the news agent\'s) has its own files, files on loan and files shared with the simulation agent', () => {
-  const own = ['src/sim/actions/action.ts', 'src/sim/knowing/store.ts', 'tests/fixes/elixir.test.ts', 'tools/fixes/stones.ts', 'docs/fixes-notes.md', 'tools/experiments.json'];
+  const own = ['src/sim/actions/action.ts', 'src/sim/knowing/store.ts', 'tests/fixes/elixir.test.ts', 'tools/fixes/wealth.ts', 'docs/fixes-notes.md', 'tools/experiments.json'];
   const lent = ['src/sim/intel.ts', 'src/sim/economy.ts', 'src/sim/conflict.ts', 'src/sim/treasures.ts'];
   const shared = ['src/sim/factions.ts', 'src/sim/cultivation.ts', 'src/sim/life.ts', 'src/sim/wants.ts', 'src/sim/journeys.ts', 'src/sim/chronicle.ts', 'src/sim/types.ts', 'src/sim/step.ts', 'data/tuning/sim.json', 'data/content/chronicle.json', 'tools/engine/golden.json'];
   assert.deepEqual(outsideLane('fixes', [...own, ...lent, ...shared]), []);

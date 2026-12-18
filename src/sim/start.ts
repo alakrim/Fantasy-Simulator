@@ -6,7 +6,7 @@
 // land, its great moments and where it stands today. Nothing from outside its own record.
 
 import type { ChronicleEvent, World } from './types.ts';
-import { REALM_NAMES } from './types.ts';
+import { rankName } from './rules.ts';
 import type { HouseStory } from '../contracts/screens.ts';
 import { below } from './util.ts';
 import { t, type Tuning, DEFAULT_SIM_TUNING } from './tuning.ts';
@@ -151,8 +151,8 @@ export function houseStory(w: World, house: number, T: Tuning = DEFAULT_SIM_TUNI
   for (const e of moments.sort((x, y) => x.year - y.year)) lines.push(fill('moment', { year: e.year, text: asClause(e.text) }));
 
   // Its strongest, as the house knows them.
-  const best = own.reduce<(typeof own)[number] | null>((b, p) => (!b || p.realm > b.realm || (p.realm === b.realm && p.layer > b.layer) ? p : b), null);
-  if (best && best.realm > 0) lines.push(fill('strongest', { person: fullName(best), realm: REALM_NAMES[best.realm] }));
+  const best = own.reduce<(typeof own)[number] | null>((b, p) => (!b || p.rank > b.rank || (p.rank === b.rank && p.level > b.level) ? p : b), null);
+  if (best && best.rank > 0) lines.push(fill('strongest', { person: fullName(best), rank: rankName(best.rank) }));
 
   // Where it stands today.
   const at: Record<string, string[]> = { war: [], alliance: [], feud: [] };

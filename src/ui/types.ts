@@ -1,18 +1,19 @@
-// UI state, settings, save metadata and read-only snapshot types for the Screens lane (docs/16-screens-brief.md).
+// UI state, settings, save metadata and read-only snapshot types for the plain screens (docs/16-screens-brief.md).
 // Erasable TypeScript only: runs natively in Node 22 and strips cleanly for browser/Capacitor.
 
 import type { HeardItem, MapProjection } from '../contracts/map.ts';
 import type { HouseView, PersonCard } from '../contracts/screens.ts';
 
-export type ScrollTheme = 'day' | 'night';
-export type ScreenName = 'menu' | 'new' | 'story' | 'game';
-export type TabName = 'map' | 'house' | 'people' | 'houses' | 'word';
+/** Light ('day') or dark ('night') colours. */
+export type Theme = 'day' | 'night';
+export type ScreenName = 'menu' | 'story' | 'game';
+export type TabName = 'map' | 'house' | 'people' | 'houses' | 'chronicle';
 export type SimSpeed = 0 | 1 | 2 | 3;
 export type VoiceMode = 'template' | 'model';
-export type AdvanceCondition = 'xun' | 'year' | 'omen' | 'word' | 'breakthrough';
+export type AdvanceCondition = 'tick' | 'year' | 'omen' | 'word' | 'rise';
 
 export interface UiSettings {
-  theme: ScrollTheme;
+  theme: Theme;
   reducedMotion: boolean;
   voiceMode: VoiceMode;
 }
@@ -50,7 +51,8 @@ export interface GameSnapshot {
   seedNumber: number;
   year: number;
   tick: number;
-  xun: number;
+  /** Ticks since the year began (0 to ticks-per-year - 1). */
+  tickOfYear: number;
   term: number;
   houseId: number;
   ownHouse: HouseView | null;

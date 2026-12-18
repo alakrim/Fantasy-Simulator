@@ -1,15 +1,15 @@
 // Speed-ups answer exactly what the slow way did (docs/11, engine-notes R1–R5). The golden
 // hashes (`npm run engine:golden -- --check`) catch any drift in whole worlds; these check
-// the lookups themselves on every xun of a running world, against a full search.
+// the lookups themselves on every tick of a running world, against a full search.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld } from '../src/sim/world.ts';
 import { step } from '../src/sim/step.ts';
-import { dueOn, ownXun, alive, members } from '../src/sim/people.ts';
+import { dueOn, ownTick, alive, members } from '../src/sim/people.ts';
 import { grudgesAgainst } from '../src/sim/grudges.ts';
 import { remember } from '../src/sim/life.ts';
-import { XUN_PER_YEAR, type Person } from '../src/sim/types.ts';
+import { TICKS_PER_YEAR, type Person } from '../src/sim/types.ts';
 import { DEFAULT_SIM_TUNING as T } from '../src/sim/tuning.ts';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,14 +21,14 @@ const plain = (m: Map<number, [Person, number][]>, only: Set<number>) =>
     .map(([k, list]) => `${k}:${list.map(([q, g]) => `${q.id}=${g}`).join(',')}`)
     .join('|');
 
-test("those due on a xun, the grudges against them and each faction's members are what a full search finds", () => {
+test("those due on a tick, the grudges against them and each faction's members are what a full search finds", () => {
   const w = createWorld('Speed Test');
-  for (let i = 0; i < 40 * XUN_PER_YEAR; i++) {
-    const xun = w.tick % XUN_PER_YEAR;
-    const due = dueOn(w, xun);
+  for (let i = 0; i < 40 * TICKS_PER_YEAR; i++) {
+    const tick = w.tick % TICKS_PER_YEAR;
+    const due = dueOn(w, tick);
     assert.deepEqual(
       due.map((p) => p.id),
-      w.living.filter((p) => ownXun(p) === xun).map((p) => p.id),
+      w.living.filter((p) => ownTick(p) === tick).map((p) => p.id),
       `due on tick ${w.tick}`,
     );
     const ids = new Set(due.map((p) => p.id));
@@ -46,7 +46,7 @@ test("those due on a xun, the grudges against them and each faction's members ar
 
 test('a wrong remembered mid-year is found at once', () => {
   const w = createWorld('Speed Test');
-  for (let i = 0; i < 5 * XUN_PER_YEAR + 3; i++) step(w, T);
+  for (let i = 0; i < 5 * TICKS_PER_YEAR + 3; i++) step(w, T);
   const [a, b] = w.living.filter(alive).slice(-2);
   grudgesAgainst(w, [a]); // the index is built
   remember(T, b, { year: w.year, kind: 'betrayed', person: a.id, faction: a.faction, weight: -50 });
@@ -83,8 +83,7 @@ test('people join factions, set out and remember wrongs only where the indexes h
 });
 
 test('evidence is weighed as before: the quick read of the current answer matches the full one', async () => {
-  // @ts-ignore: plain JavaScript modules
-  const L = await import('../tools/knowledge.mjs');
+  const L = await import('../src/sim/laws.ts');
   // @ts-ignore: plain JavaScript modules
   const { cursor } = await import('../tools/rng.mjs');
   // The rule as it was written first, on a full read of the ledger.
@@ -111,32 +110,6 @@ test('evidence is weighed as before: the quick read of the current answer matche
       L.add(a, answers, weight, 'observed', zeal);
       before(b, answers, weight, 'observed', zeal);
       assert.deepEqual(a.w, b.w, `ledger ${k}, step ${step}`);
-    }
-  }
-});
-
-test('breakthrough odds counted from running totals are the odds counted roll by roll', async () => {
-  // @ts-ignore: plain JavaScript modules
-  const { odds } = await import('../tools/ascent.mjs');
-  // @ts-ignore: plain JavaScript modules
-  const { DEFAULT_TUNING: BT } = await import('../tools/breakthrough.mjs');
-  const sums = new Array(61).fill(0);
-  for (let a = 1; a <= 20; a++) for (let b = 1; b <= 20; b++) for (let c = 1; c <= 20; c++) sums[a + b + c]++;
-  const byRoll = (total: number, crossing: string, t: Record<string, number>) => {
-    let advance = 0;
-    let death = 0;
-    for (let s = 3; s <= 60; s++) {
-      const m = total + s - t[`difficulty.${crossing}`];
-      if (m >= t['band.flawed']) advance += sums[s];
-      else if (m < t['band.death']) death += sums[s];
-    }
-    return { advance: advance / 8000, death: death / 8000 };
-  };
-  const crossings = Object.keys(BT).filter((k) => k.startsWith('difficulty.')).map((k) => k.slice('difficulty.'.length));
-  assert.ok(crossings.length > 0);
-  for (const crossing of crossings) {
-    for (const t of [BT, { ...BT, 'band.death': BT['band.flawed'] + 3 }]) {
-      for (let total = -80; total <= 80; total++) assert.deepEqual(odds(total, crossing, t), byRoll(total, crossing, t), `${crossing} ${total}`);
     }
   }
 });

@@ -11,12 +11,12 @@ import { DEFAULT_SIM_TUNING as T } from '../src/sim/tuning.ts';
 import { age, alive } from '../src/sim/people.ts';
 import type { Faction, World } from '../src/sim/types.ts';
 
-const firstSect = (w: World) => w.factions.find((f) => f.kind === 'sect' && f.ended < 0)!;
+const firstOrder = (w: World) => w.factions.find((f) => f.kind === 'order' && f.ended < 0)!;
 const members = (w: World, f: Faction) => w.living.filter((p) => alive(p) && p.faction === f.id);
 
 test('under the heir custom, the one the master named succeeds', () => {
   const w = createWorld('Succession Test A');
-  const f = firstSect(w);
+  const f = firstOrder(w);
   f.succession = 'heir';
   runYears(w, 1); // the master names an heir at the turn of the year
   const heir = f.heir!;
@@ -27,9 +27,9 @@ test('under the heir custom, the one the master named succeeds', () => {
   assert.ok(w.chronicle.some((e) => e.kind === 'succession.heir' && e.people[0] === heir));
 });
 
-test('a named heir does not marry out of the sect', () => {
+test('a named heir does not marry out of the order', () => {
   const w = createWorld('Succession Test B');
-  const f = firstSect(w);
+  const f = firstOrder(w);
   f.succession = 'heir';
   runYears(w, 30);
   for (const e of w.chronicle) {
@@ -44,13 +44,13 @@ test('a named heir does not marry out of the sect', () => {
 
 test('under the council custom, elders elect whom they think best, not merely the strongest', () => {
   const w = createWorld('Succession Test C');
-  const f = firstSect(w);
+  const f = firstOrder(w);
   f.succession = 'council';
   runYears(w, 1);
   const people = members(w, f).filter((p) => p.id !== f.leader);
   const electors = people
-    .filter((p) => p.realm >= 2 && age(w, p) >= 18)
-    .sort((a, b) => b.realm - a.realm || b.layer - a.layer || a.born - b.born || a.id - b.id)
+    .filter((p) => p.rank >= 2 && age(w, p) >= 18)
+    .sort((a, b) => b.rank - a.rank || b.level - a.level || a.born - b.born || a.id - b.id)
     .slice(0, T['council.size'] + 1);
   assert.ok(electors.length >= 3, 'enough electors to vote');
   // The weakest elector is loved by the rest; none of them wants the seat for themself.
@@ -77,7 +77,7 @@ test('under the council custom, elders elect whom they think best, not merely th
 
 test('only where the strongest leads do members challenge the leader', () => {
   const w = createWorld('Succession Test D');
-  for (const f of w.factions) if (f.kind === 'sect') f.succession = 'heir';
+  for (const f of w.factions) if (f.kind === 'order') f.succession = 'heir';
   runYears(w, 80);
   const challenges = w.chronicle.filter((e) => e.kind.startsWith('challenge') && w.factions[e.factions[0]].succession !== 'strongest');
   assert.equal(challenges.length, 0);

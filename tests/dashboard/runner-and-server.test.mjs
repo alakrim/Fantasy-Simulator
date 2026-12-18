@@ -42,9 +42,12 @@ test('server refuses to bind to any non-loopback host', () => {
 
 test('buildExperimentArgs maps integer, text, text-list and flags cleanly', () => {
   const manifest = loadExperimentsManifest(ROOT);
+  const list = { id: 'list', args: [{ name: 'seeds', kind: 'text-list', default: ['Crimson Winter'] }] };
+  const listRes = buildExperimentArgs(list, { seeds: 'Seed One, Seed Two' });
+  assert.deepEqual(listRes.argv, ['Seed One', 'Seed Two']);
+
   const laws = manifest.experiments.find((e) => e.id === 'laws');
-  const lawsRes = buildExperimentArgs(laws, { seeds: 'Seed One, Seed Two' });
-  assert.deepEqual(lawsRes.argv, ['Seed One', 'Seed Two']);
+  assert.deepEqual(buildExperimentArgs(laws, { seed: 'Moon Crane', years: 20 }).argv, ['Moon Crane', '20']);
 
   const world = manifest.experiments.find((e) => e.id === 'world');
   const worldRes = buildExperimentArgs(world, { seed: 'Moon Crane', years: 120 }, { '--why': true, '--level': 2 });
@@ -85,14 +88,14 @@ test('dashboard HTTP API: serves page, tuning files, experiments manifest, and s
     const tuningRes = await fetch(`${url}/api/tuning`);
     const tuningData = await tuningRes.json();
     assert.deepEqual(tuningData.order, TUNING_FILES);
-    const oldCalm = tuningData.files.sim.params['seclusion.calm'].value;
+    const oldCalm = tuningData.files.sim.params['seclusion.plateau.chance'].value;
     const hashes = Object.fromEntries(TUNING_FILES.map((n) => [n, tuningData.files[n].hash]));
 
     // Diff preview works without writing.
     const diffRes = await fetch(`${url}/api/tuning/diff`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changes: { sim: { 'seclusion.calm': oldCalm + 2 } }, hashes }),
+      body: JSON.stringify({ changes: { sim: { 'seclusion.plateau.chance': oldCalm + 2 } }, hashes }),
     });
     const diffData = await diffRes.json();
     assert.equal(diffData.ok, true);
@@ -104,7 +107,7 @@ test('dashboard HTTP API: serves page, tuning files, experiments manifest, and s
     const badSave = await fetch(`${url}/api/tuning/save`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changes: { sim: { 'seclusion.calm': 999999 } }, hashes }),
+      body: JSON.stringify({ changes: { sim: { 'seclusion.plateau.chance': 999999 } }, hashes }),
     });
     assert.equal(badSave.status, 400);
 
@@ -112,7 +115,7 @@ test('dashboard HTTP API: serves page, tuning files, experiments manifest, and s
     const saveRes = await fetch(`${url}/api/tuning/save`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changes: { sim: { 'seclusion.calm': oldCalm + 2 } }, hashes }),
+      body: JSON.stringify({ changes: { sim: { 'seclusion.plateau.chance': oldCalm + 2 } }, hashes }),
     });
     assert.equal(saveRes.status, 200);
     const saveData = await saveRes.json();
@@ -120,13 +123,13 @@ test('dashboard HTTP API: serves page, tuning files, experiments manifest, and s
 
     // Stale save (using old hashes after file changed on disk) returns 409.
     const simPath = join(tempTuning, 'sim.json');
-    const diskNow = patchTuningFileText(readFileSync(simPath, 'utf8'), { 'seclusion.calm': oldCalm + 3 }).text;
+    const diskNow = patchTuningFileText(readFileSync(simPath, 'utf8'), { 'seclusion.plateau.chance': oldCalm + 3 }).text;
     writeFileSync(simPath, diskNow, 'utf8');
 
     const staleRes = await fetch(`${url}/api/tuning/save`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changes: { sim: { 'seclusion.calm': oldCalm + 4 } }, hashes }),
+      body: JSON.stringify({ changes: { sim: { 'seclusion.plateau.chance': oldCalm + 4 } }, hashes }),
     });
     assert.equal(staleRes.status, 409);
     const staleData = await staleRes.json();
@@ -139,7 +142,7 @@ test('dashboard HTTP API: serves page, tuning files, experiments manifest, and s
 });
 
 test('dashboard runner: experiment overrides reach the child process and leave disk files untouched', async () => {
-  const realBefore = readFileSync(join(REAL_TUNING_DIR, 'breakthrough.json'), 'utf8');
+  const realBefore = readFileSync(join(REAL_TUNING_DIR, 'laws.json'), 'utf8');
   const app = createDashboardServer({ rootDir: ROOT, port: 0, maxWorkers: 2 });
   const { url } = await app.start(0);
 
@@ -148,8 +151,9 @@ test('dashboard runner: experiment overrides reach the child process and leave d
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        experimentId: 'calibrate',
-        overrides: { breakthrough: { 'difficulty.foundation': 0 } },
+        experimentId: 'laws',
+        args: { seed: 'Moon Crane', years: 5 },
+        overrides: { laws: { 'optional.min': 1, 'optional.max': 1 } },
       }),
     });
     assert.equal(startRes.status, 202);
@@ -159,15 +163,15 @@ test('dashboard runner: experiment overrides reach the child process and leave d
     assert.equal(finished.status, 'done');
     assert.equal(finished.saved.status, 'done');
     assert.equal(finished.changed.status, 'done');
-    assert.match(finished.saved.stdout, /\| Crossing \|/);
+    assert.match(finished.saved.stdout, /under ruleset/);
     assert.notEqual(finished.saved.stdout, finished.changed.stdout, 'override must change child output');
-    assert.equal(readFileSync(join(REAL_TUNING_DIR, 'breakthrough.json'), 'utf8'), realBefore);
+    assert.equal(readFileSync(join(REAL_TUNING_DIR, 'laws.json'), 'utf8'), realBefore);
   } finally {
     await app.close();
   }
 });
 
-test('dashboard runner: one world is deterministic on same seed, moves when death.qi rises, and cancels cleanly', async () => {
+test('dashboard runner: one world is deterministic on same seed, moves when death.trained rises, and cancels cleanly', async () => {
   const app = createDashboardServer({ rootDir: ROOT, port: 0, maxWorkers: 2 });
   const { url } = await app.start(0);
 
@@ -194,10 +198,10 @@ test('dashboard runner: one world is deterministic on same seed, moves when deat
     assert.ok(r1.saved.summary.finalHash);
     assert.equal(r1.saved.summary.finalHash, r2.saved.summary.finalHash, 'same seed and numbers must produce same hash');
     assert.equal(r1.saved.samples.length, 4, 'year 0, 10, 20, 30');
-    assert.equal(r1.saved.samples[0].realms.length, 7);
+    assert.equal(r1.saved.samples[0].ranks.length, 7);
     assert.ok(Array.isArray(r1.saved.summary.chronicle) && r1.saved.summary.chronicle.length > 0);
 
-    // Raising death.qi strongly lowers Qi Condensation survivors compared with saved.
+    // Raising death.trained strongly lowers the Trained survivors compared with saved.
     const cmpStart = await (
       await fetch(`${url}/api/world/run`, {
         method: 'POST',
@@ -207,16 +211,16 @@ test('dashboard runner: one world is deterministic on same seed, moves when deat
           years: 60,
           stepYears: 10,
           mode: 'compare',
-          overrides: { sim: { 'death.qi': 80 } },
+          overrides: { sim: { 'death.trained': 80 } },
         }),
       })
     ).json();
     const cmp = await waitForRun(url, cmpStart.run.id);
     assert.equal(cmp.status, 'done');
     assert.notEqual(cmp.saved.summary.finalHash, cmp.changed.summary.finalHash);
-    const savedQiEnd = cmp.saved.samples[cmp.saved.samples.length - 1].realms[2];
-    const changedQiEnd = cmp.changed.samples[cmp.changed.samples.length - 1].realms[2];
-    assert.ok(changedQiEnd < savedQiEnd, `expected Qi Condensation (${changedQiEnd}) to fall below saved (${savedQiEnd})`);
+    const savedTrainedEnd = cmp.saved.samples[cmp.saved.samples.length - 1].ranks[2];
+    const changedTrainedEnd = cmp.changed.samples[cmp.changed.samples.length - 1].ranks[2];
+    assert.ok(changedTrainedEnd < savedTrainedEnd, `expected Trained (${changedTrainedEnd}) to fall below saved (${savedTrainedEnd})`);
 
     // Cancellation stops a running child process promptly.
     const longStart = await (

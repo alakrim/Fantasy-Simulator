@@ -44,10 +44,10 @@ test('a house sees its own people as they are', () => {
     assert.equal(c.alive, true);
     assert.equal(c.age, w.year - p.born);
     assert.equal(c.house, v);
-    assert.equal(c.realm.source, 'own');
-    assert.equal(c.realm.realm, p.realm);
-    assert.equal(c.realm.layer, p.layer);
-    assert.equal(c.realm.certainty, 100);
+    assert.equal(c.rank.source, 'own');
+    assert.equal(c.rank.rank, p.rank);
+    assert.equal(c.rank.level, p.level);
+    assert.equal(c.rank.certainty, 100);
   }
   // The head comes first.
   if (w.factions[v].leader >= 0) assert.equal(roster[0].role, 'head');
@@ -101,35 +101,35 @@ test('a stranger never heard of has no view; a house never heard of has none', (
   }
 });
 
-test('another house shows only what is known: no members, stones or provision', () => {
+test('another house shows only what is known: no members, wealth or provision', () => {
   const w = world();
   const v = someHouse(w);
   const houses = housesKnownTo(w, v);
   assert.equal(houses[0].id, v);
   assert.equal(houses[0].ours, true);
   assert.equal(houses[0].members, members(w, v).length);
-  assert.equal(houses[0].stones, w.factions[v].stones);
+  assert.equal(houses[0].wealth, w.factions[v].wealth);
   for (const h of houses.slice(1)) {
     assert.equal(h.ours, false);
     assert.equal(h.members, null);
-    assert.equal(h.stones, null);
+    assert.equal(h.wealth, null);
     assert.equal(h.provision, null);
     assert.equal(h.succession, null);
     if (h.head) assert.ok(factionKnownPeople(w, v).has(h.head.id));
   }
 });
 
-test('outsiders’ realms come from sight or hearsay, never straight from the truth', () => {
+test('outsiders’ ranks come from sight or hearsay, never straight from the truth', () => {
   const w = world();
   for (const f of w.factions) {
     if (f.ended >= 0) continue;
     for (const c of peopleKnownTo(w, f.id)) {
-      assert.notEqual(c.realm.source, 'own');
-      if (c.realm.source === 'unknown') {
-        assert.equal(c.realm.realm, null);
-        assert.equal(c.realm.certainty, 0);
+      assert.notEqual(c.rank.source, 'own');
+      if (c.rank.source === 'unknown') {
+        assert.equal(c.rank.rank, null);
+        assert.equal(c.rank.certainty, 0);
       }
-      assert.ok(c.realm.certainty <= 100);
+      assert.ok(c.rank.certainty <= 100);
     }
   }
 });

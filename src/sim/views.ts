@@ -3,7 +3,7 @@
 // house and any other, since the player's house is a house like the others.
 //
 // What a house knows:
-// - Its own people: all of it (they live together): realm, age, temperament in bands, wants,
+// - Its own people: all of it (they live together): rank, age, temperament in bands, wants,
 //   ties, what they feel.
 // - Its people's close kin, wherever they are, and its own dead: whether they live, their age and
 //   their house.
@@ -13,7 +13,7 @@
 
 import type { Person, World } from './types.ts';
 import { TRAITS } from './types.ts';
-import type { FeelingAsKnown, Feelings, HouseView, PersonCard, PersonView, RealmAsKnown, Role, TieAsKnown, TraitName } from '../contracts/screens.ts';
+import type { FeelingAsKnown, Feelings, HouseView, PersonCard, PersonView, RankAsKnown, Role, TieAsKnown, TraitName } from '../contracts/screens.ts';
 import { div } from './util.ts';
 import { t, type Tuning, DEFAULT_SIM_TUNING } from './tuning.ts';
 import { fullName, members } from './people.ts';
@@ -25,7 +25,7 @@ import { factionKnowsExpert, factionKnownPeople, impressionOf, knowsPerson, mark
 import { getBelief } from './knowing/index.ts';
 
 const RUMOURED = 1;
-const UNKNOWN_REALM: RealmAsKnown = { realm: null, layer: null, farBeyond: false, certainty: 0, source: 'unknown', year: null };
+const UNKNOWN_RANK: RankAsKnown = { rank: null, level: null, farBeyond: false, certainty: 0, source: 'unknown', year: null };
 
 const parentOf = (a: Person, b: Person) => a.father === b.id || a.mother === b.id;
 const siblings = (a: Person, b: Person) => a.id !== b.id && ((a.father >= 0 && a.father === b.father) || (a.mother >= 0 && a.mother === b.mother));
@@ -41,23 +41,23 @@ function kinOfOurs(w: World, viewer: number, p: Person): boolean {
 }
 
 /** `p`'s strength as `viewer` knows it: their own exactly; others as one of ours sees them now, or as heard. */
-function realmAsKnown(w: World, T: Tuning, viewer: number, p: Person, ours: boolean): RealmAsKnown {
-  if (ours) return { realm: p.realm, layer: p.layer, farBeyond: false, certainty: 100, source: 'own', year: w.year };
+function rankAsKnown(w: World, T: Tuning, viewer: number, p: Person, ours: boolean): RankAsKnown {
+  if (ours) return { rank: p.rank, level: p.level, farBeyond: false, certainty: 100, source: 'own', year: w.year };
   if (p.died < 0) {
     // Seen now: the strongest of ours in the same county, free to look, sizes them up.
     let eye: Person | null = null;
-    for (const q of members(w, viewer)) if (q.county === p.county && !q.journey && !secluded(w, q) && (!eye || q.realm > eye.realm)) eye = q;
+    for (const q of members(w, viewer)) if (q.county === p.county && !q.journey && !secluded(w, q) && (!eye || q.rank > eye.rank)) eye = q;
     if (eye) {
       const seen = impressionOf(w, T, eye, p);
-      return { realm: seen.farBeyond ? null : seen.apparentRealm, layer: null, farBeyond: seen.farBeyond, certainty: t(T, 'views.seenCertainty'), source: 'seen', year: w.year };
+      return { rank: seen.farBeyond ? null : seen.apparentRank, level: null, farBeyond: seen.farBeyond, certainty: t(T, 'views.seenCertainty'), source: 'seen', year: w.year };
     }
   }
-  const b = getBelief(w, 'faction', viewer, 'person', p.id, 'realm');
+  const b = getBelief(w, 'faction', viewer, 'person', p.id, 'rank');
   if (b) {
     const far = b.value === -1;
-    return { realm: far ? null : Number(b.value), layer: null, farBeyond: far, certainty: b.confidence, source: 'heard', year: b.year };
+    return { rank: far ? null : Number(b.value), level: null, farBeyond: far, certainty: b.confidence, source: 'heard', year: b.year };
   }
-  return UNKNOWN_REALM;
+  return UNKNOWN_RANK;
 }
 
 function roleIn(w: World, viewer: number, p: Person): Role | null {
@@ -85,7 +85,7 @@ function card(w: World, T: Tuning, viewer: number, p: Person): PersonCard {
     houseKnown = true;
   } else {
     const dead = getBelief(w, 'faction', viewer, 'person', p.id, 'dead');
-    const heard = getBelief(w, 'faction', viewer, 'person', p.id, 'realm');
+    const heard = getBelief(w, 'faction', viewer, 'person', p.id, 'rank');
     if (dead) alive = false;
     else if (heard) alive = true;
     const of = heard?.extra?.faction;
@@ -103,7 +103,7 @@ function card(w: World, T: Tuning, viewer: number, p: Person): PersonCard {
     age: ours || kin ? (p.died >= 0 ? p.died : w.year) - p.born : null,
     house,
     houseKnown,
-    realm: realmAsKnown(w, T, viewer, p, ours),
+    rank: rankAsKnown(w, T, viewer, p, ours),
     role: roleIn(w, viewer, p),
     away: ours ? (p.journey ? 'journey' : secluded(w, p) ? 'secluded' : null) : null,
   };
@@ -111,11 +111,11 @@ function card(w: World, T: Tuning, viewer: number, p: Person): PersonCard {
 
 const ROLE_ORDER: Record<Role, number> = { head: 0, 'stand-in': 1, heir: 2, steward: 3, archivist: 4, member: 5 };
 
-/** `viewer`'s own people: the head first, then by role, realm, layer and age. */
+/** `viewer`'s own people: the head first, then by role, rank, level and age. */
 export function rosterOf(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUNING): PersonCard[] {
   return members(w, viewer)
     .map((p) => ({ p, c: card(w, T, viewer, p) }))
-    .sort((a, b) => ROLE_ORDER[a.c.role!] - ROLE_ORDER[b.c.role!] || b.p.realm - a.p.realm || b.p.layer - a.p.layer || a.p.born - b.p.born || a.p.id - b.p.id)
+    .sort((a, b) => ROLE_ORDER[a.c.role!] - ROLE_ORDER[b.c.role!] || b.p.rank - a.p.rank || b.p.level - a.p.level || a.p.born - b.p.born || a.p.id - b.p.id)
     .map((x) => x.c);
 }
 
@@ -240,9 +240,9 @@ export function houseView(w: World, viewer: number, id: number, T: Tuning = DEFA
   const known = ours ? null : factionKnownPeople(w, viewer);
   const person = (pid: number | undefined) => (pid !== undefined && pid >= 0 && (ours || known!.has(pid)) ? card(w, T, viewer, w.people[pid]) : null);
   const expert = factionKnowsExpert(w, T, viewer, id);
-  const strongest: RealmAsKnown = expert.known
-    ? { realm: expert.farBeyond || expert.bestRealm < 0 ? null : expert.bestRealm, layer: null, farBeyond: expert.farBeyond, certainty: expert.certainty, source: expert.source === 'own' ? 'own' : expert.source === 'direct' ? 'seen' : 'heard', year: expert.year >= 0 ? expert.year : null }
-    : UNKNOWN_REALM;
+  const strongest: RankAsKnown = expert.known
+    ? { rank: expert.farBeyond || expert.bestRank < 0 ? null : expert.bestRank, level: null, farBeyond: expert.farBeyond, certainty: expert.certainty, source: expert.source === 'own' ? 'own' : expert.source === 'direct' ? 'seen' : 'heard', year: expert.year >= 0 ? expert.year : null }
+    : UNKNOWN_RANK;
   return {
     id,
     name: f.name,
@@ -256,7 +256,7 @@ export function houseView(w: World, viewer: number, id: number, T: Tuning = DEFA
     succession: ours ? f.succession : null,
     members: ours ? members(w, id).length : null,
     counties: holds,
-    stones: ours ? f.stones : null,
+    wealth: ours ? f.wealth : null,
     provision: ours ? f.provision ?? 0 : null,
     strongest,
     relation: ours ? null : relationKind(w, viewer, id, T),

@@ -36,33 +36,33 @@ function copyTuningDir() {
 
 test('probabilities helper: formats %, permille, in-N ratios, multipliers, and share totals', () => {
   assert.equal(
-    formatProbabilityReadout('death.qi', { label: 'Death per year: qi', unit: 'permille', min: 0, max: 200 }, 6),
+    formatProbabilityReadout('death.trained', { label: 'Death per year: qi', unit: 'permille', min: 0, max: 200 }, 6),
     '0.6% · ~1 in 167',
   );
   assert.equal(
-    formatProbabilityReadout('vein.baseChance', { label: 'Chance a county holds a vein', unit: '%', min: 0, max: 100 }, 12),
+    formatProbabilityReadout('treasure.chance', { label: 'Chance a county holds a treasure', unit: '%', min: 0, max: 100 }, 12),
     '12% · ~1 in 8.3',
   );
   assert.equal(
-    formatProbabilityReadout('deviation.blood', { label: 'Qi deviation: blood elixir (in 20)', min: 0, max: 20 }, 3),
+    formatProbabilityReadout('trial.mishap', { label: 'A mishap at a trial (in 20)', min: 0, max: 20 }, 3),
     '15% · 3 in 20',
   );
   assert.equal(
-    formatProbabilityReadout('speed.depth2', { label: 'Cultivation speed, double root (x100)', min: 10, max: 500 }, 160),
+    formatProbabilityReadout('speed.gift2', { label: 'Training speed, gift 2 (x100)', min: 10, max: 500 }, 160),
     '1.60×',
   );
-  assert.equal(isProbabilityParam('death.qi', { label: 'Death per year', unit: 'permille', min: 0, max: 200 }), true);
-  assert.equal(isProbabilityParam('world.sects', { label: 'Sects at the start', min: 0, max: 20 }), false);
+  assert.equal(isProbabilityParam('death.trained', { label: 'Death per year', unit: 'permille', min: 0, max: 200 }), true);
+  assert.equal(isProbabilityParam('world.orders', { label: 'Orders at the start', min: 0, max: 20 }), false);
 
   const loaded = loadAllTuning(REAL_TUNING_DIR);
-  const countGroup = loaded.files.roots.groups.find((g) => g.id === 'count');
-  assert.ok(countGroup);
-  const balanced = computeShareGroupSum(loaded.files.roots, countGroup.params, (id) => loaded.files.roots.params[id].value);
+  const depthGroup = loaded.files.skill.groups.find((g) => g.id === 'gift.depth');
+  assert.ok(depthGroup);
+  const balanced = computeShareGroupSum(loaded.files.skill, depthGroup.params, (id) => loaded.files.skill.params[id].value);
   assert.deepEqual(balanced, { savedSum: 100, currentSum: 100, balanced: true });
   const unbalanced = computeShareGroupSum(
-    loaded.files.roots,
-    countGroup.params,
-    (id) => loaded.files.roots.params[id].value + (id === 'count.1' ? 5 : 0),
+    loaded.files.skill,
+    depthGroup.params,
+    (id) => loaded.files.skill.params[id].value + (id === 'gift.depth.1' ? 5 : 0),
   );
   assert.deepEqual(unbalanced, { savedSum: 100, currentSum: 105, balanced: false });
 });
@@ -70,36 +70,36 @@ test('probabilities helper: formats %, permille, in-N ratios, multipliers, and s
 test('auto-discovery: a new JSON tuning file added by a worker appears, saves cleanly, and explains override wiring', () => {
   const dir = copyTuningDir();
   try {
-    const newFile = join(dir, 'alchemy.json');
+    const newFile = join(dir, 'crafting.json');
     const raw =
       '{\n' +
-      '  "system": "alchemy",\n' +
-      '  "title": "Pill refining probabilities",\n' +
-      '  "doc": "docs/01-cultivation-system.md",\n' +
+      '  "system": "crafting",\n' +
+      '  "title": "Crafting probabilities",\n' +
+      '  "doc": "docs/17-building-on-the-core.md",\n' +
       '  "params": {\n' +
-      '    "pill.successChance": { "label": "Chance a novice refines a pill cleanly", "hint": "Higher makes early pills easier to supply", "group": "refining", "value": 45, "min": 0, "max": 100, "unit": "%", "status": "placeholder" }\n' +
+      '    "craft.successChance": { "label": "Chance a novice crafts an item cleanly", "hint": "Higher makes early items easier to supply", "group": "making", "value": 45, "min": 0, "max": 100, "unit": "%", "status": "placeholder" }\n' +
       '  }\n' +
       '}\n';
     writeFileSync(newFile, raw, 'utf8');
 
     const discovered = discoverTuningFiles(dir);
-    assert.ok(discovered.includes('alchemy'), 'new tuning file should be auto-discovered');
+    assert.ok(discovered.includes('crafting'), 'new tuning file should be auto-discovered');
 
     const loaded = loadAllTuning(dir);
-    assert.equal(loaded.files.alchemy.supportsOverrides, false);
-    assert.equal(loaded.files.alchemy.groups[0].id, 'refining');
+    assert.equal(loaded.files.crafting.supportsOverrides, false);
+    assert.equal(loaded.files.crafting.groups[0].id, 'making');
 
     // In-place save works cleanly on the newly added file.
     const res = saveTuningChanges(dir, {
-      changes: { alchemy: { 'pill.successChance': 60 } },
-      hashes: { alchemy: loaded.files.alchemy.hash },
+      changes: { crafting: { 'craft.successChance': 60 } },
+      hashes: { crafting: loaded.files.crafting.hash },
     });
     assert.equal(res.savedCount, 1);
-    assert.equal(JSON.parse(readFileSync(newFile, 'utf8')).params['pill.successChance'].value, 60);
+    assert.equal(JSON.parse(readFileSync(newFile, 'utf8')).params['craft.successChance'].value, 60);
 
     // Trying to run unsaved overrides for an unregistered file throws an actionable message.
     assert.throws(
-      () => normalizeOverrides(dir, { alchemy: { 'pill.successChance': 55 } }),
+      () => normalizeOverrides(dir, { crafting: { 'craft.successChance': 55 } }),
       /TUNING_FILES/,
     );
   } finally {

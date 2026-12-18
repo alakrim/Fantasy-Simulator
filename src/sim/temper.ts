@@ -2,7 +2,7 @@
 // drawn at birth are a predisposition (`nature`); what happens to a person does the
 // heavy lifting. Once a year, each person takes in what they went through: the
 // memories they formed (betrayed, humiliated, kin killed…), what befell them
-// (battles, breakthroughs, wounds) and how they lived (hard times or plenty, ruling,
+// (battles, trials, wounds) and how they lived (hard times or plenty, ruling,
 // seclusion). Each experience moves a few traits, by `temper.<kind>.<trait>` in
 // data/tuning/sim.json. A wrong done by close kin teaches a further lesson of its own
 // (`temper.wronged_by_kin.*`). Hard times wear loyalty down slowly; betrayal by family
@@ -103,10 +103,10 @@ export function learn(w: World, T: Tuning, p: Person, kind: string, scale = 100)
 }
 
 /**
- * Once a year, on their own xun, each person takes in what they went through: last year's
+ * Once a year, on their own tick, each person takes in what they went through: last year's
  * memories, and what befell them since their last reckoning. Memories count by how much
  * they weigh (a grudge of 50 counts in full); things that befell them count in full.
- * `who`: those whose own xun it is (docs/02 §4); everyone by default.
+ * `who`: those whose own tick it is (docs/02 §4); everyone by default.
  */
 export function temperYear(w: World, T: Tuning, who: readonly Person[] = w.living): void {
   const K = knob(T);

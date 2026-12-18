@@ -27,15 +27,16 @@ import {
   escapeHtml,
   formatHeardMeta,
   formatProvision,
-  formatRealm,
+  formatRank,
   formatStanding,
-  houseChop,
-  solarTermName,
+  houseInitials,
+  seasonName,
 } from '../../src/ui/format.ts';
 import { buildUiApp } from '../../src/ui/build.mjs';
 import { createWorld } from '../../src/sim/world.ts';
 import { runYears } from '../../src/sim/step.ts';
 import { saveWorld } from '../../src/engine/save.ts';
+import { TICKS_PER_YEAR } from '../../src/sim/clock.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
@@ -79,8 +80,8 @@ test('GameSession previews seeds, follows a house passively, and steps determini
   const adv1 = s1.advanceUntil('year');
   const adv2 = s2.advanceUntil('year');
   assert.equal(adv1.matched, true);
-  assert.equal(adv1.ticksAdvanced, 36);
-  assert.equal(adv2.ticksAdvanced, 36);
+  assert.equal(adv1.ticksAdvanced, TICKS_PER_YEAR);
+  assert.equal(adv2.ticksAdvanced, TICKS_PER_YEAR);
 
   const after1 = s1.snapshot()!;
   const after2 = s2.snapshot()!;
@@ -196,60 +197,58 @@ test('Storage persists settings and save slots cleanly via injected memory store
   assert.equal(listSaveSlots(store).length, 1);
 });
 
-test('Pure formatters handle all realm knowledge states, feelings, provisions, and HTML escaping', () => {
-  assert.equal(formatRealm({ realm: 3, layer: 5, farBeyond: false, certainty: 100, source: 'own', year: 12 }).badgeClass, 'realm-own');
-  assert.equal(formatRealm({ realm: 4, layer: null, farBeyond: false, certainty: 80, source: 'seen', year: 11 }).badgeClass, 'realm-seen');
-  assert.equal(formatRealm({ realm: 2, layer: null, farBeyond: false, certainty: 55, source: 'heard', year: 10 }).badgeClass, 'realm-heard');
-  assert.equal(formatRealm({ realm: null, layer: null, farBeyond: true, certainty: 65, source: 'seen', year: 12 }).badgeClass, 'realm-beyond');
-  assert.equal(formatRealm({ realm: null, layer: null, farBeyond: false, certainty: 0, source: 'unknown', year: null }).badgeClass, 'realm-unknown');
+test('Pure formatters handle all rank knowledge states, feelings, provisions, and HTML escaping', () => {
+  assert.equal(formatRank({ rank: 3, level: 5, farBeyond: false, certainty: 100, source: 'own', year: 12 }).badgeClass, 'rank-own');
+  assert.equal(formatRank({ rank: 4, level: null, farBeyond: false, certainty: 80, source: 'seen', year: 11 }).badgeClass, 'rank-seen');
+  assert.equal(formatRank({ rank: 2, level: null, farBeyond: false, certainty: 55, source: 'heard', year: 10 }).badgeClass, 'rank-heard');
+  assert.equal(formatRank({ rank: null, level: null, farBeyond: true, certainty: 65, source: 'seen', year: 12 }).badgeClass, 'rank-beyond');
+  assert.equal(formatRank({ rank: null, level: null, farBeyond: false, certainty: 0, source: 'unknown', year: null }).badgeClass, 'rank-unknown');
 
   const chips = describeFeelings({ affection: 60, trust: 50, respect: 30, fear: 0, resentment: 0, gratitude: 0 });
   assert.ok(chips.some((c) => c.label === 'Deeply fond'));
 
-  assert.equal(formatProvision(60).tone, 'jade');
-  assert.equal(formatProvision(-50).tone, 'seal');
-  assert.equal(formatStanding(55).tone, 'jade');
-  assert.equal(formatStanding(-60).tone, 'seal');
-  assert.equal(solarTermName(0), 'Start of Spring');
-  assert.equal(solarTermName(24), 'Start of Spring');
-  assert.equal(houseChop('Moon Hall'), 'MH');
+  assert.equal(formatProvision(60).tone, 'good');
+  assert.equal(formatProvision(-50).tone, 'bad');
+  assert.equal(formatStanding(55).tone, 'good');
+  assert.equal(formatStanding(-60).tone, 'bad');
+  assert.equal(seasonName(0), 'early spring');
+  assert.equal(seasonName(24), 'early spring');
+  assert.equal(seasonName(23), 'late winter');
+  assert.equal(houseInitials('Moon Hall'), 'MH');
   assert.equal(escapeHtml('<script>"&\'</script>'), '&lt;script&gt;&quot;&amp;&#39;&lt;/script&gt;');
 
   const hm = formatHeardMeta({
     id: 1,
-    kind: 'breakthrough.5',
+    kind: 'rise',
     year: 20,
     heard: 21,
     county: 3,
     person: 5,
     faction: 1,
-    realm: 5,
+    rank: 5,
     farBeyond: true,
     certainty: 60,
     hops: 2,
-    text: 'Word of a great breakthrough.',
+    text: 'Word of a great rise.',
   });
   assert.equal(hm.isHearsay, true);
   assert.equal(hm.isOmen, true);
+  assert.equal(hm.category, 'Rank');
 });
 
 test('Browser build emits complete offline bundle with zero node:* imports', () => {
-  const tempOut = mkdtempSync(join(tmpdir(), 'fcg-ui-build-'));
+  const tempOut = mkdtempSync(join(tmpdir(), 'sim-ui-build-'));
   try {
     const res = buildUiApp(tempOut);
     assert.ok(res.tsFiles >= 50);
     assert.ok(existsSync(join(tempOut, 'index.html')));
     assert.ok(existsSync(join(tempOut, 'styles.css')));
-    assert.ok(existsSync(join(tempOut, 'assets/menu_bg_day.jpg')));
-    assert.ok(existsSync(join(tempOut, 'assets/menu_bg_night.jpg')));
-    assert.ok(existsSync(join(tempOut, 'assets/cultivator_day.webp')));
-    assert.ok(existsSync(join(tempOut, 'assets/cultivator_night.webp')));
     assert.ok(existsSync(join(tempOut, 'src/ui/main.js')));
 
     assert.ok(existsSync(join(tempOut, 'src/map/map-view.js')));
     assert.ok(existsSync(join(tempOut, 'vendor/atlas/src/renderer/webgl-renderer.js')));
     assert.ok(!existsSync(join(tempOut, 'src/ui/map-view.js')));
-    assert.ok(!existsSync(join(tempOut, 'assets/map_scroll_valley.jpg')));
+    assert.ok(existsSync(join(tempOut, 'src/rules/skill.js')), 'the default ruleset is bundled');
     assert.match(readFileSync(join(tempOut, 'src/ui/app.js'), 'utf8'), /from ['"]\.\.\/map\/map-view\.js['"]/);
     assert.match(readFileSync(join(tempOut, 'src/ui/session.js'), 'utf8'), /from ['"]\.\.\/map\/adapter\.js['"]/);
 

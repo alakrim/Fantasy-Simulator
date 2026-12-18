@@ -12,7 +12,7 @@ import {
   buildNewsDigest,
   captureEventAtMoment,
   ensureNewsState,
-  newsStepXun,
+  newsStepTick,
   newsStepYear,
   onNewsDelivered,
   onWitnessCaptured,
@@ -24,9 +24,9 @@ onChronicleRecord((w, eventIndex, event) => {
   captureEventAtMoment(w, activeTuningOf(w), eventIndex, event);
 });
 
-/** Per-xun news pass, called on every xun by `src/sim/step.ts` to keep ticks smooth (docs/09 V0). */
-export function newsXun(w: World, T: Tuning, xun: number): void {
-  newsStepXun(w, T, xun);
+/** Per-tick news pass, called on every tick by `src/sim/step.ts` to keep ticks smooth (docs/09 V0). */
+export function newsTick(w: World, T: Tuning, tick: number): void {
+  newsStepTick(w, T, tick);
 }
 
 /** Full single-shot yearly news pass (kept for direct callers and tests). */
@@ -46,7 +46,7 @@ export {
   perceptionOf,
   perceptionLearningBonus,
   hidesStrength,
-  veiledRealm,
+  veiledRank,
   knowsPerson,
   glimpseChance,
   impressionOf,

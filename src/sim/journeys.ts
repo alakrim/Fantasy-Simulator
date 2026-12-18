@@ -1,15 +1,15 @@
 // Journeys (docs/06 §3.5). A person sets out for a county for a reason, goes there county by
 // county along the roads, does what they came for, and comes back, or does not.
 //
-// The first reason is a rare treasure (docs/05 §6.3). An expert at a wall that only a treasure
-// of their element opens wants one (wants.ts). If they have heard of one lying somewhere, they
+// The first reason is a rare treasure (docs/05 §6.3). Someone at a wall that only a treasure
+// opens (the ruleset says who: `Ruleset.needsTreasure`) wants one (wants.ts). If they have heard of one lying somewhere, they
 // may set out for it: the more they want it, the likelier, and less so while their faction is at
 // war or when they lead it. No one sets out after a treasure someone of their own faction is
 // already on the road for.
 //
-// On the road they cover some days of road each xun, a little more the higher their realm (owner:
+// On the road they cover some days of road each tick, a little more the higher their rank (owner:
 // "not dramatically"). They are away (seclusion.ts `absent`): they sit in no council, fight in no
-// battle and do no work. They cultivate slower, with no vein, and attempt no crossing. Each county
+// battle and do no work. They train slower (by the ruleset's `journey.training`) and try no rise. Each county
 // they come to is in the chronicle, so those who live there may see them pass (the news lane
 // witnesses the chronicle).
 //
@@ -37,8 +37,8 @@ import { forgetBelief } from './knowing/index.ts';
 
 const count = (w: World, k: string, by = 1) => (w.stats[k] = (w.stats[k] ?? 0) + by);
 
-/** Days of road `p` covers in a xun: the same for all, and a little more for each realm. */
-export const pace = (T: Tuning, p: Person) => Math.max(1, div(t(T, 'journey.daysPerXun') * (100 + p.realm * t(T, 'journey.realmPercent')), 100));
+/** Days of road `p` covers in a tick: the same for all, and a little more for each rank. */
+export const pace = (T: Tuning, p: Person) => Math.max(1, div(t(T, 'journey.daysPerTick') * (100 + p.rank * t(T, 'journey.rankPercent')), 100));
 
 /**
  * Where `p` is on the road, as a map would draw it: the counties ahead, from where they stand,
@@ -92,8 +92,8 @@ function hearsOf(w: World, T: Tuning) {
 }
 
 /**
- * On a person's own xun, after they weigh what they want: one who wants a treasure and has
- * heard of one of their element may set out for the nearest. `who`: those whose xun it is.
+ * On a person's own tick, after they weigh what they want: one who wants a treasure and has
+ * heard of one may set out for the nearest. `who`: those whose tick it is.
  */
 export function setOut(w: World, T: Tuning, who: readonly Person[]): void {
   const list = w.treasures ?? [];
@@ -112,7 +112,7 @@ export function setOut(w: World, T: Tuning, who: readonly Person[]): void {
     const days = travelDays(w, p.county);
     let tr: Treasure | undefined;
     for (const x of list) {
-      if (!lying(x) || x.element !== p.method || days[x.county] >= UNREACHABLE) continue;
+      if (!lying(x) || days[x.county] >= UNREACHABLE) continue;
       if (p.faction >= 0 && taken.has(`${p.faction}:${x.id}`)) continue;
       if (tr && (days[x.county] > days[tr.county] || (days[x.county] === days[tr.county] && x.id > tr.id))) continue;
       if (hears(p, x, days)) tr = x;
@@ -131,7 +131,7 @@ export function setOut(w: World, T: Tuning, who: readonly Person[]): void {
       actorId: p.id,
       targetKind: 'treasure',
       targetId: tr.id,
-      durationXun: -1,
+      durationTicks: -1,
       data: { county: tr.county },
     });
     insertById(travellers(w), p);
@@ -139,8 +139,8 @@ export function setOut(w: World, T: Tuning, who: readonly Person[]): void {
     count(w, 'journey.left');
     if (!f) count(w, 'journey.leftAlone');
     else if (f.leader === p.id) count(w, 'journey.leftLeader');
-    record(w, 'journey.left', { people: [p.id], factions: [p.faction], county: p.county, x: tr.element, notability: 1 });
-    // They take to the road in the travel pass of this same xun.
+    record(w, 'journey.left', { people: [p.id], factions: [p.faction], county: p.county, notability: 1 });
+    // They take to the road in the travel pass of this same tick.
     if (p.county === j.to) arrive(w, T, p, j);
   }
 }
@@ -167,7 +167,7 @@ function home(w: World, p: Person): void {
 /** Does `p`, seeing `q`, think them the stronger? By what they can see (news lane). */
 function seemsStronger(w: World, T: Tuning, p: Person, q: Person): boolean {
   const seen = impressionOf(w, T, p, q, w.tick);
-  return seen.farBeyond || seen.apparentRealm > p.realm;
+  return seen.farBeyond || seen.apparentRank > p.rank;
 }
 
 /** Let the other have it? Only one who seems the stronger, and only by the prudent. */
@@ -192,19 +192,19 @@ function arrive(w: World, T: Tuning, p: Person, j: Journey): void {
     if (!alive(p) || !alive(q) || !q.journey) continue;
     if (yields(w, T, p, q)) {
       count(w, 'journey.yielded');
-      record(w, 'journey.yielded', { people: [p.id, q.id], county: tr.county, x: tr.element, notability: 1 });
+      record(w, 'journey.yielded', { people: [p.id, q.id], county: tr.county, notability: 1 });
       turnHome(w, T, p, j);
       return;
     }
     if (yields(w, T, q, p)) {
       count(w, 'journey.yielded');
-      record(w, 'journey.yielded', { people: [q.id, p.id], county: tr.county, x: tr.element, notability: 1 });
+      record(w, 'journey.yielded', { people: [q.id, p.id], county: tr.county, notability: 1 });
       turnHome(w, T, q, q.journey);
       continue;
     }
     const r = duel(w, T, p, q, tr.county, rand(w.seed, 'JOURNEY/duel', w.tick, p.id, q.id));
     count(w, 'journey.fought');
-    record(w, 'duel.treasure', { people: [r.winner.id, r.loser.id], county: tr.county, x: r.outcome, y: tr.element, notability: 3 });
+    record(w, 'duel.treasure', { people: [r.winner.id, r.loser.id], county: tr.county, x: r.outcome, notability: 3 });
     if (alive(r.loser)) {
       remember(T, r.loser, { year: w.year, kind: 'robbed', person: r.winner.id, faction: r.winner.faction, weight: -t(T, 'treasure.robbedGrudge') });
       if (r.loser.journey) turnHome(w, T, r.loser, r.loser.journey);
@@ -212,7 +212,7 @@ function arrive(w: World, T: Tuning, p: Person, j: Journey): void {
     if (r.loser.id === p.id) return;
   }
   j.tries = 0;
-  j.next = w.tick + t(T, 'journey.searchXun');
+  j.next = w.tick + t(T, 'journey.searchTicks');
 }
 
 /** A search ends: found, or not yet, or not at all. */
@@ -231,7 +231,7 @@ function search(w: World, T: Tuning, p: Person, j: Journey): void {
     forgetBelief(w, 'person', p.id, 'treasure', tr.id, 'known');
     if (p.faction >= 0) forgetBelief(w, 'faction', p.faction, 'treasure', tr.id, 'known');
     count(w, 'journey.found');
-    record(w, 'treasure.found', { people: [p.id], county: tr.county, x: tr.element, notability: 2 });
+    record(w, 'treasure.found', { people: [p.id], county: tr.county, notability: 2 });
     turnHome(w, T, p, j);
     return;
   }
@@ -240,17 +240,17 @@ function search(w: World, T: Tuning, p: Person, j: Journey): void {
     turnHome(w, T, p, j);
     return;
   }
-  j.next = w.tick + t(T, 'journey.searchXun');
+  j.next = w.tick + t(T, 'journey.searchTicks');
 }
 
-/** Every xun: those on the road whose step is due take it, in order of who they are. */
+/** Every tick: those on the road whose step is due take it, in order of who they are. */
 export function journeys(w: World, T: Tuning): void {
   const list = travellers(w).filter((p) => p.journey && alive(p));
   roads.set(w.living, list);
   for (const p of list) {
     const j = p.journey;
     if (!j || !alive(p)) continue;
-    count(w, 'journey.xun');
+    count(w, 'journey.tick');
     if (j.next > w.tick) continue;
     // One who no longer needs what they went for (it came to them another way) turns back.
     if (!j.back && !needsTreasure(w, T, p)) {
@@ -266,7 +266,7 @@ export function journeys(w: World, T: Tuning): void {
   }
 }
 
-/** A xun on the road: as many days as they can walk, county by county, until they get there. */
+/** A tick on the road: as many days as they can walk, county by county, until they get there. */
 function walk(w: World, T: Tuning, p: Person, j: Journey): void {
   let left = pace(T, p);
   while (left > 0) {

@@ -4,7 +4,7 @@ You **never** need to edit dashboard code to expose a new balance number, probab
 
 ## 1. Add a new number or probability (one line in `data/tuning/*.json`)
 
-Add an entry under `"params"` in the appropriate file (`sim.json`, `roots.json`, `breakthrough.json`, `laws.json`, or `knowledge.json`):
+Add an entry under `"params"` in the appropriate file (`sim.json`, `skill.json`, `laws.json`, `news.json` or `voice.json`; a project that adds a ruleset adds its own file in `src/sim/tuning.ts` and `tools/tuning-overrides.mjs`):
 
 ```json
 "encounter.ambushChance": {
@@ -30,7 +30,7 @@ Use whole integers only (`AGENTS.md` determinism rule). Set `"unit"` to get auto
 
 ### Percentage distributions that add up to 100%
 
-If every parameter in a prefix group (for example `count.1` through `count.6plus` in `roots.json`) has `"unit": "%"`, `min >= 0`, `max <= 100`, and saved values summing to `100`, the dashboard automatically displays a live **`Shares total: 100%`** indicator on that group header and warns if edits move the total off `100%`.
+If every parameter in a prefix group (for example `gift.depth.1` through `gift.depth.5` in `skill.json`) has `"unit": "%"`, `min >= 0`, `max <= 100`, and saved values summing to `100`, the dashboard automatically displays a live **`Shares total: 100%`** indicator on that group header and warns if edits move the total off `100%`.
 
 ### Optional fields supported by the dashboard
 

@@ -1,4 +1,4 @@
-// What councils believe of their rivals' greatest cultivators, and what they do with it
+// What councils believe of their rivals' greatest experts, and what they do with it
 // (docs/05 §6.1, docs/08 N4). A council knows a rival's expert only from what its people saw,
 // what news reached it, or what fought against it (`expertOf`). This script compares that
 // belief with the truth, and counts the blows struck at factions whose expert was beyond the
@@ -14,21 +14,22 @@ import { expertOf } from '../src/sim/intel.ts';
 import { secluded } from '../src/sim/seclusion.ts';
 import { DEFAULT_SIM_TUNING, t, type Tuning } from '../src/sim/tuning.ts';
 import type { World } from '../src/sim/types.ts';
+import { rankName } from '../src/sim/rules.ts';
 
-/** Each faction's greatest grown cultivator, and whether they are in seclusion. */
-function greatest(w: World, T: Tuning): { realm: number; away: boolean }[] {
-  const out = w.factions.map(() => ({ realm: 0, away: false, id: -1 }));
+/** Each faction's greatest grown member, and whether they are in seclusion. */
+function greatest(w: World, T: Tuning): { rank: number; away: boolean }[] {
+  const out = w.factions.map(() => ({ rank: 0, away: false, id: -1 }));
   for (const p of w.living) {
     if (!alive(p) || p.faction < 0 || age(w, p) < t(T, 'life.adultAge')) continue;
     const o = out[p.faction];
-    if (p.realm > o.realm || (p.realm === o.realm && !secluded(w, p) && o.away)) Object.assign(o, { realm: p.realm, away: secluded(w, p), id: p.id });
+    if (p.rank > o.rank || (p.rank === o.rank && !secluded(w, p) && o.away)) Object.assign(o, { rank: p.rank, away: secluded(w, p), id: p.id });
   }
   return out;
 }
 
 export function rivalsRun(seed: string, years: number, T: Tuning, every = 10) {
   const w = createWorld(seed, { tuning: T });
-  const min = t(T, 'duel.minRealm');
+  const min = t(T, 'duel.minRank');
   const tally: Record<string, number> = {};
   const add = (k: string, n = 1) => (tally[k] = (tally[k] ?? 0) + n);
   const start = Date.now();
@@ -36,17 +37,17 @@ export function rivalsRun(seed: string, years: number, T: Tuning, every = 10) {
   for (let y = 0; y < years; y++) {
     const truth = greatest(w, T);
     const live = w.factions.filter((f) => f.ended < 0);
-    for (const g of live) if (truth[g.id].realm >= min) add(truth[g.id].away ? 'yearsAway' : 'yearsHome');
+    for (const g of live) if (truth[g.id].rank >= min) add(truth[g.id].away ? 'yearsAway' : 'yearsHome');
     runYears(w, 1, T);
     // Blows struck this year, against the truth at its start.
     for (let i = seen; i < w.chronicle.length; i++) {
       const e = w.chronicle[i];
       if (e.kind !== 'war.declared' && e.kind !== 'raid' && e.kind !== 'raid.repelled') continue;
-      const none = { realm: 0, away: false };
+      const none = { rank: 0, away: false };
       const [ta, td] = [truth[e.factions[0]] ?? none, truth[e.factions[1]] ?? none]; // a faction born this year had no one yet
       add('strikes');
-      if (td.realm >= min && td.realm > ta.realm) add('strikesBeyond');
-      if (td.realm >= min) add(td.away ? 'strikesAway' : 'strikesHome');
+      if (td.rank >= min && td.rank > ta.rank) add('strikesBeyond');
+      if (td.rank >= min) add(td.away ? 'strikesAway' : 'strikesHome');
     }
     for (let i = seen; i < w.chronicle.length; i++) if (w.chronicle[i].kind === 'duel.high') add('duels');
     seen = w.chronicle.length;
@@ -59,10 +60,10 @@ export function rivalsRun(seed: string, years: number, T: Tuning, every = 10) {
         const g = Number(id);
         const b = expertOf(w, T, f, g);
         const real = now[g];
-        const thinks = b.beyond ? 99 : b.realm;
-        if (real.realm >= min) {
+        const thinks = b.beyond ? 99 : b.rank;
+        if (real.rank >= min) {
           add('expert');
-          add(b.beyond ? 'beyond' : thinks === 0 ? 'unknown' : thinks === real.realm ? 'right' : thinks < real.realm ? 'lower' : 'higher');
+          add(b.beyond ? 'beyond' : thinks === 0 ? 'unknown' : thinks === real.rank ? 'right' : thinks < real.rank ? 'lower' : 'higher');
           if (real.away) add('expertAway');
           if (real.away && b.withdrawn > 0) add('awayKnown');
         } else {
@@ -89,8 +90,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log('| What a council believes | Count | Share |');
   console.log('|---|---|---|');
   const rows: [string, string, number][] = [
-    ['Rival truly has an expert (Spirit Refinement up)', 'expert', s('expert')],
-    ['…believed at the right realm', 'right', s('expert')],
+    [`Rival truly has an expert (${rankName(DEFAULT_SIM_TUNING['duel.minRank'])} up)`, 'expert', s('expert')],
+    ['…believed at the right rank', 'right', s('expert')],
     ['…believed lower', 'lower', s('expert')],
     ['…believed higher', 'higher', s('expert')],
     ['…known only as far beyond us', 'beyond', s('expert')],

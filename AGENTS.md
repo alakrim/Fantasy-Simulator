@@ -69,7 +69,7 @@ The dashboard agent builds the tuning dashboard: a developer web page, run local
 **Rules of the lane:**
 1. **A view and a runner, never a mind.** Never change how the simulation behaves, and never decide anything the simulation decides.
 2. **The dashboard writes only tuning values the owner chose to save**, on the owner's machine, and only the `value` numbers, with every other byte of the file left as it was (`docs/07` §3.4). You never commit changes to `data/tuning/`. Tests work on copies.
-3. **Unsaved numbers reach a run only through `CULTIVATION_TUNING_OVERRIDES`** (`docs/07` §1.2): every run is a child process.
+3. **Unsaved numbers reach a run only through `SIM_TUNING_OVERRIDES`** (`docs/07` §1.2): every run is a child process.
 4. **Local only:** listen on `127.0.0.1`; no network calls, no AI calls.
 5. **No dependencies** without the owner's approval: Node built-ins and a plain HTML, CSS and JavaScript page.
 6. **`npm test` must stay green.** Don't edit, skip or loosen anyone else's tests. Tests must not open a browser or leave a port open.

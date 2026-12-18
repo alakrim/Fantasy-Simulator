@@ -2,16 +2,16 @@
  "about": "Words for a house's story at the start of a game (src/sim/start.ts, docs/16). Plain words; they say only what the world's record says. {x} are filled in by the code.",
  "kinds": {
   "family": "family",
-  "sect": "sect",
-  "mercenary": "mercenary band",
+  "order": "order",
+  "company": "company band",
   "dynasty": "dynasty",
   "cult": "cult",
   "other": "house"
  },
  "roles": {
   "family": "head",
-  "sect": "master",
-  "mercenary": "captain",
+  "order": "master",
+  "company": "captain",
   "dynasty": "ruler",
   "cult": "leader",
   "other": "head"
@@ -45,7 +45,7 @@
   "land.lost": "It lost {lost}, and holds {holds} today.",
   "land.lostAll": "It lost {lost}, and holds none today.",
   "moment": "In year {year}, {text}",
-  "strongest": "Its strongest is {person}, in {realm}.",
+  "strongest": "Its strongest is {person}, in {rank}.",
   "now.war": "Today it is at war with {list}.",
   "now.alliance": "It is allied with {list}.",
   "now.feud": "It bears a feud with {list}.",

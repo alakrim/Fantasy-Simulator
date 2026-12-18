@@ -2,7 +2,7 @@
 //
 // - The AI client loaded its settings with a Node file read, which threw in the app.
 // - `opinion` and `devoted` read the default tuning, not the world's.
-// - `regard` weighed a stranger's true realm, not the realm they show.
+// - `regard` weighed a stranger's true rank, not the rank they show.
 // - Work pay went first to whoever came first in the list.
 // - The screens labelled wants the simulation does not have.
 // - Save slots past the sixteenth left their saves in storage, unseen.
@@ -65,25 +65,25 @@ function hiding(p: Person, hide: boolean): void {
 
 test("a stranger's strength is weighed as seen: veiled if hidden, 'far beyond' past one's reading", () => {
   const { w, x, y } = strangers('Review Regard');
-  const per = t(T, 'bond.respectPerRealm');
-  const readable = t(T, 'news.perception.realmGap');
+  const per = t(T, 'bond.respectPerRank');
+  const readable = t(T, 'news.perception.rankGap');
   const respect = () => regard(w, x, y, T).respect;
-  x.realm = 1;
+  x.rank = 1;
   // Far beyond: seen as one past what x can read, not as they are.
-  y.realm = x.realm + readable + 3;
+  y.rank = x.rank + readable + 3;
   hiding(y, false);
   assert.equal(respect(), Math.min(100, (readable + 1) * per));
-  // Hidden within reach: the veiled realm.
-  y.realm = x.realm + readable + 1;
+  // Hidden within reach: the veiled rank.
+  y.rank = x.rank + readable + 1;
   hiding(y, true);
-  const veiled = Math.max(1, y.realm - t(T, 'news.hide.layersDown'));
-  assert.ok(veiled <= x.realm + readable, 'the test needs the veil to bring them within reach');
-  assert.equal(respect(), Math.max(0, veiled - x.realm) * per);
+  const veiled = Math.max(1, y.rank - t(T, 'news.hide.levelsDown'));
+  assert.ok(veiled <= x.rank + readable, 'the test needs the veil to bring them within reach');
+  assert.equal(respect(), Math.max(0, veiled - x.rank) * per);
   // One's own house knows them as they are.
   const f = w.factions.find((g) => g.ended < 0 && g.leader >= 0)!;
   x.faction = f.id;
   y.faction = f.id;
-  assert.equal(respect(), Math.min(100, (y.realm - x.realm) * per));
+  assert.equal(respect(), Math.min(100, (y.rank - x.rank) * per));
 });
 
 test('a short purse pays each worker the same part of their due, whatever the order', () => {

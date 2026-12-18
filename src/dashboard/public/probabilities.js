@@ -31,7 +31,7 @@ export function detectProbabilityScale(id, param) {
     if (base > 0) return { kind: 'ratio', base };
   }
 
-  // Labels like "Qi deviation: blood elixir (in 20)" where value is out of N (not "per +1 in 20").
+  // Labels like "Chance of a mishap (in 20)" where value is out of N (not "per +1 in 20").
   if (!/per\s+[+-]?\d+\s+in\s+\d+/i.test(label)) {
     const labelInMatch = /\(\s*in\s+(\d+)\s*\)/i.exec(label);
     if (labelInMatch) {
@@ -108,7 +108,7 @@ export function formatProbabilityReadout(id, param, value) {
     const label = String(param?.label ?? '');
     // Only show "1 in X" odds when it's actually a chance/share/rate in 0..100.
     if (value < 0 || value > 100) return `${value}%`;
-    if (/\b(chance|share|risk|rate|odds|rooted)\b/i.test(`${id} ${label}`)) {
+    if (/\b(chance|share|risk|rate|odds|gifted)\b/i.test(`${id} ${label}`)) {
       if (value === 0) return '0% (never)';
       if (value === 100) return '100% (always)';
       return `${value}% · ${formatOddsOneIn(value / 100)}`;
@@ -121,7 +121,7 @@ export function formatProbabilityReadout(id, param, value) {
 
 /**
  * Detects whether a parameter group is a percentage distribution whose saved values
- * sum to 100% (for example roots.json `count.1`..`count.6plus`), so the UI can show
+ * sum to 100% (for example skill.json `gift.depth.1`..`gift.depth.5`), so the UI can show
  * a live sum badge as sliders move.
  */
 export function computeShareGroupSum(file, groupIds, getEffectiveValue) {

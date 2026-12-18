@@ -1,27 +1,26 @@
-// Lives: deaths, births, root testing, marriages, rogues. Everyone is decided
-// by the same rules; the world's true inheritance law decides children's roots
-// while each family acts on what it believes about it.
+// Lives: deaths, births, coming of age, marriages, wanderers. Everyone is decided by the same
+// rules; what a child inherits, and what coming of age brings, is the ruleset's (src/sim/rules.ts).
 
-import type { Element, Faction, Person, Realm, World } from './types.ts';
+import type { Faction, Person, World } from './types.ts';
 import { cursor, rand, roll, div, clamp } from './util.ts';
-import { t, perRealm, knobs, type Tuning } from './tuning.ts';
-import { age, alive, setFaction, rootCount, newPerson, marry, isCloseKin, inheritPersonality, rollRootCount, randomElement, rollRoots, fullName, strongest } from './people.ts';
+import { t, perRank, knobs, type Tuning } from './tuning.ts';
+import { age, alive, setFaction, newPerson, marry, isCloseKin, inheritPersonality } from './people.ts';
 import { record } from './chronicle.ts';
 import { grievance, noteMemory } from './grudges.ts';
-import { upbringing, observeBirthOf, factionInheritance, raiseBeliefs } from './knowledge.ts';
+import { upbringing, raiseBeliefs } from './knowledge.ts';
+import { rules, isTrained } from './rules.ts';
 import { surname, givenName } from './names.ts';
 import { undergo } from './temper.ts';
 import { forgetBonds } from './bonds.ts';
 import { closeTies, forgetTies } from './masters.ts';
-import { mintStones } from './actions/index.ts';
+import { mintWealth } from './actions/index.ts';
 import { believed } from './intel.ts';
 import { getBelief } from './knowing/index.ts';
 
 // The numbers read most here, once per tuning (engine-notes R3).
-const DEATH = perRealm('death');
-const FERTILE_UNTIL = perRealm('fertileUntil');
-const BIRTH = perRealm('birth');
-const POWER = perRealm('power');
+const DEATH = perRank('death');
+const FERTILE_UNTIL = perRank('fertileUntil');
+const BIRTH = perRank('birth');
 const knob = knobs([
   'birth.fromAge',
   'birth.femalePercent',
@@ -33,8 +32,9 @@ const knob = knobs([
   'marriage.commonerPride',
   'marriage.commonerHunger',
   'marriage.commonerChance',
-  'marriage.rogueChance',
-  'marriage.perRealm',
+  'marriage.wandererChance',
+  'marriage.perRank',
+  'marriage.perGift',
   'marriage.ageGapStep',
   'marriage.relationStep',
   'marriage.ambitionStep',
@@ -45,11 +45,9 @@ const knob = knobs([
   'marriage.noise',
 ]);
 
-const law = (w: World, id: string) => w.laws.laws.find((l: any) => l.id === id)?.params;
-
 // ------------------------------------------------------------------ death
 
-export function die(w: World, T: Tuning, p: Person, cause: string, extra: { killer?: number; enemy?: number; county?: number; crossing?: string } = {}): void {
+export function die(w: World, T: Tuning, p: Person, cause: string, extra: { killer?: number; enemy?: number; county?: number } = {}): void {
   if (!alive(p)) return;
   p.died = w.year;
   p.cause = cause;
@@ -59,10 +57,9 @@ export function die(w: World, T: Tuning, p: Person, cause: string, extra: { kill
   forgetTies(w, p);
   if ((extra.killer ?? -1) >= 0) p.killedBy = extra.killer;
   w.stats[`death.${cause}`] = (w.stats[`death.${cause}`] ?? 0) + 1;
-  const notable = p.realm >= 3 || (p.faction >= 0 && w.factions[p.faction].leader === p.id);
-  const notability = p.realm >= 4 ? 3 : notable ? 2 : 1;
+  const notable = p.rank >= t(T, 'chronicle.notableRank') || (p.faction >= 0 && w.factions[p.faction].leader === p.id);
+  const notability = p.rank >= t(T, 'chronicle.greatRank') ? 3 : notable ? 2 : 1;
   if (cause === 'age' || cause === 'illness') record(w, `death.${cause}`, { people: [p.id], county: p.county, x: age(w, p), notability });
-  else if (cause === 'breakthrough') record(w, 'death.breakthrough', { people: [p.id], county: p.county, x: extra.crossing ?? 'a breakthrough', notability: Math.max(notability, 2) });
   else if (cause === 'executed' || cause === 'coup') {
     /* recorded by the plot itself */
   } else if (cause === 'battle') record(w, 'death.battle', { people: [p.id], factions: [p.faction, extra.enemy ?? -1], county: extra.county ?? p.county, notability });
@@ -107,56 +104,16 @@ export function deaths(w: World, T: Tuning): void {
   for (const p of w.living) {
     if (!alive(p)) continue;
     if (age(w, p) >= p.lifespan) die(w, T, p, 'age');
-    else if (rand(w.seed, 'DEATH', w.year, p.id) % 1000 < DEATH(T)(p.realm)) die(w, T, p, 'illness');
+    else if (rand(w.seed, 'DEATH', w.year, p.id) % 1000 < DEATH(T)(p.rank)) die(w, T, p, 'illness');
   }
 }
 
 // ----------------------------------------------------------------- births
 
-/** The parent whose roots a child takes after, by the world's TRUE law (docs/03 core law). */
-function passingParent(w: World, father: Person, mother: Person, order: number, key: number): Person | null {
-  const mode = law(w, 'inheritance')?.mode ?? 'father';
-  if (mode === 'father') return father;
-  if (mode === 'mother') return mother;
-  if (mode === 'stronger') {
-    const fc = rootCount(father);
-    const mc = rootCount(mother);
-    return fc > mc ? father : mc > fc ? mother : rand(w.seed, 'BIRTH/tie', key) % 2 ? father : mother;
-  }
-  if (mode === 'alternating') return order % 2 ? father : mother;
-  // grandparents: a rooted grandparent if any is known, else either parent
-  const gps = [father.father, father.mother, mother.father, mother.mother].filter((x) => x >= 0 && w.people[x].rooted);
-  if (gps.length) return w.people[gps[rand(w.seed, 'BIRTH/gp', key) % gps.length]];
-  return rand(w.seed, 'BIRTH/tie', key) % 2 ? father : mother;
-}
-
-function childRoots(w: World, T: Tuning, father: Person, mother: Person, order: number, key: number): Partial<Record<Element, number>> {
-  const both = father.rooted && mother.rooted;
-  const one = father.rooted || mother.rooted;
-  const chance = both ? t(T, 'roots.chance.twoParents') : one ? t(T, 'roots.chance.oneParent') : t(T, 'roots.chance.commoner');
-  if (!roll(chance, w.seed, 'BIRTH/rooted', key)) return {};
-  const from = passingParent(w, father, mother, order, key);
-  const pool: Element[] = from ? (Object.entries(from.roots) as [Element, number][]).flatMap(([e, n]) => new Array(n).fill(e)) : [];
-  const n = rollRootCount(w, T, 'child', key);
-  const roots: Partial<Record<Element, number>> = {};
-  const c = cursor(w.seed, 'BIRTH/roots', key);
-  for (let i = 0; i < n; i++) {
-    const e = pool.length && c.chance(t(T, 'roots.inherit.sameType')) ? c.pick(pool) : randomElement(w, T, 'child', key, i);
-    roots[e] = (roots[e] ?? 0) + 1;
-  }
-  return roots;
-}
-
-function describeRoots(roots: Partial<Record<Element, number>>): string {
-  const words = ['', 'a single', 'a double', 'a triple', 'a quadruple', 'a fivefold', 'a sixfold', 'a sevenfold', 'an eightfold', 'a ninefold'];
-  const parts = (Object.entries(roots) as [Element, number][]).sort((a, b) => b[1] - a[1]).map(([e, n]) => `${words[Math.min(n, 9)]} ${e[0].toUpperCase()}${e.slice(1)} root`);
-  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
-}
-
 /** Which side's family name a child carries: the parent who belongs to the household by blood. */
 function householdSurname(w: World, father: Person, mother: Person, faction: number): string {
   const f = faction >= 0 ? w.factions[faction] : null;
-  // A family's name is its surname, told apart by its seat when two share one ("Yao family of Wuping").
+  // A family's name is its surname, told apart by its seat when two share one ("Ash family of Northvale").
   const named = (surname: string) => !!f && (f.name === `${surname} family` || f.name.startsWith(`${surname} family of `));
   if (f && f.kind === 'family' && named(mother.surname) && !named(father.surname)) return mother.surname;
   return father.surname;
@@ -167,20 +124,19 @@ export function births(w: World, T: Tuning): void {
   const mothers = w.living.filter((p) => alive(p) && p.female && p.spouse >= 0 && alive(w.people[p.spouse]));
   for (const mother of mothers) {
     const father = w.people[mother.spouse];
-    const lower = Math.min(mother.realm, father.realm) as Realm;
-    if (age(w, mother) < K['birth.fromAge'] || age(w, mother) > FERTILE_UNTIL(T)(mother.realm)) continue;
+    const lower = Math.min(mother.rank, father.rank);
+    if (age(w, mother) < K['birth.fromAge'] || age(w, mother) > FERTILE_UNTIL(T)(mother.rank)) continue;
     if (rand(w.seed, 'BIRTH', w.year, mother.id) % 1000 >= BIRTH(T)(lower)) continue;
     const key = rand(w.seed, 'BIRTH/key', w.year, mother.id);
-    const order = mother.children.length + 1;
-    const roots = childRoots(w, T, father, mother, order, key);
+    const gift = rules().childGift(w, T, father, mother, key);
     undergo(mother, 'parent');
     undergo(father, 'parent');
     w.stats.births = (w.stats.births ?? 0) + 1;
     const household = mother.faction >= 0 ? w.factions[mother.faction] : null;
-    if (!Object.keys(roots).length) {
-      w.stats.rootlessBirths = (w.stats.rootlessBirths ?? 0) + 1;
-      // A family is a household and keeps its mortal children: they carry the bloodline on.
-      // Elsewhere a rootless child grows up among the commoners, counted but not followed.
+    if (!gift) {
+      w.stats.ungiftedBirths = (w.stats.ungiftedBirths ?? 0) + 1;
+      // A family is a household and keeps its ungifted children: they carry the bloodline on.
+      // Elsewhere an ungifted child grows up among the commoners, counted but not followed.
       if (household?.kind !== 'family') continue;
     }
     const child = newPerson(w, T, {
@@ -191,33 +147,22 @@ export function births(w: World, T: Tuning): void {
       county: mother.county,
       father: father.id,
       mother: mother.id,
-      roots,
+      gift,
       personality: inheritPersonality(w, T, father.personality, mother.personality, 'child', key),
     });
     upbringing(w, T, child);
   }
 }
 
-/** At six, roots are tested in front of the family; at twelve or so, a rooted child starts to cultivate. */
+/** At the turn of the year: those who come of age take the roof they live under as their own; the ruleset does the rest (the gifted begin, and so on). */
 export function growUp(w: World, T: Tuning): void {
+  const R = rules();
+  const adult = t(T, 'life.adultAge');
   for (const p of w.living) {
     if (!alive(p)) continue;
     const a = age(w, p);
-    if (a === t(T, 'life.adultAge')) p.raisedIn = p.faction; // the roof they came of age under
-    if (!p.rooted) continue;
-    if (a === t(T, 'cultivation.bodyFromAge')) {
-      const father = p.father >= 0 ? w.people[p.father] : null;
-      const mother = p.mother >= 0 ? w.people[p.mother] : null;
-      if (father && mother) observeBirthOf(w, T, father, mother, p);
-      const n = rootCount(p);
-      const deep = Math.max(...Object.values(p.roots).map((v) => v ?? 0));
-      if (n >= 4 || deep >= 3) record(w, 'birth.rooted', { people: [p.mother >= 0 ? p.mother : p.id, p.father], county: p.county, x: describeRoots(p.roots), notability: deep >= 4 || n >= 5 ? 2 : 1 });
-      if (p.realm === 0) {
-        p.realm = 1;
-        p.layer = 1;
-        p.progress = 0;
-      }
-    }
+    if (a === adult) p.raisedIn = p.faction; // the roof they came of age under
+    R.growUp(w, T, p, a);
   }
 }
 
@@ -225,32 +170,34 @@ export function growUp(w: World, T: Tuning): void {
 
 const canMarry = (w: World, T: Tuning, p: Person) => alive(p) && age(w, p) >= t(T, 'marriage.minAge') && (p.spouse < 0 || !alive(w.people[p.spouse]));
 
+/** A faction's strength as its own people reckon it: what each member's rank is usually worth (the ruleset's `rankPower`). */
 function factionPower(w: World, T: Tuning, f: number): number {
+  const R = rules();
   let s = 0;
-  for (const p of w.living) if (p.faction === f && alive(p) && p.realm >= 1) s += POWER(T)(p.realm);
+  for (const p of w.living) if (p.faction === f && alive(p) && p.rank >= 1) s += R.rankPower(T, p.rank);
   return s;
 }
 
 /** Every faction's power at once: one pass over the people. */
 function powers(w: World, T: Tuning): number[] {
+  const R = rules();
   const s = w.factions.map(() => 0);
-  for (const p of w.living) if (p.faction >= 0 && alive(p) && p.realm >= 1) s[p.faction] += POWER(T)(p.realm);
+  for (const p of w.living) if (p.faction >= 0 && alive(p) && p.rank >= 1) s[p.faction] += R.rankPower(T, p.rank);
   return s;
 }
 
-/** Whose household the couple joins, by what each side's faction believes about inheritance. null: they cannot agree. */
+/** Which side a family keeps its children and its married members on: its custom (`f.line`), the father's unless it says the mother's. */
+export const familyLine = (f: Faction): 'father' | 'mother' => f.line ?? 'father';
+
+/** Whose household the couple joins, by each side's custom. null: they cannot agree. */
 function household(w: World, a: Person, b: Person): number | null {
   const wantsToKeep = (p: Person, other: Person) => {
     if (p.faction < 0) return false;
     const f = w.factions[p.faction];
     if (f.leader === p.id || f.heir === p.id) return true; // a leader, or their named heir, does not leave
     if (p.marryOut) return false; // hard times: they mean to marry into another household
-    if (f.kind !== 'family') return p.faction >= 0 && other.faction < 0; // sects keep members; rogues and commoners move in
-    const doctrine = factionInheritance(f);
-    if (doctrine === 'father') return !p.female;
-    if (doctrine === 'mother') return p.female;
-    if (doctrine === 'stronger') return rootCount(p) >= rootCount(other);
-    return !p.female; // custom: the bride moves
+    if (f.kind !== 'family') return p.faction >= 0 && other.faction < 0; // orders keep members; wanderers and commoners move in
+    return familyLine(f) === 'mother' ? p.female : !p.female;
   };
   const ka = wantsToKeep(a, b);
   const kb = wantsToKeep(b, a);
@@ -261,7 +208,10 @@ function household(w: World, a: Person, b: Person): number | null {
   return null;
 }
 
-/** How the head of `judge`'s faction values a match for their member `own` with `other` (Fix 1: subjective beliefs only). */
+/**
+ * How the head of `judge`'s faction values a match for their member `own` with `other` (Fix 1:
+ * subjective beliefs only). A gift counts once it has been seen used: from rank 1 up.
+ */
 export function matchScore(
   w: World,
   T: Tuning,
@@ -270,13 +220,12 @@ export function matchScore(
   judge: Person | null,
   keyBase: number,
   ownPower: number,
-  doctrine = own.faction >= 0 ? factionInheritance(w.factions[own.faction]) : 'father',
 ): number {
   const K = knob(T);
   const pers = judge?.personality ?? own.personality;
   const f = own.faction >= 0 ? w.factions[own.faction] : null;
-  const passes = doctrine === 'father' ? !other.female : doctrine === 'mother' ? other.female : true;
-  let s = rootCount(other) * t(T, passes ? 'marriage.rootPass' : 'marriage.rootOther') + other.realm * K['marriage.perRealm'] - div(Math.abs(age(w, own) - age(w, other)), K['marriage.ageGapStep']);
+  const shownGift = other.rank >= 1 ? other.gift : 0;
+  let s = shownGift * K['marriage.perGift'] + other.rank * K['marriage.perRank'] - div(Math.abs(age(w, own) - age(w, other)), K['marriage.ageGapStep']);
   if (other.faction >= 0 && other.faction !== own.faction) {
     if (f) {
       const rel = f.relations[other.faction]?.value ?? 0;
@@ -285,35 +234,35 @@ export function matchScore(
       if (est.known) {
         if (est.power * 100 < ownPower * K['marriage.weakerPercent']) s -= div(pers.pride, K['marriage.prideStep']);
         // Believed prosperity inferred strictly from believed wealth, never reading true `other.provision`.
-        const believedProv = clamp(div((est.stones - 200) * 100, 400), -100, 100);
+        const believedProv = clamp(div((est.wealth - 200) * 100, 400), -100, 100);
         s += div(believedProv * K['marriage.prosperityPull'], 100);
       } else {
         // Unobserved house: mild pride caution without peeking at true power or provision.
         s -= div(pers.pride, K['marriage.prideStep'] * 2);
       }
     } else {
-      const bStones = getBelief(w, 'person', own.id, 'faction', other.faction, 'stones');
-      if (bStones) {
-        const believedProv = clamp(div((Number(bStones.value) - 200) * 100, 400), -100, 100);
+      const bWealth = getBelief(w, 'person', own.id, 'faction', other.faction, 'wealth');
+      if (bWealth) {
+        const believedProv = clamp(div((Number(bWealth.value) - 200) * 100, 400), -100, 100);
         s += div(believedProv * K['marriage.prosperityPull'], 100);
       }
     }
   }
-  if (other.faction < 0 && other.realm < 2) s -= div(pers.pride, K['marriage.commonerPrideStep']); // a commoner
+  if (other.faction < 0 && !isTrained(other)) s -= div(pers.pride, K['marriage.commonerPrideStep']); // a commoner
   const noise = K['marriage.noise'];
   return s + (rand(w.seed, 'MATCH/noise', keyBase, other.id) % (2 * noise + 1)) - noise;
 }
 
 function outsider(w: World, T: Tuning, own: Person, key: number): Person {
-  const rooted = roll(t(T, 'marriage.outsiderRooted'), w.seed, 'OUTSIDER/rooted', key);
+  const gifted = roll(t(T, 'marriage.outsiderGifted'), w.seed, 'OUTSIDER/gifted', key);
   const p = newPerson(w, T, {
     surname: surname(w.seed, 'outsider', key),
     female: !own.female,
     born: own.born + (rand(w.seed, 'OUTSIDER/age', key) % (2 * t(T, 'marriage.outsiderAgeSpread') + 1)) - t(T, 'marriage.outsiderAgeSpread'),
     faction: own.faction,
     county: own.county,
-    roots: rooted ? rollRoots(w, T, null, 'outsider', key) : {},
-    realm: rooted ? 2 : 0,
+    gift: gifted ? rules().rollGift(w, T, 'outsider', key) : 0,
+    rank: gifted ? rules().trainedRank : 0,
   });
   p.lifespan = Math.max(p.lifespan, age(w, p) + t(T, 'marriage.outsiderLifeLeft'));
   upbringing(w, T, p);
@@ -328,7 +277,7 @@ function wed(w: World, T: Tuning, a: Person, b: Person, home: number): void {
   undergo(b, 'wed');
   delete a.marryOut;
   delete b.marryOut;
-  const prominent = [a, b].some((p) => p.realm >= 4 || (p.faction >= 0 && (w.factions[p.faction].leader === p.id || w.people[w.factions[p.faction].leader]?.children.includes(p.id))));
+  const prominent = [a, b].some((p) => p.rank >= t(T, 'chronicle.greatRank') || (p.faction >= 0 && (w.factions[p.faction].leader === p.id || w.people[w.factions[p.faction].leader]?.children.includes(p.id))));
   if (fa >= 0 || fb >= 0) record(w, 'marriage', { people: [a.id, b.id], factions: [fa, fb], notability: fa >= 0 && fb >= 0 && fa !== fb && prominent ? 2 : 1 });
   for (const p of [a, b]) {
     if (p.faction !== home) {
@@ -351,7 +300,7 @@ function wed(w: World, T: Tuning, a: Person, b: Person, home: number): void {
 
 /**
  * Memories fade: grievances and debts lose a little weight each year, and vanish at zero.
- * Once a year, on each person's own xun, after they have taken in last year. A memory
+ * Once a year, on each person's own tick, after they have taken in last year. A memory
  * formed this year has not had its year yet and keeps its weight.
  */
 export function fadeMemories(w: World, T: Tuning, who: readonly Person[] = w.living): void {
@@ -377,7 +326,6 @@ export function marriages(w: World, T: Tuning): void {
   for (const f of w.factions) {
     if (f.ended >= 0) continue;
     const judge = f.leader >= 0 ? w.people[f.leader] : null;
-    const doctrine = factionInheritance(f);
     const mine = single.filter((p) => p.faction === f.id && !taken.has(p.id)).sort((a, b) => a.born - b.born || a.id - b.id);
     for (const own of mine.slice(0, K['marriage.perFaction'])) {
       if (taken.has(own.id)) continue;
@@ -392,7 +340,7 @@ export function marriages(w: World, T: Tuning): void {
           if (r && (r.war || r.value < 0)) continue;
         }
         if (isCloseKin(w, own, other)) continue;
-        const s = matchScore(w, T, own, other, judge, key, ownPowers[f.id], doctrine);
+        const s = matchScore(w, T, own, other, judge, key, ownPowers[f.id]);
         if (s > bestScore) {
           best = other;
           bestScore = s;
@@ -423,38 +371,34 @@ export function marriages(w: World, T: Tuning): void {
       }
     }
   }
-  // Rogues marry rarely, and their children are rogues too.
+  // Wanderers marry rarely, and their children are wanderers too.
   for (const p of single) {
-    if (p.faction >= 0 || taken.has(p.id) || !roll(K['marriage.rogueChance'], w.seed, 'ROGUE/marry', w.year, p.id)) continue;
+    if (p.faction >= 0 || taken.has(p.id) || !roll(K['marriage.wandererChance'], w.seed, 'WANDERER/marry', w.year, p.id)) continue;
     taken.add(p.id);
-    const spouse = outsider(w, T, p, rand(w.seed, 'ROGUE/spouse', w.year, p.id));
+    const spouse = outsider(w, T, p, rand(w.seed, 'WANDERER/spouse', w.year, p.id));
     marry(w, p, spouse);
     undergo(p, 'wed');
   }
 }
 
-// ----------------------------------------------------------------- rogues
+// -------------------------------------------------------------- wanderers
 
-export function rogues(w: World, T: Tuning): void {
-  // Rooted commoners who found a method somewhere.
+/** Newcomers: gifted people from beyond the map who arrive trained, and those without a house who look for one. */
+export function wanderers(w: World, T: Tuning): void {
+  const R = rules();
   for (const region of w.geo.regions) {
-    for (let i = 0; i < t(T, 'rogue.perRegion'); i++) {
-      const c = cursor(w.seed, 'ROGUE/new', w.year, region.id, i);
+    for (let i = 0; i < t(T, 'wanderer.perRegion'); i++) {
+      const c = cursor(w.seed, 'WANDERER/new', w.year, region.id, i);
       const county = c.pick(region.counties);
-      const p = newPerson(w, T, { surname: surname(w.seed, 'rogue', w.year, region.id, i), female: c.chance(t(T, 'rogue.femalePercent')), born: w.year - c.range(t(T, 'rogue.ageMin'), t(T, 'rogue.ageMax')), faction: -1, county, roots: rollRoots(w, T, null, 'rogue', w.year, region.id, i), realm: 2, layer: 1 });
-      if (!p.rooted) {
-        p.roots = { [randomElement(w, T, 'rogue', w.year, region.id, i)]: 1 };
-        p.rooted = true;
-        p.method = strongest(p.roots);
-      }
-      p.lifespan = Math.max(p.lifespan, age(w, p) + t(T, 'rogue.lifeLeft'));
+      const p = newPerson(w, T, { surname: surname(w.seed, 'wanderer', w.year, region.id, i), female: c.chance(t(T, 'wanderer.femalePercent')), born: w.year - c.range(t(T, 'wanderer.ageMin'), t(T, 'wanderer.ageMax')), faction: -1, county, gift: R.rollGift(w, T, 'wanderer', w.year, region.id, i), rank: R.trainedRank, level: 1 });
+      p.lifespan = Math.max(p.lifespan, age(w, p) + t(T, 'wanderer.lifeLeft'));
       upbringing(w, T, p);
     }
   }
   for (const p of w.living) {
-    if (!alive(p) || p.faction >= 0 || p.realm < 2) continue;
-    // Ambitious Foundation rogues found families on unclaimed land.
-    if (p.realm >= t(T, 'rogue.foundRealm') && p.personality.ambition >= t(T, 'rogue.foundAmbition') && roll(t(T, 'rogue.foundChance'), w.seed, 'ROGUE/found', w.year, p.id)) {
+    if (!alive(p) || p.faction >= 0 || !isTrained(p)) continue;
+    // The ambitious and strong found families on unclaimed land.
+    if (p.rank >= t(T, 'wanderer.foundRank') && p.personality.ambition >= t(T, 'wanderer.foundAmbition') && roll(t(T, 'wanderer.foundChance'), w.seed, 'WANDERER/found', w.year, p.id)) {
       const spots = [p.county, ...w.adjacency[p.county]].filter((c) => w.counties[c].owner < 0);
       if (spots.length) {
         foundFamily(w, T, p, spots[0], -1, 'founded');
@@ -462,23 +406,23 @@ export function rogues(w: World, T: Tuning): void {
       }
     }
     // Others look for a faction nearby that will have them.
-    if (!roll(t(T, 'rogue.joinChance'), w.seed, 'ROGUE/join', w.year, p.id)) continue;
+    if (!roll(t(T, 'wanderer.joinChance'), w.seed, 'WANDERER/join', w.year, p.id)) continue;
     const f = takenInBy(w, T, p);
     if (f) enrol(w, T, p, f, 'joined');
   }
 }
 
 /**
- * The first sect or company near a cultivator that would take them in: one with stones to spare,
+ * The first order or company near a wanderer that would take them in: one with wealth to spare,
  * whose leader thinks them worth it, with no grudge either way. Families take in only by marriage.
  */
 export function takenInBy(w: World, T: Tuning, p: Person): Faction | null {
   const near = [p.county, ...w.adjacency[p.county]];
-  const candidates = w.factions.filter((f) => (f.ended < 0 && f.kind !== 'family' && w.counties.some((c) => c.owner === f.id && near.includes(c.id))) || (f.ended < 0 && f.kind === 'mercenary'));
+  const candidates = w.factions.filter((f) => (f.ended < 0 && f.kind !== 'family' && w.counties.some((c) => c.owner === f.id && near.includes(c.id))) || (f.ended < 0 && f.kind === 'company'));
   for (const f of candidates) {
-    if (f.shortage || f.id === p.faction) continue; // no stones to spare for another mouth
+    if (f.shortage || f.id === p.faction) continue; // no wealth to spare for another mouth
     const leader = f.leader >= 0 ? w.people[f.leader] : null;
-    const want = f.kind === 'mercenary' ? t(T, 'join.companyWant') : rootCount(p) * t(T, 'join.perRoot') + p.realm * t(T, 'join.perRealm');
+    const want = f.kind === 'company' ? t(T, 'join.companyWant') : p.gift * t(T, 'join.perGift') + p.rank * t(T, 'join.perRank');
     const bar = leader ? div(leader.personality.pride, 2) + t(T, 'join.bar') : t(T, 'join.barLeaderless');
     // Neither takes in, nor goes to, someone they hold a grudge against.
     if (leader && (grievance(leader, p.id) > 0 || grievance(p, leader.id) > t(T, 'join.grudge'))) continue;
@@ -495,7 +439,7 @@ export function enrol(w: World, T: Tuning, p: Person, f: Faction, kind: 'joined'
   // Taken in: remembered of the head who took them, with gratitude (docs/14 §4).
   if (f.leader >= 0 && f.leader !== p.id) remember(T, p, { year: w.year, kind: 'taken_in', person: f.leader, faction: f.id, weight: t(T, 'memory.takenIn') });
   raiseBeliefs(w, T, p, []);
-  record(w, kind, { people: [p.id], factions: [f.id, from], notability: p.realm >= 3 ? 2 : 1 });
+  record(w, kind, { people: [p.id], factions: [f.id, from], notability: p.rank >= t(T, 'chronicle.notableRank') ? 2 : 1 });
 }
 
 export function foundFamily(w: World, T: Tuning, head: Person, county: number, parent: number, how: 'founded' | 'schism', followers: Person[] = []): Faction {
@@ -511,19 +455,23 @@ export function foundFamily(w: World, T: Tuning, head: Person, county: number, p
     leader: head.id,
     succession: 'eldest',
     seat: county,
-    stones: 0,
+    wealth: 0,
     grain: 0,
     colour: ['#b0413e', '#3e6db0', '#4f8f4a', '#c08a2e', '#7a4fa0', '#2e9c9c', '#a05a2c', '#5c6b7a', '#c25b8a', '#6f8f2e'][id % 10],
-    archive: { tides: {}, inheritance: null, veins: {} },
+    archive: {},
     archivist: -1,
     relations: {},
     lastDecision: null,
     isPlayer: false,
   };
   f.founder = head.id;
-  if (w.factions.some((x) => x.name === f.name && x.ended < 0)) f.name = county >= 0 ? `${head.surname} family of ${w.geo.counties[county].name}` : `${head.surname} family of ${fullName(head).split(' ')[1]}`;
+  // A family keeps the custom of the house its founder left; a new one draws its own.
+  const old = parent >= 0 ? w.factions[parent] : head.faction >= 0 ? w.factions[head.faction] : null;
+  if (old?.kind === 'family') f.line = familyLine(old);
+  else if (rand(w.seed, 'FAMILY/line', id) % 100 < t(T, 'family.motherLinePercent')) f.line = 'mother';
+  if (w.factions.some((x) => x.name === f.name && x.ended < 0)) f.name = county >= 0 ? `${head.surname} family of ${w.geo.counties[county].name}` : `${head.surname} family of ${head.name}`;
   w.factions.push(f);
-  if (how === 'founded') mintStones(w, { kind: 'faction', id }, t(T, 'family.startStones'), 'family_founded');
+  if (how === 'founded') mintWealth(w, { kind: 'faction', id }, t(T, 'family.startWealth'), 'family_founded');
   if (county >= 0) w.counties[county].owner = id;
   const household = [head, ...[head.spouse, ...head.children].filter((x) => x >= 0).map((x) => w.people[x]).filter((p) => alive(p) && (p.faction === head.faction || p.faction < 0)), ...followers];
   const seen = new Set<number>();
@@ -538,4 +486,4 @@ export function foundFamily(w: World, T: Tuning, head: Person, county: number, p
   return f;
 }
 
-export { describeRoots, factionPower, givenName, fullName };
+export { factionPower, givenName };

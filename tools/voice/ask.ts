@@ -65,7 +65,7 @@ const session = createVoiceSession(T);
 const reply = await speak(frame, decision, { mode: useModel ? 'model' : 'template', session }, T);
 
 console.log(`### Voice ask: "${seed}", year ${w.year}\n`);
-console.log(`- **Speaker:** #${frame.speaker.id} ${frame.speaker.name} (${frame.speaker.admittedRealmName}, ${frame.speaker.house}${frame.speaker.hidingStrength ? ', hiding strength' : ''})`);
+console.log(`- **Speaker:** #${frame.speaker.id} ${frame.speaker.name} (${frame.speaker.admittedRankName}, ${frame.speaker.house}${frame.speaker.hidingStrength ? ', hiding strength' : ''})`);
 console.log(`- **Asker (as seen by speaker):** #${frame.asker.id} ${frame.asker.name} (${frame.asker.impression.summary}; opinion ${frame.asker.opinion}, effective ${decision.effectiveOpinion})`);
 console.log(`- **Topic:** \`${JSON.stringify(topic)}\``);
 console.log(`- **Stance:** **${decision.stance}** (told ${decision.toldCount}, kept back ${decision.keptCount}, bent ${decision.bentCount})\n`);

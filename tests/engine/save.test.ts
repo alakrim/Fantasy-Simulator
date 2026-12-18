@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createWorld } from '../../src/sim/world.ts';
-import { runYears, step, XUN_PER_YEAR } from '../../src/sim/step.ts';
+import { runYears, step, TICKS_PER_YEAR } from '../../src/sim/step.ts';
 import { DEFAULT_SIM_TUNING as T } from '../../src/sim/tuning.ts';
 import { travelDays } from '../../src/sim/reach.ts';
 import { loadWorld, SAVE_VERSION, saveWorld } from '../../src/engine/save.ts';
@@ -33,14 +33,14 @@ test('mid-year save -> load continues identically to an uninterrupted run', () =
   runYears(uninterrupted, 60, T);
 
   const w1 = createWorld('Jade Moon', { tuning: T });
-  const splitTicks = 25 * XUN_PER_YEAR + 17;
+  const splitTicks = 25 * TICKS_PER_YEAR + 17;
   for (let i = 0; i < splitTicks; i++) step(w1, T);
 
   const saved = saveWorld(w1);
   const w2 = loadWorld(saved);
   assert.equal(saveWorld(w2), saved, 'mid-year round-trip save text must match identically');
 
-  const remainingTicks = 60 * XUN_PER_YEAR - splitTicks;
+  const remainingTicks = 60 * TICKS_PER_YEAR - splitTicks;
   for (let i = 0; i < remainingTicks; i++) step(w2, T);
 
   assert.deepEqual(w2.hashes, uninterrupted.hashes);

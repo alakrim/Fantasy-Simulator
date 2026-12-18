@@ -15,6 +15,16 @@ function start() {
   return { l, p, seat };
 }
 
+// Settlement ids move with the world, so tests pick a town by what they need.
+type Landscape = ReturnType<typeof buildLandscape>;
+type Projection = ReturnType<typeof start>['p'];
+const count = (l: Landscape, s: Projection['settlements'][number], models: string[]) => designTown(l, s, true).plan.filter((a) => models.includes(a.model)).length;
+/** The biggest city with a market and no river crossing. */
+const marketCity = (l: Landscape, p: Projection) =>
+  p.settlements.filter((s) => s.kind === 'city' && count(l, s, ['span']) === 0 && count(l, s, ['awning', 'indigo']) >= 3).sort((a, b) => b.population - a.population || a.id - b.id)[0];
+/** A town whose road crosses a river on trestles. */
+const riverTown = (l: Landscape, p: Projection) => p.settlements.find((s) => count(l, s, ['span']) > 6)!;
+
 test('Four Seasons places keep their footprint between observations and light only watched windows', () => {
   const { l, seat } = start();
   const known = planTown(l, seat, false),
@@ -67,7 +77,7 @@ test('Instancing respects the family projection and camera distance', () => {
 test('county roads reach the south gate, and market doors face a matching lane', async () => {
   const { district, unit } = await import('../../src/map/streets.ts');
   const { l, p } = start();
-  const city = p.settlements.find((s) => s.id === 13)!;
+  const city = marketCity(l, p);
   const at = centre(l.geo, city.county);
   const { local } = district(l.geo.seed, city.county);
   for (const r of l.routes.filter((r) => r.a === city.county || r.b === city.county)) {
@@ -98,7 +108,8 @@ test('county roads reach the south gate, and market doors face a matching lane',
 });
 
 test('trestles require an observed crossing and disappear with the approach road', () => {
-  const { l, p, seat } = start();
+  const { l, p } = start();
+  const seat = riverTown(l, p);
   const deck = designTown(l, seat, true).plan.filter((a) => a.model === 'span');
   assert.ok(deck.length > 6);
   assert.ok(deck.some((a) => l.world.terrain.sampleRiver(0.5 + a.x * 0.5, 0.5 + a.z * 0.5) > 0.7));
@@ -110,7 +121,7 @@ test('trestles require an observed crossing and disappear with the approach road
 
 test('stepped gables sit on lime houses and workyards join existing plots', () => {
   const { l, p } = start();
-  const city = p.settlements.find((s) => s.id === 13)!;
+  const city = marketCity(l, p);
   const plan = planTown(l, city, true);
   for (const detail of ['firewall', 'workyard']) {
     const parts = plan.filter((a) => a.model === detail);
@@ -137,7 +148,7 @@ test('Air washes follow visible architecture and lose signs of habitation outsid
   const { l, p } = start(),
     places = new Places(l),
     camera = new MapCamera();
-  const county = 13;
+  const county = marketCity(l, p).county;
   const { x: u, y: v } = centre(l.geo, county);
   camera.resize(720, 730);
   camera.minDistance = 0.013;

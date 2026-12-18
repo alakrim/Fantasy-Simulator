@@ -24,10 +24,10 @@ export type TraitName = 'ambition' | 'pride' | 'prudence' | 'ruthlessness' | 'lo
 /** How strong a trait is, in five bands: 0 very low, 1 low, 2 middling, 3 high, 4 very high. The screen words it. */
 export type Band = 0 | 1 | 2 | 3 | 4;
 
-/** Someone's strength as we know it. Realms are 0 (mortal) .. 6, as in `REALM_NAMES`. */
-export interface RealmAsKnown {
-  realm: number | null; // null: unknown, or beyond what any of ours could read
-  layer: number | null; // only for our own people
+/** Someone's strength as we know it. Ranks are 0 (untrained) .. the ruleset's top (src/sim/rules.ts). */
+export interface RankAsKnown {
+  rank: number | null; // null: unknown, or beyond what any of ours could read
+  level: number | null; // only for our own people
   farBeyond: boolean; // seemed far beyond the one of ours who saw them
   certainty: number; // 0..100
   source: Source;
@@ -47,7 +47,7 @@ export interface PersonCard {
   age: number | null; // null: unknown
   house: number | null; // faction id as we know it; null: none, or unknown (see houseKnown)
   houseKnown: boolean;
-  realm: RealmAsKnown;
+  rank: RankAsKnown;
   role: Role | null; // in our house; null for others
   away: 'journey' | 'secluded' | null; // our own only
 }
@@ -96,7 +96,7 @@ export interface PersonView extends PersonCard {
 export interface HouseView {
   id: number;
   name: string;
-  kind: 'family' | 'sect' | 'mercenary';
+  kind: 'family' | 'order' | 'company';
   colour: string; // "#rrggbb"
   ours: boolean;
   ended: boolean | null; // null: we do not know
@@ -106,9 +106,9 @@ export interface HouseView {
   succession: 'strongest' | 'heir' | 'council' | 'eldest' | null; // our own only
   members: number | null; // our own only
   counties: number[]; // those we know it holds
-  stones: number | null; // our own only
+  wealth: number | null; // our own only
   provision: number | null; // our own only: -100 (hunger) .. 100 (plenty)
-  strongest: RealmAsKnown; // its strongest cultivator, as we believe
+  strongest: RankAsKnown; // its strongest member, as we believe
   relation: RelationKind | null; // with us; null when nothing has a name (no war, feud, alliance, truce or marriage)
   standing: number | null; // how we stand with them, -100..100
 }

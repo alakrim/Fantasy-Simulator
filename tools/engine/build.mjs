@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const DEFAULT_BUILD_DIR = join(ROOT, 'build');
 
-const SRC_SUBDIRS = ['src/sim', 'src/contracts', 'src/engine'];
+const SRC_SUBDIRS = ['src/sim', 'src/rules', 'src/contracts', 'src/engine'];
 
 /** Rewrite relative `.ts` module specifiers to `.js` in stripped ESM output. */
 export function rewriteTsImports(code) {
@@ -59,7 +59,7 @@ export function buildForBrowser(outDir = DEFAULT_BUILD_DIR) {
   let mjsFiles = 0;
   let dataFiles = 0;
 
-  // 1. Strip TypeScript from src/sim, src/contracts, src/engine -> build/src/**
+  // 1. Strip TypeScript from src/sim, src/rules, src/contracts, src/engine -> build/src/**
   for (const sub of SRC_SUBDIRS) {
     const absSub = join(ROOT, sub);
     for (const srcPath of walkFiles(absSub)) {

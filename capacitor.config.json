@@ -1,6 +1,6 @@
 {
-  "appId": "com.familycultivation.game",
-  "appName": "Family Cultivation",
+  "appId": "com.fantasysimulator.app",
+  "appName": "Fantasy Simulator",
   "webDir": "build/app",
   "bundledWebRuntime": false,
   "server": {

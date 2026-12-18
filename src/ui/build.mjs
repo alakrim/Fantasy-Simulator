@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const DEFAULT_UI_BUILD_DIR = join(ROOT, 'build', 'app');
 
-const SRC_SUBDIRS = ['src/sim', 'src/contracts', 'src/engine', 'src/voice', 'src/ui', 'src/map', 'vendor/atlas'];
+const SRC_SUBDIRS = ['src/sim', 'src/rules', 'src/contracts', 'src/engine', 'src/voice', 'src/ui', 'src/map', 'vendor/atlas'];
 
 function rewriteTsImports(code) {
   return code
@@ -121,7 +121,7 @@ export function buildUiApp(outDir = DEFAULT_UI_BUILD_DIR) {
     dataFiles++;
   }
 
-  // 4. Copy app/** into root of build/app/ (index.html, styles.css, assets/*)
+  // 4. Copy app/** into root of build/app/ (index.html, styles.css, and any assets a project adds)
   for (const srcPath of walkFiles(join(ROOT, 'app'))) {
     const rel = relative(join(ROOT, 'app'), srcPath);
     const dest = join(outDir, rel);

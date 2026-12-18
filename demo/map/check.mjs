@@ -68,7 +68,7 @@ try {
       // Exercise the standalone public interface on a second surface.
       const generator = await page.evaluate(async () => {
         const { GameSession } = await import('/src/ui/session.js');
-        const { ScrollMapView } = await import('/src/map/map-view.js');
+        const { MapView } = await import('/src/map/map-view.js');
         const session = new GameSession();
         const { projection } = session.newWorld('Peony');
         const geo = session.getGeography();
@@ -79,7 +79,7 @@ try {
         root.append(canvas);
         document.body.append(root);
         const events = [];
-        const view = new ScrollMapView(canvas, (e) => events.push(e));
+        const view = new MapView(canvas, (e) => events.push(e));
         const county = projection.knowledge.indexOf(3);
         view.setState({ geo, projection, theme: 'night' });
         view.focusCounty(county);

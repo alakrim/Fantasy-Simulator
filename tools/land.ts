@@ -9,7 +9,7 @@
 import { createWorld } from '../src/sim/world.ts';
 import { runYears } from '../src/sim/step.ts';
 import { force } from '../src/sim/conflict.ts';
-import { rulingShares } from '../src/sim/cultivation.ts';
+import { rulingShares } from '../src/sim/duties.ts';
 import { DEFAULT_SIM_TUNING, type Tuning } from '../src/sim/tuning.ts';
 import { div } from '../src/sim/util.ts';
 
@@ -40,7 +40,7 @@ export function land(seed: string, years: number, T: Tuning) {
       r.ruling += ruling.get(f.leader) ?? 0;
       r.short += f.shortage ? 1 : 0;
       r.defended += div(share, held.length);
-      r.expertLeader += w.people[f.leader].realm >= T['duel.minRealm'] ? 1 : 0;
+      r.expertLeader += w.people[f.leader].rank >= T['duel.minRank'] ? 1 : 0;
     }
     if (y % 100 === 0) {
       const counts = new Map<number, number>();
@@ -73,7 +73,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       r.largest.forEach((v, i) => (largest[i] ??= []).push(v));
     }
     console.log(`**${label}**\n`);
-    console.log('| Counties held | Faction samples | Leader\'s time spent ruling (%) | Short of stones (%) | Strength that can defend a county (% of the whole) | Led by an expert (%) |');
+    console.log('| Counties held | Faction samples | Leader\'s time spent ruling (%) | Short of wealth (%) | Strength that can defend a county (% of the whole) | Led by an expert (%) |');
     console.log('|---|---|---|---|---|---|');
     BUCKETS.forEach(([name], i) => {
       const r = rows[i];

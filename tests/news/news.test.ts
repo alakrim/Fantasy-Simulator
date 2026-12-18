@@ -21,7 +21,7 @@ import {
   newsYear,
   perceptionLearningBonus,
   perceptionOf,
-  veiledRealm,
+  veiledRank,
 } from '../../src/sim/news/index.ts';
 import type { NewsState } from '../../src/sim/news/types.ts';
 
@@ -39,7 +39,7 @@ test('news: deterministic across identical runs and never mutates state outside 
   // Calling newsYear directly must not mutate w.people, w.factions, w.counties, w.chronicle or w.stats.
   const before = JSON.stringify({
     people: a.people.length,
-    factions: a.factions.map((f) => [f.id, f.stones, f.leader, f.heard?.length ?? 0]),
+    factions: a.factions.map((f) => [f.id, f.wealth, f.leader, f.heard?.length ?? 0]),
     counties: a.counties.map((c) => [c.owner, c.unrest]),
     chronicle: a.chronicle.length,
     stats: a.stats,
@@ -47,7 +47,7 @@ test('news: deterministic across identical runs and never mutates state outside 
   newsYear(a, DEFAULT_SIM_TUNING);
   const after = JSON.stringify({
     people: a.people.length,
-    factions: a.factions.map((f) => [f.id, f.stones, f.leader, f.heard?.length ?? 0]),
+    factions: a.factions.map((f) => [f.id, f.wealth, f.leader, f.heard?.length ?? 0]),
     counties: a.counties.map((c) => [c.owner, c.unrest]),
     chronicle: a.chronicle.length,
     stats: a.stats,
@@ -96,7 +96,7 @@ test('N1 & N2: witnesses see local/omen events, rumours spread with falling cert
   assert.deepEqual(factionNews(pWorld, 0), factionNews(npcWorld, 0));
 });
 
-test('N3: weak observers cannot see a strong cultivator realm, hidden strength veils realm, and gifted perceivers catch glimpses', () => {
+test('N3: weak observers cannot see a strong cultivator rank, hidden strength veils rank, and gifted perceivers catch glimpses', () => {
   const w = createWorld('Perception Test');
   const T: Tuning = { ...DEFAULT_SIM_TUNING };
 
@@ -107,8 +107,8 @@ test('N3: weak observers cannot see a strong cultivator realm, hidden strength v
     born: -25,
     faction: 0,
     county: 0,
-    realm: 2, // Qi Condensation
-    layer: 3,
+    rank: 2, // Qi Condensation
+    level: 3,
   });
   const openExpert = newPerson(w, T, {
     surname: 'Zhao',
@@ -116,8 +116,8 @@ test('N3: weak observers cannot see a strong cultivator realm, hidden strength v
     born: -120,
     faction: 1,
     county: 5,
-    realm: 4, // Spirit Refinement (2 above Qi Condensation -> far beyond)
-    layer: 2,
+    rank: 4, // Spirit Refinement (2 above Qi Condensation -> far beyond)
+    level: 2,
     personality: { ambition: 60, pride: 90, prudence: 40, ruthlessness: 50, loyalty: 50, greed: 40, guile: 20, zeal: 50 },
   });
   const hiddenExpert = newPerson(w, T, {
@@ -126,8 +126,8 @@ test('N3: weak observers cannot see a strong cultivator realm, hidden strength v
     born: -100,
     faction: 1,
     county: 5,
-    realm: 4, // Spirit Refinement, veiled down by 1 -> Foundation (readable by Qi Condensation!)
-    layer: 2,
+    rank: 4, // Spirit Refinement, veiled down by 1 -> Foundation (readable by Qi Condensation!)
+    level: 2,
     personality: { ambition: 50, pride: 15, prudence: 85, ruthlessness: 40, loyalty: 60, greed: 30, guile: 85, zeal: 40 },
   });
 
@@ -137,24 +137,24 @@ test('N3: weak observers cannot see a strong cultivator realm, hidden strength v
     born: -35,
     faction: 1,
     county: 5,
-    realm: 2, // Qi Condensation -> hides down to Body Constitution (1)
-    layer: 4,
+    rank: 2, // Qi Condensation -> hides down to Body Constitution (1)
+    level: 4,
     personality: { ambition: 45, pride: 20, prudence: 80, ruthlessness: 40, loyalty: 60, greed: 30, guile: 70, zeal: 40 },
   });
 
   assert.equal(hidesStrength(T, openExpert), false);
   assert.equal(hidesStrength(T, hiddenExpert), true);
-  assert.equal(veiledRealm(T, hiddenExpert), 3);
+  assert.equal(veiledRank(T, hiddenExpert), 3);
   assert.equal(hidesStrength(T, cautiousQi), true);
-  assert.equal(veiledRealm(T, cautiousQi), 1);
+  assert.equal(veiledRank(T, cautiousQi), 1);
 
-  // Weak observer cannot read open Spirit Refinement expert (gap 2 > realmGap 1).
+  // Weak observer cannot read open Spirit Refinement expert (gap 2 > rankGap 1).
   const openImp = impressionOf(w, T, weak, openExpert, 'test-open');
   assert.equal(openImp.knownName, false, 'stranger name is not known');
   assert.equal(openImp.farBeyond, true);
-  assert.equal(openImp.apparentRealm, -1);
+  assert.equal(openImp.apparentRank, -1);
 
-  // Ordinary perception observer sees veiled Foundation realm and never catches a glimpse.
+  // Ordinary perception observer sees veiled Foundation rank and never catches a glimpse.
   const allOrdinary: Tuning = {
     ...T,
     'news.perception.dist.0': 0,
@@ -166,7 +166,7 @@ test('N3: weak observers cannot see a strong cultivator realm, hidden strength v
   assert.equal(perceptionOf(w, allOrdinary, weak), 1);
   assert.equal(glimpseChance(w, allOrdinary, weak, hiddenExpert), 0);
   const ordImp = impressionOf(w, allOrdinary, weak, hiddenExpert, 'test-ord');
-  assert.equal(ordImp.apparentRealm, 3);
+  assert.equal(ordImp.apparentRank, 3);
   assert.equal(ordImp.farBeyond, false);
   assert.equal(ordImp.glimpsedHidden, false);
 
@@ -238,8 +238,8 @@ test('N5: marks emerge from temperament, memories and history, and stay hidden f
     born: -45,
     faction: 0,
     county: 0,
-    realm: 3,
-    layer: 2,
+    rank: 3,
+    level: 2,
     personality: { ambition: 55, pride: 60, prudence: 70, ruthlessness: 85, loyalty: 40, greed: 35, guile: 50, zeal: 40 },
   });
   subject.memories.push({ year: -2, kind: 'killed_kin', person: 999, faction: 1, weight: -70 });
@@ -251,8 +251,8 @@ test('N5: marks emerge from temperament, memories and history, and stay hidden f
   assert.ok(ids.includes('vengeful'), `expected vengeful in ${ids.join(', ')}`);
   assert.ok(ids.includes('reclusive') || ids.includes('scarred'));
 
-  const sameFaction = newPerson(w, T, { surname: 'Chen', female: true, born: -30, faction: 0, county: 0, realm: 2 });
-  const stranger = newPerson(w, T, { surname: 'Wu', female: false, born: -30, faction: 2, county: 10, realm: 2 });
+  const sameFaction = newPerson(w, T, { surname: 'Chen', female: true, born: -30, faction: 0, county: 0, rank: 2 });
+  const stranger = newPerson(w, T, { surname: 'Wu', female: false, born: -30, faction: 2, county: 10, rank: 2 });
 
   assert.deepEqual(knownMarks(w, T, sameFaction, subject), marks);
   assert.deepEqual(knownMarks(w, T, stranger, subject), [], 'strangers must not know someone else marks');

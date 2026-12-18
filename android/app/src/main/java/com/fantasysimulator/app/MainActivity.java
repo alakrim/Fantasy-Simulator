@@ -1,4 +1,4 @@
-package com.familycultivation.game;
+package com.fantasysimulator.app;
 
 import com.getcapacitor.BridgeActivity;
 

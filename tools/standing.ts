@@ -23,7 +23,7 @@ export function standing(seed: string, years: number, renown: number | null) {
   let members = 0;
   for (const f of w.factions) {
     if (f.ended >= 0) continue;
-    for (const p of w.living) if (p.faction === f.id && p.died < 0 && p.id !== f.leader && p.realm >= 1) {
+    for (const p of w.living) if (p.faction === f.id && p.died < 0 && p.id !== f.leader && p.rank >= 1) {
       members++;
       if (devoted(w, p, f)) devotedNow++;
     }

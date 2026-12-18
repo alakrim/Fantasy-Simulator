@@ -1,7 +1,7 @@
 // Universal action lifecycle (docs/13-fixes-brief.md §3 & §5).
 //
 // Lifecycle phases:
-//   evaluate -> verify -> reserve -> execute (0..N xun) -> interrupt? -> resolve -> consequences
+//   evaluate -> verify -> reserve -> execute (0..N tick) -> interrupt? -> resolve -> consequences
 //
 // Extensible via `registerActionKind(kind, handler)` so other modules (relationships gifts/
 // favours/disciples, minds plans) can plug in new actions, check active commitments, and
@@ -10,7 +10,7 @@
 import type { World } from '../types.ts';
 import type { Tuning } from '../tuning.ts';
 import { alive } from '../people.ts';
-import { commitReservation, releaseReservation, reserveStones } from './accounting.ts';
+import { commitReservation, releaseReservation, reserveWealth } from './accounting.ts';
 import type { ActionRecord, ActionState, OwnerRef } from './types.ts';
 
 const MAX_RECENT_ACTIONS = 64;
@@ -21,7 +21,7 @@ export interface ActionDraft {
   actorId: number;
   targetKind?: 'person' | 'faction' | 'county' | 'treasure';
   targetId?: number;
-  durationXun?: number;
+  durationTicks?: number;
   data?: Record<string, number | string | boolean>;
 }
 
@@ -32,9 +32,9 @@ export interface ActionHandler {
   reserve?(w: World, T: Tuning, record: ActionRecord): boolean;
   /** Optional evaluation after prerequisites & tentative reservations (return false to decline and release reservations). */
   evaluate?(w: World, T: Tuning, record: ActionRecord): boolean;
-  /** Optional interruption check run every xun while executing. Return reason string to interrupt, else null. */
+  /** Optional interruption check run every tick while executing. Return reason string to interrupt, else null. */
   checkInterrupt?(w: World, T: Tuning, record: ActionRecord): string | null;
-  /** Optional per-xun execution step for multi-xun actions. */
+  /** Optional per-tick execution step for multi-tick actions. */
   tick?(w: World, T: Tuning, record: ActionRecord): void;
   /** Resolution when execution finishes (commits reservations, applies direct effect). Return outcome label. */
   resolve?(w: World, T: Tuning, record: ActionRecord): string | void;
@@ -111,7 +111,7 @@ function defaultActorAlive(w: World, rec: ActionRecord): string | null {
 
 /**
  * Start an action through the universal lifecycle:
- *   verify -> reserve -> evaluate -> execute (immediate if durationXun === 0, else tracked in `w.actions.active`).
+ *   verify -> reserve -> evaluate -> execute (immediate if durationTicks === 0, else tracked in `w.actions.active`).
  * Returns the ActionRecord with its current/final phase, reservations, and any interruptReason.
  */
 export function startAction(
@@ -132,8 +132,8 @@ export function startAction(
     phase: 'evaluating',
     startedTick: w.tick,
     startedYear: w.year,
-    durationXun: draft.durationXun !== undefined ? Math.floor(draft.durationXun) : 0,
-    elapsedXun: 0,
+    durationTicks: draft.durationTicks !== undefined ? Math.floor(draft.durationTicks) : 0,
+    elapsedTicks: 0,
     reservationIds: [],
     data: draft.data ? { ...draft.data } : undefined,
   };
@@ -157,7 +157,7 @@ export function startAction(
   }
   rec.phase = 'verified';
 
-  // 2. Resource reservation (before evaluation if evaluation depends on reserved means, e.g. elixir quality)
+  // 2. Resource reservation (before evaluation if evaluation depends on reserved means, e.g. the fee a trial can pay)
   if (handler?.reserve) {
     const ok = handler.reserve(w, T, rec);
     if (!ok) {
@@ -185,7 +185,7 @@ export function startAction(
 
   // 4. Execution
   rec.phase = 'executing';
-  if (rec.durationXun === 0) {
+  if (rec.durationTicks === 0) {
     // Immediate execution: check interruption, resolve, consequences.
     const intr = handler?.checkInterrupt?.(w, T, rec);
     if (intr) {
@@ -206,7 +206,7 @@ export function startAction(
     return rec;
   }
 
-  // Multi-xun action: stays active until elapsedXun >= durationXun or interrupted.
+  // Multi-tick action: stays active until elapsedTicks >= durationTicks or interrupted.
   st.active.push(rec);
   return rec;
 }
@@ -238,7 +238,7 @@ export function finishAction(w: World, actionId: number, outcome = 'done'): Acti
   return rec;
 }
 
-/** Advance all active multi-xun actions by one xun (called from `step()`). */
+/** Advance all active multi-tick actions by one tick (called from `step()`). */
 export function stepActions(w: World, T: Tuning): void {
   const st = w.actions;
   if (!st || st.active.length === 0) return;
@@ -263,9 +263,9 @@ export function stepActions(w: World, T: Tuning): void {
     }
 
     handler?.tick?.(w, T, rec);
-    rec.elapsedXun++;
+    rec.elapsedTicks++;
 
-    if (rec.durationXun > 0 && rec.elapsedXun >= rec.durationXun) {
+    if (rec.durationTicks > 0 && rec.elapsedTicks >= rec.durationTicks) {
       const outcome = handler?.resolve?.(w, T, rec);
       if (typeof outcome === 'string') rec.outcome = outcome;
       rec.phase = 'completed';
@@ -276,7 +276,7 @@ export function stepActions(w: World, T: Tuning): void {
   }
 }
 
-/** Built-in gift/transfer action kind: moves stones cleanly between owners through escrow (for Relationships §5). */
+/** Built-in gift/transfer action kind: moves wealth cleanly between owners through escrow (for Relationships §5). */
 registerActionKind('gift', {
   verify(w, _T, rec) {
     const amount = Number(rec.data?.amount ?? 0);
@@ -287,7 +287,7 @@ registerActionKind('gift', {
   reserve(w, _T, rec) {
     const amount = Number(rec.data?.amount ?? 0);
     const owner: OwnerRef = { kind: rec.actorKind, id: rec.actorId };
-    const res = reserveStones(w, owner, amount, rec.id, 'gift');
+    const res = reserveWealth(w, owner, amount, rec.id, 'gift');
     if (!res) return false;
     rec.reservationIds.push(res.id);
     return true;
@@ -314,7 +314,7 @@ function fnvInt(h: number, n: number): number {
   return Math.imul(h, 0x01000193);
 }
 
-/** Compact deterministic digest of active actions & stone reservations for `stateDigest`. */
+/** Compact deterministic digest of active actions & wealth reservations for `stateDigest`. */
 export function actionsDigest(w: World): string {
   const st = w.actions;
   const lg = w.ledger;
@@ -327,8 +327,8 @@ export function actionsDigest(w: World): string {
       const a = st.active[i];
       h = fnvInt(h, a.id);
       h = fnvInt(h, a.actorId);
-      h = fnvInt(h, a.elapsedXun);
-      h = fnvInt(h, a.durationXun);
+      h = fnvInt(h, a.elapsedTicks);
+      h = fnvInt(h, a.durationTicks);
     }
   }
   if (lg) {

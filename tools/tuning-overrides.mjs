@@ -1,14 +1,14 @@
 // Unsaved tuning values for one run (the dashboard, docs/07 §4). When the
-// environment variable CULTIVATION_TUNING_OVERRIDES names a JSON file shaped
+// environment variable SIM_TUNING_OVERRIDES names a JSON file shaped
 //
-//   { "sim": { "seclusion.calm": 3 }, "breakthrough": { "difficulty.foundation": 30 } }
+//   { "sim": { "seclusion.atWar": 30 }, "skill": { "trial.need": 50 } }
 //
 // those values replace the saved ones in data/tuning/<file>.json for this process
 // only. The files on disk are never touched. Unknown files or ids, and values that
 // are not integers, throw: a typo must not pass silently as the saved value.
 
-export const TUNING_FILES = ['sim', 'roots', 'breakthrough', 'laws', 'knowledge', 'news', 'voice'];
-export const OVERRIDES_ENV = 'CULTIVATION_TUNING_OVERRIDES';
+export const TUNING_FILES = ['sim', 'skill', 'laws', 'news', 'voice'];
+export const OVERRIDES_ENV = 'SIM_TUNING_OVERRIDES';
 
 // Only in Node, and only when the variable is set: a browser has no process and reads no files.
 const path = typeof process !== 'undefined' ? process.env?.[OVERRIDES_ENV] : undefined;

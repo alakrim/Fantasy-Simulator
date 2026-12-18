@@ -2,15 +2,15 @@
 
 export {
   ensureAccounting,
-  totalHeldStones,
+  totalHeldWealth,
   balanceOf,
-  mintStones,
-  burnStones,
-  transferStones,
-  reserveStones,
+  mintWealth,
+  burnWealth,
+  transferWealth,
+  reserveWealth,
   commitReservation,
   releaseReservation,
-  checkStoneConservation,
+  checkWealthConservation,
 } from './accounting.ts';
 export type { ConservationCheck } from './accounting.ts';
 
@@ -35,5 +35,5 @@ export type {
   OwnerKind,
   OwnerRef,
   Reservation,
-  StoneAccounting,
+  WealthAccounting,
 } from './types.ts';

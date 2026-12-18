@@ -1,5 +1,5 @@
 // N3 measurement: hidden perception gift distribution, learning speed bonuses,
-// hiding strength by realm, realm-gap reading ("far beyond me"), and catching
+// hiding strength by rank, rank-gap reading ("far beyond me"), and catching
 // glimpses of hidden strength (docs/08 §3 N3 & §5).
 //
 //   npm run news:impressions            (4 seeds, 150 years)
@@ -8,7 +8,7 @@
 import { createWorld } from '../../src/sim/world.ts';
 import { runYears } from '../../src/sim/step.ts';
 import { DEFAULT_SIM_TUNING } from '../../src/sim/tuning.ts';
-import { REALM_NAMES } from '../../src/sim/types.ts';
+import { rankCount, rankName } from '../../src/sim/rules.ts';
 import { alive } from '../../src/sim/people.ts';
 import {
   PERCEPTION_TIERS,
@@ -21,11 +21,11 @@ import {
 const n = Number(process.argv[2] ?? 4);
 const years = Number(process.argv[3] ?? 150);
 const T = DEFAULT_SIM_TUNING;
-const realmGap = T['news.perception.realmGap'];
+const rankGap = T['news.perception.rankGap'];
 
 const tierCounts = [0, 0, 0, 0, 0];
 const tierBonuses = PERCEPTION_TIERS.map(() => ({ art: 0, method: 0, set: false }));
-const hideByRealm = REALM_NAMES.map(() => ({ total: 0, hiding: 0 }));
+const hideByRank = Array.from({ length: rankCount() }, () => ({ total: 0, hiding: 0 }));
 const glimpseByTier = PERCEPTION_TIERS.map(() => ({ pairs: 0, glimpsed: 0 }));
 const openByGap = {
   readable: { pairs: 0, readExact: 0, farBeyond: 0 },
@@ -43,14 +43,14 @@ for (let i = 1; i <= n; i++) {
       const b = perceptionLearningBonus(w, T, p);
       tierBonuses[tier] = { art: b.artSpeedPct, method: b.methodSpeedPct, set: true };
     }
-    hideByRealm[p.realm].total++;
-    if (hidesStrength(T, p)) hideByRealm[p.realm].hiding++;
+    hideByRank[p.rank].total++;
+    if (hidesStrength(T, p)) hideByRank[p.rank].hiding++;
   }
 
-  // Scan ALL living cultivators so Rare (1%) and Keen (7%) observers are well-represented.
-  const observers = living.filter((p) => p.realm >= 1);
+  // Scan ALL living people so Rare (1%) and Keen (7%) observers are well-represented.
+  const observers = living.filter((p) => p.rank >= 1);
   const hiddenTargets = living.filter((p) => hidesStrength(T, p)).slice(0, 12);
-  const openHighTargets = living.filter((p) => p.realm >= 3 && !hidesStrength(T, p)).slice(0, 12);
+  const openHighTargets = living.filter((p) => p.rank >= 3 && !hidesStrength(T, p)).slice(0, 12);
 
   for (const obs of observers) {
     const tier = perceptionOf(w, T, obs);
@@ -63,10 +63,10 @@ for (let i = 1; i <= n; i++) {
     for (const tgt of openHighTargets) {
       if (obs.id === tgt.id) continue;
       const imp = impressionOf(w, T, obs, tgt, `open-${i}`);
-      const bucket = tgt.realm - obs.realm <= realmGap ? openByGap.readable : openByGap.beyond;
+      const bucket = tgt.rank - obs.rank <= rankGap ? openByGap.readable : openByGap.beyond;
       bucket.pairs++;
       if (imp.farBeyond) bucket.farBeyond++;
-      else if (imp.apparentRealm === tgt.realm) bucket.readExact++;
+      else if (imp.apparentRank === tgt.rank) bucket.readExact++;
     }
   }
 }
@@ -94,19 +94,19 @@ for (let tier = 0; tier < PERCEPTION_TIERS.length; tier++) {
   );
 }
 
-console.log(`\n| Open cultivator realm gap (readable up to +${realmGap}) | Pairs checked | Read exact realm | Saw "far beyond me" |`);
+console.log(`\n| Open rank gap (readable up to +${rankGap}) | Pairs checked | Read exact rank | Saw "far beyond me" |`);
 console.log('|---|---:|---:|---:|');
 console.log(
-  `| Within +${realmGap} realm | ${openByGap.readable.pairs} | ${pct(openByGap.readable.readExact, openByGap.readable.pairs)} | ${pct(openByGap.readable.farBeyond, openByGap.readable.pairs)} |`,
+  `| Within +${rankGap} rank | ${openByGap.readable.pairs} | ${pct(openByGap.readable.readExact, openByGap.readable.pairs)} | ${pct(openByGap.readable.farBeyond, openByGap.readable.pairs)} |`,
 );
 console.log(
-  `| More than +${realmGap} above observer | ${openByGap.beyond.pairs} | ${pct(openByGap.beyond.readExact, openByGap.beyond.pairs)} | ${pct(openByGap.beyond.farBeyond, openByGap.beyond.pairs)} |`,
+  `| More than +${rankGap} above observer | ${openByGap.beyond.pairs} | ${pct(openByGap.beyond.readExact, openByGap.beyond.pairs)} | ${pct(openByGap.beyond.farBeyond, openByGap.beyond.pairs)} |`,
 );
 
-console.log('\n| Realm | Living | Hiding strength | Share hiding |');
+console.log('\n| Rank | Living | Hiding strength | Share hiding |');
 console.log('|---|---:|---:|---:|');
-for (let r = 0; r < REALM_NAMES.length; r++) {
-  const row = hideByRealm[r];
+for (let r = 0; r < rankCount(); r++) {
+  const row = hideByRank[r];
   if (row.total === 0) continue;
-  console.log(`| ${REALM_NAMES[r]} | ${row.total} | ${row.hiding} | ${pct(row.hiding, row.total)} |`);
+  console.log(`| ${rankName(r)} | ${row.total} | ${row.hiding} | ${pct(row.hiding, row.total)} |`);
 }

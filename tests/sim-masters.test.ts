@@ -10,27 +10,28 @@ import { alive } from '../src/sim/people.ts';
 import { die, remember } from '../src/sim/life.ts';
 import { feel, meet, regard, tie } from '../src/sim/bonds.ts';
 import { contended, mastersYear, taughtNow, teacherAtHand } from '../src/sim/masters.ts';
-import { speed } from '../src/sim/cultivation.ts';
+import { SKILL, speed } from '../src/rules/skill.ts';
+import { EXAMPLE_RULESET } from '../src/rules/example-laws.ts';
+import { setDefaultRuleset } from '../src/sim/rules.ts';
 import { saveWorld, loadWorld } from '../src/engine/save.ts';
-import { XUN_PER_YEAR, TRAITS, type Person, type World } from '../src/sim/types.ts';
+import { TICKS_PER_YEAR, TRAITS, type Person, type World } from '../src/sim/types.ts';
 import { DEFAULT_SIM_TUNING as T, t } from '../src/sim/tuning.ts';
 
 /** Every chance taken and every candidate good enough: the rules alone decide. */
 const SURE = { ...T, 'master.chance': 100, 'master.threshold': -1000, 'sworn.chance': 100 };
 
-/** A world where one house has an elder of Foundation or above and a young rooted member in one county. */
+/** A world where one house has an elder of Adept or above and a young gifted member in one county. */
 function house(seed: string): { w: World; m: Person; d: Person } {
   const w = createWorld(seed);
   for (let y = 0; y < 40; y++) {
-    const m = w.living.find((p) => alive(p) && p.rooted && p.faction >= 0 && p.realm >= 3 && !p.journey);
-    const d = m && w.living.find((q) => alive(q) && q.rooted && q.faction === m.faction && q.id !== m.id && q.realm < m.realm && w.year - q.born >= 8 && w.year - q.born <= 30);
+    const m = w.living.find((p) => alive(p) && p.gift > 0 && p.faction >= 0 && p.rank >= 3 && !p.journey);
+    const d = m && w.living.find((q) => alive(q) && q.gift > 0 && q.faction === m.faction && q.id !== m.id && q.rank < m.rank && w.year - q.born >= 8 && w.year - q.born <= 30);
     if (m && d) {
       for (const p of [m, d]) {
         p.journey = undefined;
         p.secluded = undefined;
         p.county = w.factions[m.faction].seat;
       }
-      d.method = m.method;
       // Start them untaught and teaching no one.
       if (taughtNow(w, d)) {
         const old = w.people[d.master!];
@@ -53,20 +54,20 @@ function teach(w: World, m: Person, d: Person, Tx: typeof T = SURE): void {
 
 test('a willing elder takes a young housemate, who learns faster while the elder gives up time', () => {
   const { w, m, d } = house('Masters Take');
-  d.realm = 2;
-  const before = { d: speed(w, T, d, null), m: speed(w, T, m, null) };
+  d.rank = 2;
+  const before = { d: speed(w, T, d), m: speed(w, T, m) };
   teach(w, m, d);
   assert.equal(d.master, m.id);
   assert.deepEqual(m.disciples, [d.id]);
   assert.ok(taughtNow(w, d));
   assert.equal(teacherAtHand(w, d)?.id, m.id);
-  assert.ok(speed(w, T, d, null) > before.d, 'the disciple cultivates faster with the master at hand');
-  assert.ok(speed(w, T, m, null) < before.m, 'the master gives up time');
+  assert.ok(speed(w, T, d) > before.d, 'the disciple trains faster with the master at hand');
+  assert.ok(speed(w, T, m) < before.m, 'the master gives up time');
   // Apart, no help and no cost.
   d.county = (m.county + 1) % w.counties.length;
   assert.equal(teacherAtHand(w, d), null);
-  assert.equal(speed(w, T, d, null), before.d);
-  assert.equal(speed(w, T, m, null), before.m);
+  assert.equal(speed(w, T, d), before.d);
+  assert.equal(speed(w, T, m), before.m);
 });
 
 test('no one teaches when no one may; the unwilling young refuse', () => {
@@ -83,10 +84,15 @@ test('no one teaches when no one may; the unwilling young refuse', () => {
 });
 
 test('the master passes on what they believe, and the disciple grows grateful year by year', () => {
+  // A world whose ruleset has a law to hold beliefs about (the default has none).
+  setDefaultRuleset(EXAMPLE_RULESET);
   const { w, m, d } = house('Masters Beliefs');
-  const before = d.beliefs.inheritance ? d.beliefs.inheritance.w.reduce((a, b) => a + b, 0) : 0;
+  setDefaultRuleset(SKILL);
+  const law = 'example.season';
+  assert.ok(m.beliefs[law], 'the master holds a belief');
+  const before = d.beliefs[law] ? d.beliefs[law].w.reduce((a, b) => a + b, 0) : 0;
   teach(w, m, d);
-  const after = d.beliefs.inheritance!.w.reduce((a, b) => a + b, 0);
+  const after = d.beliefs[law]!.w.reduce((a, b) => a + b, 0);
   assert.ok(after > before, `evidence taken in: ${before} -> ${after}`);
   const thanks = () => d.memories.find((x) => x.kind === 'taught' && x.person === m.id)?.weight ?? 0;
   const first = thanks();
@@ -100,7 +106,7 @@ test('the master passes on what they believe, and the disciple grows grateful ye
 test('teaching ends when the disciple catches up, leaves the house, or is sent away', () => {
   const caught = house('Masters Caught');
   teach(caught.w, caught.m, caught.d);
-  caught.d.realm = caught.m.realm;
+  caught.d.rank = caught.m.rank;
   mastersYear(caught.w, SURE);
   assert.equal(caught.m.disciples, undefined);
   assert.equal(caught.d.master, caught.m.id, 'who taught them is kept');
@@ -178,7 +184,7 @@ test('masters, disciples and oaths survive a save and load: the world runs on th
   for (let i = 0; i < 13; i++) step(w); // part way into a year
   assert.ok(w.living.some((p) => p.disciples?.length), 'someone is teaching');
   const copy = loadWorld(saveWorld(w));
-  for (let i = 0; i < 5 * XUN_PER_YEAR; i++) {
+  for (let i = 0; i < 5 * TICKS_PER_YEAR; i++) {
     step(w);
     step(copy);
   }

@@ -13,9 +13,9 @@ import { standing } from '../tools/standing.ts';
 test('the young feel a leader\'s renown more than the old', () => {
   const w = createWorld('Standing Test A');
   runYears(w, 20);
-  const f = w.factions.find((x) => x.ended < 0 && x.kind === 'sect')!;
+  const f = w.factions.find((x) => x.ended < 0 && x.kind === 'order')!;
   const leader = w.people[f.leader];
-  const members = w.living.filter((p) => p.faction === f.id && p.died < 0 && p.id !== leader.id && p.realm >= 1);
+  const members = w.living.filter((p) => p.faction === f.id && p.died < 0 && p.id !== leader.id && p.rank >= 1);
   const young = members.reduce((a, b) => (b.born > a.born ? b : a));
   const old = members.reduce((a, b) => (b.born < a.born ? b : a));
   young.personality.zeal = old.personality.zeal = 50;
@@ -45,8 +45,8 @@ test('a leader hears of a plot only from one who saw it and is loyal enough to t
   const { hear, heardLines } = await import('../src/sim/reports.ts');
   const w = createWorld('Standing Test B');
   runYears(w, 20);
-  const f = w.factions.find((x) => x.ended < 0 && w.living.filter((p) => p.faction === x.id && p.died < 0 && p.id !== x.leader && p.realm >= 1 && w.year - p.born >= 16).length >= 3)!;
-  const [by, q, s] = w.living.filter((p) => p.faction === f.id && p.died < 0 && p.id !== f.leader && p.realm >= 1 && w.year - p.born >= 16).slice(0, 3);
+  const f = w.factions.find((x) => x.ended < 0 && w.living.filter((p) => p.faction === x.id && p.died < 0 && p.id !== x.leader && p.rank >= 1 && w.year - p.born >= 16).length >= 3)!;
+  const [by, q, s] = w.living.filter((p) => p.faction === f.id && p.died < 0 && p.id !== f.leader && p.rank >= 1 && w.year - p.born >= 16).slice(0, 3);
   for (const p of [by, q, s]) p.county = f.seat;
   by.personality.guile = 0;
   const plot = { by: by.id, against: f.leader, since: w.year, members: [by.id], aim: 'breakaway' as const };

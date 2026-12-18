@@ -1,7 +1,7 @@
 // Child-process runner and bounded parallel scheduler for the tuning dashboard.
 //
 // Every experiment and every world run executes as a separate Node child process
-// so unsaved tuning numbers pass strictly through CULTIVATION_TUNING_OVERRIDES
+// so unsaved tuning numbers pass strictly through SIM_TUNING_OVERRIDES
 // in a temporary file that is deleted as soon as the process finishes or is killed.
 
 import { spawn } from 'node:child_process';
@@ -123,7 +123,7 @@ export function normalizeOverrides(tuningDir, rawOverrides = {}) {
 }
 
 function writeOverridesTempFile(overrides) {
-  const dir = mkdtempSync(join(tmpdir(), 'cultivation-dashboard-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sim-dashboard-'));
   const file = join(dir, 'overrides.json');
   writeFileSync(file, JSON.stringify(overrides), 'utf8');
   return {

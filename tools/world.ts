@@ -10,7 +10,7 @@
 import { createWorld } from '../src/sim/world.ts';
 import { runYears } from '../src/sim/step.ts';
 import { chronicleText } from '../src/sim/chronicle.ts';
-import { REALM_NAMES } from '../src/sim/types.ts';
+import { rankName } from '../src/sim/rules.ts';
 import type { World } from '../src/sim/types.ts';
 import { fullName } from '../src/sim/people.ts';
 
@@ -30,12 +30,12 @@ const every = value('every', 50);
 export function census(w: World): string {
   const alive = w.living.filter((p) => p.died < 0);
   const fs = w.factions.filter((f) => f.ended < 0);
-  const kinds = (['family', 'sect', 'mercenary'] as const).map((k) => fs.filter((f) => f.kind === k).length);
+  const kinds = (['family', 'order', 'company'] as const).map((k) => fs.filter((f) => f.kind === k).length);
   const held = w.counties.filter((c) => c.owner >= 0).length;
   const top = Math.max(0, ...fs.map((f) => w.counties.filter((c) => c.owner === f.id).length));
   const wars = fs.reduce((a, f) => a + Object.entries(f.relations).filter(([k, r]) => r.war && w.factions[Number(k)].ended < 0).length, 0) / 2;
-  const realms = [0, 1, 2, 3, 4, 5, 6].map((r) => alive.filter((p) => p.realm === r).length);
-  return `year ${String(w.year).padStart(4)} | ${String(alive.length).padStart(5)} alive | factions ${String(fs.length).padStart(3)} (${kinds.join('/')}) | counties held ${held}/${w.counties.length}, largest ${top} | wars ${wars} | realms ${realms.join('/')}`;
+  const ranks = [0, 1, 2, 3, 4, 5, 6].map((r) => alive.filter((p) => p.rank === r).length);
+  return `year ${String(w.year).padStart(4)} | ${String(alive.length).padStart(5)} alive | factions ${String(fs.length).padStart(3)} (${kinds.join('/')}) | counties held ${held}/${w.counties.length}, largest ${top} | wars ${wars} | ranks ${ranks.join('/')}`;
 }
 
 function factionTable(w: World): string[] {
@@ -44,14 +44,14 @@ function factionTable(w: World): string[] {
     .map((f) => {
       const people = w.living.filter((p) => p.died < 0 && p.faction === f.id);
       const counties = w.counties.filter((c) => c.owner === f.id).length;
-      const best = Math.max(0, ...people.map((p) => p.realm));
+      const best = Math.max(0, ...people.map((p) => p.rank));
       const leader = f.leader >= 0 ? w.people[f.leader] : null;
       const wars = Object.entries(f.relations)
         .filter(([k, r]) => r.war && w.factions[Number(k)].ended < 0)
         .map(([k]) => w.factions[Number(k)].name);
       const p = leader?.personality;
       const temper = p ? `amb ${p.ambition} pru ${p.prudence} ruth ${p.ruthlessness} loy ${p.loyalty}` : '';
-      return { counties, line: `${String(f.id).padStart(3)} ${f.name.padEnd(28)} ${f.kind.padEnd(9)} since ${String(f.founded).padStart(4)} | ${String(counties).padStart(2)} counties ${String(people.length).padStart(4)} people, best ${REALM_NAMES[best]} | led by ${leader ? fullName(leader) : '-'} (${temper})${wars.length ? ` | at war with ${wars.join(', ')}` : ''}` };
+      return { counties, line: `${String(f.id).padStart(3)} ${f.name.padEnd(28)} ${f.kind.padEnd(9)} since ${String(f.founded).padStart(4)} | ${String(counties).padStart(2)} counties ${String(people.length).padStart(4)} people, best ${rankName(best)} | led by ${leader ? fullName(leader) : '-'} (${temper})${wars.length ? ` | at war with ${wars.join(', ')}` : ''}` };
     })
     .sort((a, b) => b.counties - a.counties);
   return rows.map((r) => r.line);

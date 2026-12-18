@@ -16,7 +16,7 @@ import type { Faction, Person, World } from '../src/sim/types.ts';
 const grown = (w: World, f: Faction) => w.living.filter((p) => alive(p) && p.faction === f.id && age(w, p) >= t(T, 'life.adultAge'));
 
 /** A report `f` heard this year about `q`. */
-function hear(w: World, f: Faction, q: Person, kind: string, realm: number, certainty: number): NewsItem {
+function hear(w: World, f: Faction, q: Person, kind: string, rank: number, certainty: number): NewsItem {
   const state = w.news as NewsState;
   const item: NewsItem = {
     id: state.nextId++,
@@ -27,7 +27,7 @@ function hear(w: World, f: Faction, q: Person, kind: string, realm: number, cert
     notability: 2,
     subjectPerson: q.id,
     subjectFaction: q.faction,
-    perceivedRealm: realm,
+    perceivedRank: rank,
     farBeyond: false,
     glimpsedHidden: false,
     county: q.county,
@@ -59,10 +59,10 @@ test('a rival\'s expert no one has seen or heard of is not known, however great'
       const q = grown(w, g).find((p) => !mine.has(p.county));
       if (!q) continue;
       const before = expertOf(w, T, f, g.id);
-      const realm = q.realm;
-      q.realm = 6;
+      const rank = q.rank;
+      q.rank = 6;
       assert.deepEqual(expertOf(w, T, f, g.id), before, `${f.name} learnt of ${g.name}'s expert without seeing or hearing`);
-      q.realm = realm;
+      q.rank = rank;
       checked++;
     }
   }
@@ -76,14 +76,14 @@ test('what news says is believed, and what a battle showed is trusted for a whil
   const q = grown(w, g)[0];
   const item = hear(w, f, q, 'breakthrough.6', 6, 40);
   const b = expertOf(w, T, f, g.id);
-  assert.equal(b.realm, 6);
+  assert.equal(b.rank, 6);
   assert.equal(b.certainty, 40);
   forget(w, f, item);
   learnFromBattle(w, f, g, 100, 100, 0, 6);
-  assert.equal(expertOf(w, T, f, g.id).realm, 6, 'seen in battle');
+  assert.equal(expertOf(w, T, f, g.id).rank, 6, 'seen in battle');
   f.intel![g.id].bestYear = w.year - t(T, 'intel.expertYears') - 1;
   const later = expertOf(w, T, f, g.id);
-  assert.ok(!(later.realm === 6 && later.certainty === 100), 'an old battle is not trusted');
+  assert.ok(!(later.rank === 6 && later.certainty === 100), 'an old battle is not trusted');
 });
 
 test('a council fears the expert it heard of, less on a rumour, and less again if they are in seclusion', () => {
@@ -97,8 +97,8 @@ test('a council fears the expert it heard of, less on a rumour, and less again i
     if (!war) continue;
     const g = w.factions.find((x) => war === `make war on ${x.name}`)!;
     const now = expertOf(w, T, f, g.id);
-    const q = grown(w, g).sort((a, b) => b.realm - a.realm || a.id - b.id)[0];
-    if (!q || now.beyond || now.realm >= 6) continue;
+    const q = grown(w, g).sort((a, b) => b.rank - a.rank || a.id - b.id)[0];
+    if (!q || now.beyond || now.rank >= 6) continue;
     const memory = structuredClone(f.intel?.[g.id]);
     // Each council's verdict from the same memory: a council keeps what it hears (tested below).
     const total = () => {
@@ -136,11 +136,11 @@ test('a council remembers a rival\'s expert after the talk has stopped, until it
   expertOf(w, T, f, g.id, true); // the council hears it
   forget(w, f, item); // and the talk stops
   const kept = expertOf(w, T, f, g.id);
-  assert.equal(kept.realm, 6);
+  assert.equal(kept.rank, 6);
   assert.equal(kept.person, q.id);
   assert.equal(kept.certainty, 70);
   w.year += t(T, 'intel.expertYears') + 1;
-  assert.notEqual(expertOf(w, T, f, g.id).realm, 6, 'long unheard of, no longer counted on');
+  assert.notEqual(expertOf(w, T, f, g.id).rank, 6, 'long unheard of, no longer counted on');
   w.year -= t(T, 'intel.expertYears') + 1;
   hear(w, f, q, 'death.old', -1, 80);
   assert.notEqual(expertOf(w, T, f, g.id).person, q.id, 'heard to be dead');
@@ -157,7 +157,7 @@ test('knowing of no expert is not knowing there is none: the prudent fear it mor
     const war = first?.chosen && Object.keys(first.votes[0]?.scores ?? {}).find((l) => l.startsWith('make war on '));
     if (!war) continue;
     const g = w.factions.find((x) => war === `make war on ${x.name}`)!;
-    if (expertOf(w, T, f, g.id).realm >= t(T, 'duel.minRealm') || expertOf(w, T, f, g.id).beyond) continue;
+    if (expertOf(w, T, f, g.id).rank >= t(T, 'duel.minRank') || expertOf(w, T, f, g.id).beyond) continue;
     if (grown(w, f).some((p) => p.county === g.seat)) continue;
     // The council remembers an expert in some other faction it knows of: experts exist.
     const other = Number(Object.keys(f.intel ?? {}).find((id) => Number(id) !== g.id));

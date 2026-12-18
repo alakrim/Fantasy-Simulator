@@ -3,7 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -25,11 +25,13 @@ function walkJs(dir: string): string[] {
 }
 
 test('browser build emits clean JS with no .ts or node:* imports and matches source hashes over 30 years', async () => {
-  const outDir = mkdtempSync(join(tmpdir(), 'fcg-build-test-'));
+  const outDir = mkdtempSync(join(tmpdir(), 'sim-build-test-'));
   try {
     const info = buildForBrowser(outDir);
     assert.ok(info.tsFiles >= 20, `expected >= 20 stripped .ts files, got ${info.tsFiles}`);
-    assert.ok(info.mjsFiles >= 4, `expected >= 4 copied tools/*.mjs files, got ${info.mjsFiles}`);
+    // src imports two shared tools modules: the random numbers and the tuning overrides.
+    assert.ok(info.mjsFiles >= 2, `expected >= 2 copied tools/*.mjs files, got ${info.mjsFiles}`);
+    for (const name of ['rng.mjs', 'tuning-overrides.mjs']) assert.ok(existsSync(join(outDir, 'tools', name)), `tools/${name} copied`);
     assert.ok(info.dataFiles >= 5, `expected >= 5 copied data files, got ${info.dataFiles}`);
 
     // Verify no stripped module still imports `.ts` or `node:*`.

@@ -1,36 +1,39 @@
-// The yearly harvest, spirit stones from veins, mortal populations and upkeep.
-// Scarcity is a condition, not a script: a faction short of stones cultivates
+// The yearly harvest, wealth from the ground, the common people and upkeep.
+// Scarcity is a condition, not a script: a faction short of wealth trains
 // slower, and its people feel it.
 //
-// Fix 3 accounting: every stone comes from a real physical source (vein yields,
-// grain trade, untaxed mortal harvest surplus), moves zero-sum between identifiable
-// owners (work and escort pay come from the county's mortal surplus, never thin air),
-// and leaves only through real sinks (upkeep, consumption).
+// Fix 3 accounting: every unit of wealth comes from a real physical source (what is dug from the
+// land, grain trade, the untaxed harvest surplus), moves zero-sum between identifiable owners
+// (work and escort pay come from the county's own surplus, never thin air), and leaves only
+// through real sinks (upkeep, consumption).
 
 import { acclaim } from './standing.ts';
 import type { Person, World } from './types.ts';
-import { REALM_KEYS } from './types.ts';
 import { div, clamp, rand } from './util.ts';
-import { t, knobs, type Tuning } from './tuning.ts';
+import { t, knobs, perRank, type Tuning } from './tuning.ts';
+import { isTrained } from './rules.ts';
+
+const UPKEEP = perRank('upkeep');
+const WORK_PAY = perRank('work.pay');
 import { alive } from './people.ts';
 import { record } from './chronicle.ts';
 import { distanceToSeat } from './reach.ts';
 import { absent } from './seclusion.ts';
 import {
   balanceOf,
-  burnStones,
+  burnWealth,
   ensureAccounting,
-  mintStones,
-  transferStones,
+  mintWealth,
+  transferWealth,
 } from './actions/index.ts';
 
 // The numbers read most here, once per tuning (engine-notes R3).
 const knob = knobs([
   'economy.carrying',
   'economy.raidLoss',
-  'economy.mortalGrowth',
-  'economy.mortalSurplusPercent',
-  'economy.mortalReserveYears',
+  'economy.populaceGrowth',
+  'economy.localSurplusPercent',
+  'economy.localReserveYears',
   'unrest.calm',
   'reach.freeDays',
   'unrest.raid',
@@ -43,15 +46,15 @@ const knob = knobs([
   'reach.taxLossPerDay',
   'economy.taxPercent',
   'unrest.taxLoss',
-  'economy.veinStones',
-  'economy.grainPerStone',
+  'economy.mineralWealth',
+  'economy.grainPerWealth',
   'life.adultAge',
-  'upkeep.mortalKin',
-  'work.maxRealm',
+  'upkeep.commonKin',
+  'work.maxRank',
   'work.below',
-  'work.mortalsPerJob',
-  'mercenary.mortalsPerJob',
-  'mercenary.escortPay',
+  'work.populacePerJob',
+  'company.populacePerJob',
+  'company.escortPay',
   'upkeep.county',
   'upkeep.unrest',
   'upkeep.warsCap',
@@ -85,17 +88,17 @@ export function economy(w: World, T: Tuning): void {
   ensureAccounting(w);
   const K = knob(T);
   const heldBy = (w: World, c: World['counties'][number]) => stewardEffect(w, T, c);
-  const perStone = Math.max(1, K['economy.grainPerStone']);
+  const perWealth = Math.max(1, K['economy.grainPerWealth']);
 
-  // Income: taxes, veins, and each county's untaxed mortal surplus (which funds local work and escorts).
+  // Income: taxes, what is dug from the land, and each county's untaxed surplus (which funds local work and escorts).
   for (const c of w.counties) {
     const g = w.geo.counties[c.id];
     const cap = g.area * g.fertility * K['economy.carrying'];
     const raided = c.lastRaided === w.year;
-    if (raided) c.mortals = c.mortals - div(c.mortals * K['economy.raidLoss'], 1000);
-    else c.mortals = Math.min(cap, c.mortals + div(c.mortals * K['economy.mortalGrowth'], 1000));
+    if (raided) c.populace = c.populace - div(c.populace * K['economy.raidLoss'], 1000);
+    else c.populace = Math.min(cap, c.populace + div(c.populace * K['economy.populaceGrowth'], 1000));
 
-    const harvest = div(c.mortals * g.fertility, 1000);
+    const harvest = div(c.populace * g.fertility, 1000);
     let taxedGrain = 0;
 
     if (c.owner < 0) {
@@ -114,95 +117,94 @@ export function economy(w: World, T: Tuning): void {
         const reach = Math.max(K['reach.minTax'], 100 - far * K['reach.taxLossPerDay']);
         taxedGrain = div(div(harvest * K['economy.taxPercent'], 100) * reach * (10000 - c.unrest * K['unrest.taxLoss']), 1000000);
         f.grain += taxedGrain;
-        for (const v of c.veins) {
-          const yieldStones = div(v.grade * v.grade * K['economy.veinStones'] * reach, 100);
-          if (yieldStones > 0) mintStones(w, { kind: 'faction', id: f.id }, yieldStones, 'vein');
-        }
+        // Ore and stone: `economy.mineralWealth` a year for a county of 100 minerals, less with distance.
+        const dug = div(g.minerals * K['economy.mineralWealth'] * reach, 10000);
+        if (dug > 0) mintWealth(w, { kind: 'faction', id: f.id }, dug, 'minerals');
       }
     }
 
-    // Untaxed mortal harvest generates local tradeable spirit stones in the county's mortal economy.
-    // A county with no mortals generates nothing and keeps no mortal reserve.
+    // The untaxed harvest becomes tradeable wealth in the county's own economy.
+    // A county with no people generates nothing and keeps no reserve.
     const untaxedGrain = Math.max(0, harvest - taxedGrain);
-    const mortalSurplus = div(div(untaxedGrain * K['economy.mortalSurplusPercent'], 100), perStone);
-    if (mortalSurplus > 0) {
-      mintStones(w, { kind: 'county', id: c.id }, mortalSurplus, 'mortal_produce');
+    const localSurplus = div(div(untaxedGrain * K['economy.localSurplusPercent'], 100), perWealth);
+    if (localSurplus > 0) {
+      mintWealth(w, { kind: 'county', id: c.id }, localSurplus, 'local_produce');
     }
-    const maxReserve = c.mortals > 0 ? mortalSurplus * K['economy.mortalReserveYears'] : 0;
-    const heldMortal = balanceOf(w, { kind: 'county', id: c.id });
-    if (heldMortal > maxReserve) {
-      burnStones(w, { kind: 'county', id: c.id }, heldMortal - maxReserve, 'mortal_consumption');
+    const maxReserve = c.populace > 0 ? localSurplus * K['economy.localReserveYears'] : 0;
+    const heldLocal = balanceOf(w, { kind: 'county', id: c.id });
+    if (heldLocal > maxReserve) {
+      burnWealth(w, { kind: 'county', id: c.id }, heldLocal - maxReserve, 'local_consumption');
     }
   }
 
-  // Grain is traded for stones.
+  // Grain is traded for wealth.
   for (const f of w.factions) {
     if (f.ended >= 0) continue;
-    const traded = div(f.grain, perStone);
-    if (traded > 0) mintStones(w, { kind: 'faction', id: f.id }, traded, 'grain_trade');
-    f.grain %= perStone;
+    const traded = div(f.grain, perWealth);
+    if (traded > 0) mintWealth(w, { kind: 'faction', id: f.id }, traded, 'grain_trade');
+    f.grain %= perWealth;
   }
 
-  // Upkeep: every cultivator draws stones; when there are not enough, everyone cultivates slower.
+  // Upkeep: every trained member draws wealth; when there is not enough, everyone trains slower.
   const upkeep = new Map<number, number>();
   const band = new Map<number, number>();
   for (const p of w.living) {
     if (!alive(p) || p.faction < 0) continue;
-    if (p.realm >= 2) upkeep.set(p.faction, (upkeep.get(p.faction) ?? 0) + t(T, `upkeep.${REALM_KEYS[Math.min(p.realm, 6)]}`));
-    // A household's grown mortal kin are fed and kept from its stores: mercy has a price.
-    else if (p.realm === 0 && w.year - p.born >= K['life.adultAge'] && w.factions[p.faction].kind === 'family') upkeep.set(p.faction, (upkeep.get(p.faction) ?? 0) + K['upkeep.mortalKin']);
+    if (isTrained(p)) upkeep.set(p.faction, (upkeep.get(p.faction) ?? 0) + UPKEEP(T)(p.rank));
+    // A household's grown untrained kin are fed and kept from its stores: mercy has a price.
+    else if (p.rank === 0 && w.year - p.born >= K['life.adultAge'] && w.factions[p.faction].kind === 'family') upkeep.set(p.faction, (upkeep.get(p.faction) ?? 0) + K['upkeep.commonKin']);
     band.set(p.faction, (band.get(p.faction) ?? 0) + 1);
   }
 
-  // Making a living (docs/05 §4, Fix 3): while a household is not prosperous, its people up to Foundation
-  // work for stones where they live. Pay comes directly from the county's mortals (`c.mortalStones`):
-  // a county with no mortals or no surplus pays nothing.
+  // Making a living (docs/05 §4, Fix 3): while a household is not prosperous, its people up to
+  // `work.maxRank` work for wealth where they live. Pay comes directly from the county's own
+  // surplus: a county with no people or no surplus pays nothing.
   const holding = new Set(w.counties.filter((c) => c.steward >= 0).map((c) => c.steward));
   const workers = new Map<number, Person[]>();
   for (const p of w.living) {
     p.working = false;
-    if (!alive(p) || p.faction < 0 || w.year - p.born < K['life.adultAge'] || p.realm > K['work.maxRealm'] || absent(w, p)) continue;
+    if (!alive(p) || p.faction < 0 || w.year - p.born < K['life.adultAge'] || p.rank > K['work.maxRank'] || absent(w, p)) continue;
     const f = w.factions[p.faction];
-    if (f.kind === 'mercenary' || f.leader === p.id || holding.has(p.id) || (f.provision ?? 0) >= K['work.below']) continue;
+    if (f.kind === 'company' || f.leader === p.id || holding.has(p.id) || (f.provision ?? 0) >= K['work.below']) continue;
     (workers.get(p.county) ?? workers.set(p.county, []).get(p.county)!).push(p);
   }
   for (const county of [...workers.keys()].sort((a, b) => a - b)) {
     const ps = workers.get(county)!;
     const c = w.counties[county];
-    if (c.mortals <= 0) continue;
-    const jobs = div(c.mortals, K['work.mortalsPerJob']);
+    if (c.populace <= 0) continue;
+    const jobs = div(c.populace, K['work.populacePerJob']);
     if (jobs <= 0) continue;
     const share = Math.min(100, div(jobs * 100, ps.length));
     // When the county cannot pay everyone in full, each is paid the same part of what they earned,
     // so no one is paid first for being early in the list.
-    const pay = shareOut(ps.map((p) => div(t(T, `work.pay.${REALM_KEYS[p.realm]}`) * share, 100)), balanceOf(w, { kind: 'county', id: county }));
+    const pay = shareOut(ps.map((p) => div(WORK_PAY(T)(p.rank) * share, 100)), balanceOf(w, { kind: 'county', id: county }));
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
       const requested = pay[i];
       if (requested <= 0) continue;
-      const paid = transferStones(w, { kind: 'county', id: county }, { kind: 'faction', id: p.faction }, requested, 'work_pay');
-      if (paid > 0) p.working = p.realm >= 1;
+      const paid = transferWealth(w, { kind: 'county', id: county }, { kind: 'faction', id: p.faction }, requested, 'work_pay');
+      if (paid > 0) p.working = p.rank >= 1;
     }
   }
 
-  // Escort work (Fix 3): paid directly out of the mortal economy of the counties where the company operates.
-  // Counties with no mortals or no remaining surplus pay nothing.
+  // Escort work (Fix 3): paid directly out of the economy of the counties where the company operates.
+  // Counties with no people or no remaining surplus pay nothing.
   const works = new Map<number, Set<number>>();
-  for (const c of w.counties) if (c.owner >= 0 && w.factions[c.owner].kind === 'mercenary') (works.get(c.owner) ?? works.set(c.owner, new Set()).get(c.owner)!).add(c.id);
-  for (const p of w.living) if (alive(p) && p.faction >= 0 && w.factions[p.faction].kind === 'mercenary' && !absent(w, p)) (works.get(p.faction) ?? works.set(p.faction, new Set()).get(p.faction)!).add(p.county);
+  for (const c of w.counties) if (c.owner >= 0 && w.factions[c.owner].kind === 'company') (works.get(c.owner) ?? works.set(c.owner, new Set()).get(c.owner)!).add(c.id);
+  for (const p of w.living) if (alive(p) && p.faction >= 0 && w.factions[p.faction].kind === 'company' && !absent(w, p)) (works.get(p.faction) ?? works.set(p.faction, new Set()).get(p.faction)!).add(p.county);
   for (const f of w.factions) {
     if (f.ended >= 0) continue;
-    if (f.kind === 'mercenary') {
+    if (f.kind === 'company') {
       let remainingSwords = band.get(f.id) ?? 0;
       const counties = [...(works.get(f.id) ?? [])].sort((a, b) => a - b);
       for (const cid of counties) {
         if (remainingSwords <= 0) break;
         const c = w.counties[cid];
-        if (c.mortals <= 0) continue;
-        const jobs = Math.min(remainingSwords, div(c.mortals, K['mercenary.mortalsPerJob']));
+        if (c.populace <= 0) continue;
+        const jobs = Math.min(remainingSwords, div(c.populace, K['company.populacePerJob']));
         if (jobs <= 0) continue;
-        const fee = jobs * K['mercenary.escortPay'];
-        const paid = transferStones(w, { kind: 'county', id: cid }, { kind: 'faction', id: f.id }, fee, 'escort_pay');
+        const fee = jobs * K['company.escortPay'];
+        const paid = transferWealth(w, { kind: 'county', id: cid }, { kind: 'faction', id: f.id }, fee, 'escort_pay');
         if (paid > 0) remainingSwords -= jobs;
       }
     }
@@ -211,12 +213,12 @@ export function economy(w: World, T: Tuning): void {
     let land = 0;
     for (const c of w.counties) if (c.owner === f.id && c.id !== f.seat) land += K['upkeep.county'] + div(c.unrest * K['upkeep.unrest'], 100);
     const need = div((upkeep.get(f.id) ?? 0) * (100 + Math.min(wars, K['upkeep.warsCap']) * K['upkeep.warPercent']), 100) + land;
-    f.shortage = f.stones < need;
-    burnStones(w, { kind: 'faction', id: f.id }, need, 'upkeep');
+    f.shortage = f.wealth < need;
+    burnWealth(w, { kind: 'faction', id: f.id }, need, 'upkeep');
     // How well the house provides, as its people feel it over the years (docs/05 §2.2).
     const prov = f.provision ?? 0;
     if (f.shortage) f.provision = Math.max(-100, prov - K['provision.fall']);
-    else if (f.stones >= need * K['provision.reserveYears']) f.provision = Math.min(100, prov + K['provision.rise']);
+    else if (f.wealth >= need * K['provision.reserveYears']) f.provision = Math.min(100, prov + K['provision.rise']);
     else f.provision = prov > 0 ? Math.max(0, prov - K['provision.drift']) : Math.min(0, prov + K['provision.drift']);
   }
 }

@@ -17,27 +17,27 @@ const give = (w: World, p: Person, element: Element, holder = p.id) => {
   return tr;
 };
 
-const expert = (p: Person, layer = 1) => {
-  p.realm = 4;
-  p.layer = layer;
+const expert = (p: Person, level = 1) => {
+  p.rank = 4;
+  p.level = level;
   p.progress = 1000;
   p.method ??= 'fire';
   p.rooted = true;
 };
 
-test('from Spirit Refinement up, a layer needs a treasure of one\'s own element', () => {
+test('from Spirit Refinement up, a level needs a treasure of one\'s own element', () => {
   const w = createWorld('Treasure Test A');
-  const p = w.living.find((x) => x.died < 0 && x.faction >= 0 && x.realm >= 2)!;
+  const p = w.living.find((x) => x.died < 0 && x.faction >= 0 && x.rank >= 2)!;
   expert(p);
   cultivate(w, T);
-  assert.equal(p.layer, 1, 'no treasure: the layer does not open');
+  assert.equal(p.level, 1, 'no treasure: the level does not open');
   const other = p.method === 'water' ? 'fire' : 'water';
   give(w, p, other);
   cultivate(w, T);
-  assert.equal(p.layer, 1, 'a treasure of another element does not help');
+  assert.equal(p.level, 1, 'a treasure of another element does not help');
   const tr = give(w, p, p.method!);
   cultivate(w, T);
-  assert.equal(p.layer, 2);
+  assert.equal(p.level, 2);
   assert.ok(tr.used, 'the treasure is used up');
 });
 

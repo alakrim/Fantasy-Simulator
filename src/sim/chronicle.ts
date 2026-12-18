@@ -3,6 +3,7 @@
 
 import type { ChronicleEvent, World } from './types.ts';
 import { fullName } from './people.ts';
+import { yearPart } from './clock.ts';
 import { DEFAULT_SIM_TUNING, type Tuning } from './tuning.ts';
 
 import chronicle from '../../data/content/chronicle.json' with { type: 'json' };
@@ -41,7 +42,7 @@ export interface Record_ {
 function personWithFaction(w: World, id: number): string {
   const p = w.people[id];
   const f = p.faction >= 0 ? w.factions[p.faction] : null;
-  return f ? `${fullName(p)} of ${f.name}` : `${fullName(p)} (a rogue cultivator)`;
+  return f ? `${fullName(p)} of ${f.name}` : `${fullName(p)} (a wanderer)`;
 }
 
 /** A template filled in with names, as anyone would say it. */
@@ -66,7 +67,7 @@ export function record(w: World, kind: string, r: Record_): ChronicleEvent {
   const text = render(w, kind, r);
   const e: ChronicleEvent = {
     year: w.year,
-    term: Math.floor(((w.tick % 36) * 2) / 3),
+    term: yearPart(w.tick),
     kind,
     people,
     factions,

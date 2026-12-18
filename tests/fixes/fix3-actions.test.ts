@@ -3,21 +3,22 @@ import assert from 'node:assert/strict';
 import { createWorld } from '../../src/sim/world.ts';
 import { runYears, step } from '../../src/sim/step.ts';
 import { DEFAULT_SIM_TUNING, t } from '../../src/sim/tuning.ts';
-import { breakthroughs } from '../../src/sim/cultivation.ts';
+import { rules } from '../../src/sim/rules.ts';
 import { mobilizeAllies } from '../../src/sim/conflict.ts';
 import { economy } from '../../src/sim/economy.ts';
 import { newPerson } from '../../src/sim/people.ts';
 import { travelDays } from '../../src/sim/reach.ts';
-import { checkStoneConservation, ensureAccounting } from '../../src/sim/actions/index.ts';
+import { checkWealthConservation, ensureAccounting } from '../../src/sim/actions/index.ts';
 
 describe('Fix 3: universal action lifecycle and conserved resource accounting', () => {
-  it('reserves breakthrough elixir stones before decision, releases them on decline, and burns only on attempt', () => {
-    const T = DEFAULT_SIM_TUNING;
-    const w = createWorld('fix3-elixir', 1, T);
+  it('reserves a trial fee before the decision, releases it on decline, and burns it only when the trial goes ahead', () => {
+    // Ask for more than the odds give, so a prudent member declines until time runs short.
+    const T = { ...DEFAULT_SIM_TUNING, 'skill.trial.need': 60 };
+    const w = createWorld('fix3-fee', 1, T);
     ensureAccounting(w);
     const f = w.factions.find((x) => x.ended < 0 && x.seat >= 0)!;
-    const cost = t(T, 'elixirCost.foundation');
-    f.stones = cost + 50;
+    const cost = t(T, 'skill.fee.adept');
+    f.wealth = cost + 50;
     // Re-sync ledger baseline after test setup mutation
     w.ledger = undefined;
     ensureAccounting(w);
@@ -27,34 +28,34 @@ describe('Fix 3: universal action lifecycle and conserved resource accounting', 
       born: w.year - 25,
       faction: f.id,
       county: f.seat,
-      roots: { fire: 35, water: 30, wood: 30, metal: 30, earth: 30 }, // weak five-root odds
-      realm: 2,
-      layer: 9,
+      gift: 1,
+      rank: 2,
+      level: t(T, 'skill.levels.trained'),
     });
     p.progress = 1000;
-    p.nextAttempt = w.year;
+    p.nextTrial = w.year;
     p.lifespan = 120;
     p.personality.prudence = 100;
     p.personality.ambition = 0;
-    p.heartDemons = 80; // believed odds far below prudent threshold
 
-    const beforeDecline = f.stones;
-    breakthroughs(w, T, [p]);
+    const beforeDecline = f.wealth;
+    rules().personYear(w, T, [p]);
 
-    assert.equal(f.stones, beforeDecline, 'declined breakthrough must return all reserved elixir stones');
+    assert.equal(p.rank, 2, 'the prudent member does not try');
+    assert.equal(f.wealth, beforeDecline, 'a declined trial must return the whole reserved fee');
     assert.equal(w.ledger!.reservedTotal, 0, 'no reservation left dangling after decline');
-    assert.equal(p.nextAttempt, w.year + 1, 'declined cultivator waits until next year');
-    assert.equal(checkStoneConservation(w).balanced, true, 'stone conservation holds after decline');
+    assert.equal(p.nextTrial, w.year + 1, 'a member who declined waits until next year');
+    assert.equal(checkWealthConservation(w).balanced, true, 'wealth conservation holds after decline');
 
-    // Now make the cultivator desperate (near end of lifespan) so they commit to the attempt
-    p.nextAttempt = w.year;
-    p.lifespan = 26; // left = 1 <= desperate threshold
-    breakthroughs(w, T, [p]);
+    // Now make them desperate (near the end of their life) so they go ahead with the trial
+    p.nextTrial = w.year;
+    p.lifespan = 26; // left = 1, under the desperate share
+    rules().personYear(w, T, [p]);
 
-    assert.equal(f.stones, beforeDecline - cost, 'committed breakthrough burns exact elixir cost');
-    assert.equal(w.ledger!.burned.elixir, cost, 'elixir burn is accounted in the ledger');
-    assert.equal(w.ledger!.reservedTotal, 0, 'no reservation left dangling after attempt');
-    assert.equal(checkStoneConservation(w).balanced, true, 'stone conservation holds after attempt');
+    assert.equal(f.wealth, beforeDecline - cost, 'the trial burns exactly its fee');
+    assert.equal(w.ledger!.burned.trial_fee, cost, 'the fee burn is accounted in the ledger');
+    assert.equal(w.ledger!.reservedTotal, 0, 'no reservation left dangling after the trial');
+    assert.equal(checkWealthConservation(w).balanced, true, 'wealth conservation holds after the trial');
   });
 
   it('mobilizes allies only when they answer the call and can physically march in time', () => {
@@ -89,18 +90,18 @@ describe('Fix 3: universal action lifecycle and conserved resource accounting', 
       born: w.year - 30,
       faction: closeAlly.id,
       county: nearCounty,
-      roots: { metal: 80 },
-      realm: 3,
-      layer: 5,
+      gift: 2,
+      rank: 3,
+      level: 5,
     });
     const farFighter = newPerson(w, T, {
       surname: 'Far',
       born: w.year - 30,
       faction: farAlly.id,
       county: farCounty,
-      roots: { metal: 80 },
-      realm: 3,
-      layer: 5,
+      gift: 2,
+      rank: 3,
+      level: 5,
     });
     // Move all existing members of closeAlly to nearCounty and farAlly to farCounty
     for (const p of w.living) {
@@ -154,23 +155,23 @@ describe('Fix 3: universal action lifecycle and conserved resource accounting', 
     }
   });
 
-  it('pays work and escort strictly out of county mortal surplus and pays zero when a county has no mortals', () => {
+  it('pays work and escort strictly out of county populace surplus and pays zero when a county has no people', () => {
     const T = DEFAULT_SIM_TUNING;
     const w = createWorld('fix3-economy', 1, T);
     const fam = w.factions.find((f) => f.ended < 0 && f.kind === 'family' && f.seat >= 0)!;
-    const merc = w.factions.find((f) => f.ended < 0 && f.kind === 'mercenary')!;
+    const merc = w.factions.find((f) => f.ended < 0 && f.kind === 'company')!;
     const workCounty = fam.seat;
     const escortCounty = w.counties.find((c) => c.id !== workCounty && w.geo.counties[c.id].fertility >= 40)?.id ?? (workCounty + 1) % w.counties.length;
 
-    // Empty all counties of mortals and mortalStones, clear veins & grain so only work/escort could pay
+    // Empty all counties of people and localWealth, clear minerals & grain so only work/escort could pay
     for (const c of w.counties) {
-      c.mortals = 0;
-      c.mortalStones = 0;
-      c.veins = [];
+      c.populace = 0;
+      c.localWealth = 0;
+      w.geo.counties[c.id].minerals = 0;
     }
     for (const f of w.factions) {
       f.grain = 0;
-      f.stones = 1000;
+      f.wealth = 1000;
       f.provision = -50; // triggers working for family members
     }
     for (const p of w.living) {
@@ -181,45 +182,45 @@ describe('Fix 3: universal action lifecycle and conserved resource accounting', 
       born: w.year - 25,
       faction: fam.id,
       county: workCounty,
-      roots: { earth: 50 },
-      realm: 2,
-      layer: 3,
+      gift: 2,
+      rank: 2,
+      level: 3,
     });
     w.ledger = undefined;
     ensureAccounting(w);
 
     economy(w, T);
-    assert.equal(worker.working, false, 'worker cannot be paid in a county with 0 mortals');
-    assert.equal(w.ledger!.transferred.work_pay ?? 0, 0, 'zero work_pay transferred when no mortals');
-    assert.equal(w.ledger!.transferred.escort_pay ?? 0, 0, 'zero escort_pay transferred when no mortals');
-    assert.equal(checkStoneConservation(w).balanced, true, 'stone conservation holds with 0 mortals');
+    assert.equal(worker.working, false, 'worker cannot be paid in a county with no people');
+    assert.equal(w.ledger!.transferred.work_pay ?? 0, 0, 'zero work_pay transferred when no people');
+    assert.equal(w.ledger!.transferred.escort_pay ?? 0, 0, 'zero escort_pay transferred when no people');
+    assert.equal(checkWealthConservation(w).balanced, true, 'wealth conservation holds with no people');
 
-    // Now populate both counties with mortals so surplus is produced and pays workers & escorts
-    w.counties[workCounty].mortals = 40000;
-    w.counties[escortCounty].mortals = 40000;
+    // Now populate both counties with people so surplus is produced and pays workers & escorts
+    w.counties[workCounty].populace = 40000;
+    w.counties[escortCounty].populace = 40000;
     economy(w, T);
     const workPaid = w.ledger!.transferred.work_pay ?? 0;
     const escortPaid = w.ledger!.transferred.escort_pay ?? 0;
-    const produced = w.ledger!.minted.mortal_produce ?? 0;
-    assert.ok(produced > 0, 'mortals produce real trade surplus');
-    assert.ok(workPaid > 0, 'workers are paid out of mortal surplus');
-    assert.ok(escortPaid > 0, 'mercenaries are paid out of mortal surplus');
-    assert.ok(workPaid + escortPaid <= produced, 'total pay never exceeds mortal surplus produced');
-    assert.equal(checkStoneConservation(w).balanced, true, 'stone conservation holds after mortal-paid work & escort');
+    const produced = w.ledger!.minted.local_produce ?? 0;
+    assert.ok(produced > 0, 'the populace produces real trade surplus');
+    assert.ok(workPaid > 0, 'workers are paid out of populace surplus');
+    assert.ok(escortPaid > 0, 'companies are paid out of populace surplus');
+    assert.ok(workPaid + escortPaid <= produced, 'total pay never exceeds populace surplus produced');
+    assert.equal(checkWealthConservation(w).balanced, true, 'wealth conservation holds after populace-paid work & escort');
   });
 
-  it('conserves every spirit stone across 100 years and stays deterministic', () => {
+  it('conserves every wealth across 100 years and stays deterministic', () => {
     const T = DEFAULT_SIM_TUNING;
     const w1 = createWorld('Crimson Winter', 1, T);
     const w2 = createWorld('Crimson Winter', 1, T);
 
     for (const targetYear of [25, 50, 75, 100]) {
       runYears(w1, 25, T);
-      const check = checkStoneConservation(w1);
-      assert.equal(check.balanced, true, `year ${targetYear}: stones must be conserved (delta=${check.delta})`);
+      const check = checkWealthConservation(w1);
+      assert.equal(check.balanced, true, `year ${targetYear}: wealth must be conserved (delta=${check.delta})`);
       assert.equal(check.reserved, 0, `year ${targetYear}: no leaked reservations`);
       for (const f of w1.factions) {
-        if (f.ended >= 0) assert.equal(f.stones, 0, `year ${targetYear}: ended faction ${f.id} holds no stranded stones`);
+        if (f.ended >= 0) assert.equal(f.wealth, 0, `year ${targetYear}: ended faction ${f.id} holds no stranded wealth`);
       }
     }
 

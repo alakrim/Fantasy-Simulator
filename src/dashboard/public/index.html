@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tuning Dashboard — Family Cultivation Game</title>
-  <meta name="description" content="Local developer tuning dashboard for Family Cultivation Game: inspect and adjust balance numbers, run saved vs changed experiments, watch one simulated world, and save clean diffs.">
+  <title>Tuning Dashboard — Fantasy Simulator</title>
+  <meta name="description" content="Local developer tuning dashboard for the Fantasy Simulator core: inspect and adjust balance numbers, run saved vs changed experiments, watch one simulated world, and save clean diffs.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b33a2c'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='19' font-weight='700' fill='%23fffdfa'%3E%E8%AA%BF%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -14,7 +14,7 @@
       <div class="brand-mark" aria-hidden="true">調</div>
       <div class="brand-copy">
         <h1 class="brand-title">Tuning Dashboard</h1>
-        <p class="brand-subtitle">Family Cultivation Game · local workbench</p>
+        <p class="brand-subtitle">Fantasy Simulator · local workbench</p>
       </div>
     </div>
 
@@ -72,7 +72,7 @@
           <div class="pane-header numbers-toolbar">
             <div class="search-wrap">
               <label class="sr-only" for="numbers-search">Search parameters by id or description</label>
-              <input id="numbers-search" class="input search-input" type="search" placeholder="Search by id or label (e.g. seclusion.calm, death.qi, illness)…" autocomplete="off">
+              <input id="numbers-search" class="input search-input" type="search" placeholder="Search by id or label (e.g. seclusion.calm, death.trained, illness)…" autocomplete="off">
               <button id="numbers-search-clear" class="search-clear" type="button" aria-label="Clear search" hidden>&times;</button>
             </div>
 
@@ -132,7 +132,7 @@
           <div class="world-controls-header">
             <div>
               <h2 class="section-title">Watch One World Unfold</h2>
-              <p class="section-desc">Run a single deterministic world and watch its realm pyramid, factions, wars, deaths and chronicle every 10 years.</p>
+              <p class="section-desc">Run a single deterministic world and watch its rank pyramid, factions, wars, deaths and chronicle every 10 years.</p>
             </div>
             <div class="seed-presets" aria-label="Example world seeds">
               <span class="muted-small">Try seed:</span>
@@ -187,7 +187,7 @@
 
         <div id="world-output" class="world-output">
           <div class="card empty-state">
-            Run a world above to see its realm pyramid, factions, wars, deaths by cause, chronicle and state hash.
+            Run a world above to see its rank pyramid, factions, wars, deaths by cause, chronicle and state hash.
           </div>
         </div>
       </div>

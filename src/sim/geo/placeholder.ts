@@ -26,12 +26,12 @@ const N4 = [
 ] as const;
 
 /** Smooth integer value noise in 0..1000 from a hashed lattice. */
-function valueNoise(seed: number, layer: string, x: number, y: number, cell: number): number {
+function valueNoise(seed: number, level: string, x: number, y: number, cell: number): number {
   const gx = div(x, cell);
   const gy = div(y, cell);
   const fx = div((x - gx * cell) * 1000, cell);
   const fy = div((y - gy * cell) * 1000, cell);
-  const at = (i: number, j: number) => rand(seed, 'GEO/noise', layer, i, j) % 1001;
+  const at = (i: number, j: number) => rand(seed, 'GEO/noise', level, i, j) % 1001;
   const sx = div(fx * fx * (3000 - 2 * fx), 1000000); // smoothstep, 0..1000
   const sy = div(fy * fy * (3000 - 2 * fy), 1000000);
   const top = at(gx, gy) * (1000 - sx) + at(gx + 1, gy) * sx;

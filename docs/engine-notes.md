@@ -33,7 +33,7 @@ Measured with `npm run engine:golden -- --update` and `npm run engine:golden -- 
 | Ashen Peak | `45b6179d` | `279e4b43` | `5d1dfc51` | `f9d7678f` | `49d2ad10` | `94ebf025` | `c884d0f1` |
 | Moon Crane | `d9a40f61` | `6afe0c25` | `4e4f70f5` | `8796b74e` | `51c70791` | `f07ce597` | `49b2f386` |
 
-**Drift detection checks** (verified with temporary `CULTIVATION_TUNING_OVERRIDES`, exit code 1):
+**Drift detection checks** (verified with temporary `SIM_TUNING_OVERRIDES`, exit code 1):
 
 - One-line news change (`news.tell.baseChance`: 45 -> 46, 50 years): pinpointed `news` alone across all 4 seeds (`Crimson Winter` yr 9, `Jade Moon` yr 8, `Ashen Peak` yr 9, `Moon Crane` yr 11), with no false positives in any other part.
 - One-line simulation change (`sim.seclusion.chance.qi`: 4 -> 5, 30 years): pinpointed the exact origin and cascade per seed — for example, `Jade Moon: first differs in year 1, in people (factions from year 2, chronicle from year 5, news from year 5, counties from year 6)`.

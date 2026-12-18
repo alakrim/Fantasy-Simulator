@@ -66,7 +66,7 @@ export function buildStandaloneHtml({
 function parseOutPath(argv) {
   const idx = argv.indexOf('--out');
   if (idx >= 0 && argv[idx + 1]) return resolve(argv[idx + 1]);
-  return join(tmpdir(), 'family-cultivation-tuning-dashboard.html');
+  return join(tmpdir(), 'fantasy-simulator-tuning-dashboard.html');
 }
 
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop());

@@ -3,51 +3,59 @@
  "title": "Simulation core (people, factions, economy, conflict)",
  "doc": "docs/05-simulation-core.md",
  "params": {
-  "world.mortalsPerCell": {
-   "label": "Mortals per land cell per point of fertility",
+  "clock.ticksPerYear": {
+   "label": "Ticks in a year: the clock every yearly pass is laid out on (read when the simulation loads)",
+   "value": 36,
+   "min": 12,
+   "max": 360,
+   "status": "placeholder",
+   "unit": "ticks"
+  },
+  "world.populacePerCell": {
+   "label": "People per land cell per point of fertility",
    "value": 35,
    "min": 1,
    "max": 200,
    "status": "placeholder"
   },
-  "world.sects": {
-   "label": "Sects at the start",
+  "world.orders": {
+   "label": "Orders at the start",
    "value": 3,
    "min": 0,
    "max": 20,
    "status": "placeholder"
   },
   "world.families": {
-   "label": "Cultivating families at the start",
+   "label": "Families at the start",
    "value": 12,
    "min": 0,
    "max": 60,
    "status": "placeholder"
   },
   "world.companies": {
-   "label": "Mercenary companies at the start",
+   "label": "companies at the start",
    "value": 2,
    "min": 0,
    "max": 20,
    "status": "placeholder"
   },
-  "world.rogues": {
-   "label": "Rogue cultivators at the start",
+  "world.wanderers": {
+   "label": "Wanderers at the start",
    "value": 24,
    "min": 0,
    "max": 200,
    "status": "placeholder"
   },
-  "world.sectAgeMin": {
-   "label": "Youngest sect at the start (years of records)",
+  "world.orderAgeMin": {
+   "label": "Youngest order at the start (years of records)",
    "value": 80,
    "min": 0,
    "max": 1000,
    "status": "placeholder",
    "unit": "years"
   },
-  "world.sectAgeMax": {
-   "label": "Oldest sect at the start (years of records)",
+  "world.orderAgeMax": {
+   "label": "Oldest order at the start (years of records)",
    "value": 300,
    "min": 0,
    "max": 1000,
@@ -95,7 +103,7 @@
    "status": "placeholder"
   },
   "world.founderLifeSpread": {
-   "label": "Founders at the start: more life left, up to their realm's lifespan divided by this",
+   "label": "Founders at the start: more life left, up to their rank's lifespan divided by this",
    "value": 3,
    "min": 1,
    "max": 10,
@@ -109,65 +117,81 @@
    "unit": "%",
    "status": "placeholder"
   },
-  "world.sect.extraCountiesMin": {
-   "label": "Sects at the start: fewest counties held beside the seat",
+  "world.pastFromAge": {
+   "label": "Founders who never trained count the years they watched the world from this age",
+   "value": 6,
+   "min": 3,
+   "max": 20,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "world.trainedFromAge": {
+   "label": "Trained founders count their years of training from this age",
+   "value": 12,
+   "min": 1,
+   "max": 100,
+   "unit": "years",
+   "status": "placeholder"
+  },
+  "world.order.extraCountiesMin": {
+   "label": "Orders at the start: fewest counties held beside the seat",
    "value": 1,
    "min": 0,
    "max": 6,
    "status": "placeholder"
   },
-  "world.sect.extraCountiesMax": {
-   "label": "Sects at the start: most counties held beside the seat",
+  "world.order.extraCountiesMax": {
+   "label": "Orders at the start: most counties held beside the seat",
    "value": 2,
    "min": 0,
    "max": 6,
    "status": "placeholder"
   },
-  "world.sect.stonesMin": {
-   "label": "Sects at the start: fewest spirit stones",
+  "world.order.wealthMin": {
+   "label": "Orders at the start: fewest wealth",
    "value": 300,
    "min": 0,
    "max": 5000,
    "status": "placeholder"
   },
-  "world.sect.stonesMax": {
-   "label": "Sects at the start: most spirit stones",
+  "world.order.wealthMax": {
+   "label": "Orders at the start: most wealth",
    "value": 599,
    "min": 0,
    "max": 5000,
    "status": "placeholder"
   },
   "world.master.femalePercent": {
-   "label": "Sect masters at the start: chance of a woman",
+   "label": "Order masters at the start: chance of a woman",
    "value": 30,
    "min": 0,
    "max": 100,
    "unit": "%",
    "status": "placeholder"
   },
-  "world.master.realm": {
-   "label": "Sect masters at the start: realm (4 = Spirit Refinement)",
+  "world.master.rank": {
+   "label": "Order masters at the start: rank (4 = Expert)",
    "value": 4,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.master.layerMin": {
-   "label": "Sect masters at the start: lowest layer",
+  "world.master.levelMin": {
+   "label": "Order masters at the start: lowest level",
    "value": 1,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.master.layerMax": {
-   "label": "Sect masters at the start: highest layer",
+  "world.master.levelMax": {
+   "label": "Order masters at the start: highest level",
    "value": 4,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
   "world.master.ageMin": {
-   "label": "Sect masters at the start: youngest age",
+   "label": "Order masters at the start: youngest age",
    "value": 220,
    "min": 10,
    "max": 2000,
@@ -175,66 +199,58 @@
    "status": "placeholder"
   },
   "world.master.ageMax": {
-   "label": "Sect masters at the start: oldest age",
+   "label": "Order masters at the start: oldest age",
    "value": 420,
    "min": 10,
    "max": 2000,
    "unit": "years",
    "status": "placeholder"
   },
-  "world.master.leanPercent": {
-   "label": "Sect masters at the start: chance they cultivate the seat's vein element",
-   "value": 100,
-   "min": 0,
-   "max": 100,
-   "unit": "%",
-   "status": "placeholder"
-  },
   "world.elder.countMin": {
-   "label": "Sects at the start: fewest elders",
+   "label": "Orders at the start: fewest elders",
    "value": 2,
    "min": 0,
    "max": 10,
    "status": "placeholder"
   },
   "world.elder.countMax": {
-   "label": "Sects at the start: most elders",
+   "label": "Orders at the start: most elders",
    "value": 4,
    "min": 0,
    "max": 10,
    "status": "placeholder"
   },
   "world.elder.femalePercent": {
-   "label": "Sect elders at the start: chance of a woman",
+   "label": "Order elders at the start: chance of a woman",
    "value": 35,
    "min": 0,
    "max": 100,
    "unit": "%",
    "status": "placeholder"
   },
-  "world.elder.realm": {
-   "label": "Sect elders at the start: realm (3 = Foundation Establishment)",
+  "world.elder.rank": {
+   "label": "Order elders at the start: rank (3 = Adept)",
    "value": 3,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.elder.layerMin": {
-   "label": "Sect elders at the start: lowest layer",
+  "world.elder.levelMin": {
+   "label": "Order elders at the start: lowest level",
    "value": 1,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.elder.layerMax": {
-   "label": "Sect elders at the start: highest layer",
+  "world.elder.levelMax": {
+   "label": "Order elders at the start: highest level",
    "value": 5,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
   "world.elder.ageMin": {
-   "label": "Sect elders at the start: youngest age",
+   "label": "Order elders at the start: youngest age",
    "value": 70,
    "min": 10,
    "max": 2000,
@@ -242,30 +258,22 @@
    "status": "placeholder"
   },
   "world.elder.ageMax": {
-   "label": "Sect elders at the start: oldest age",
+   "label": "Order elders at the start: oldest age",
    "value": 200,
    "min": 10,
    "max": 2000,
    "unit": "years",
    "status": "placeholder"
   },
-  "world.elder.leanPercent": {
-   "label": "Sect elders at the start: chance they cultivate the seat's vein element",
-   "value": 50,
-   "min": 0,
-   "max": 100,
-   "unit": "%",
-   "status": "placeholder"
-  },
   "world.inner.countMin": {
-   "label": "Sects at the start: fewest inner disciples",
+   "label": "Orders at the start: fewest inner disciples",
    "value": 4,
    "min": 0,
    "max": 20,
    "status": "placeholder"
   },
   "world.inner.countMax": {
-   "label": "Sects at the start: most inner disciples",
+   "label": "Orders at the start: most inner disciples",
    "value": 7,
    "min": 0,
    "max": 20,
@@ -279,22 +287,22 @@
    "unit": "%",
    "status": "placeholder"
   },
-  "world.inner.realm": {
-   "label": "Inner disciples at the start: realm (2 = Qi Condensation)",
+  "world.inner.rank": {
+   "label": "Inner disciples at the start: rank (2 = Trained)",
    "value": 2,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.inner.layerMin": {
-   "label": "Inner disciples at the start: lowest layer",
+  "world.inner.levelMin": {
+   "label": "Inner disciples at the start: lowest level",
    "value": 5,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.inner.layerMax": {
-   "label": "Inner disciples at the start: highest layer",
+  "world.inner.levelMax": {
+   "label": "Inner disciples at the start: highest level",
    "value": 9,
    "min": 1,
    "max": 9,
@@ -316,23 +324,15 @@
    "unit": "years",
    "status": "placeholder"
   },
-  "world.inner.leanPercent": {
-   "label": "Inner disciples at the start: chance they cultivate the seat's vein element",
-   "value": 40,
-   "min": 0,
-   "max": 100,
-   "unit": "%",
-   "status": "placeholder"
-  },
   "world.outer.countMin": {
-   "label": "Sects at the start: fewest outer disciples",
+   "label": "Orders at the start: fewest outer disciples",
    "value": 5,
    "min": 0,
    "max": 30,
    "status": "placeholder"
   },
   "world.outer.countMax": {
-   "label": "Sects at the start: most outer disciples",
+   "label": "Orders at the start: most outer disciples",
    "value": 9,
    "min": 0,
    "max": 30,
@@ -346,22 +346,22 @@
    "unit": "%",
    "status": "placeholder"
   },
-  "world.outer.realm": {
-   "label": "Outer disciples at the start: realm (2 = Qi Condensation)",
+  "world.outer.rank": {
+   "label": "Outer disciples at the start: rank (2 = Trained)",
    "value": 2,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.outer.layerMin": {
-   "label": "Outer disciples at the start: lowest layer",
+  "world.outer.levelMin": {
+   "label": "Outer disciples at the start: lowest level",
    "value": 1,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.outer.layerMax": {
-   "label": "Outer disciples at the start: highest layer",
+  "world.outer.levelMax": {
+   "label": "Outer disciples at the start: highest level",
    "value": 4,
    "min": 1,
    "max": 9,
@@ -383,14 +383,6 @@
    "unit": "years",
    "status": "placeholder"
   },
-  "world.outer.leanPercent": {
-   "label": "Outer disciples at the start: chance they cultivate the seat's vein element",
-   "value": 0,
-   "min": 0,
-   "max": 100,
-   "unit": "%",
-   "status": "placeholder"
-  },
   "world.family.seatChoices": {
    "label": "Families at the start: a seat is picked among the best free counties, at least this many",
    "value": 4,
@@ -406,15 +398,15 @@
    "unit": "%",
    "status": "placeholder"
   },
-  "world.family.stonesMin": {
-   "label": "Families at the start: fewest spirit stones",
+  "world.family.wealthMin": {
+   "label": "Families at the start: fewest wealth",
    "value": 40,
    "min": 0,
    "max": 5000,
    "status": "placeholder"
   },
-  "world.family.stonesMax": {
-   "label": "Families at the start: most spirit stones",
+  "world.family.wealthMax": {
+   "label": "Families at the start: most wealth",
    "value": 119,
    "min": 0,
    "max": 5000,
@@ -429,36 +421,36 @@
    "status": "placeholder"
   },
   "world.head.highPercent": {
-   "label": "Family heads at the start: chance of the higher realm",
+   "label": "Family heads at the start: chance of the higher rank",
    "value": 60,
    "min": 0,
    "max": 100,
    "unit": "%",
    "status": "placeholder"
   },
-  "world.head.highRealm": {
-   "label": "Family heads at the start: the higher realm (3 = Foundation Establishment)",
+  "world.head.highRank": {
+   "label": "Family heads at the start: the higher rank (3 = Adept)",
    "value": 3,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.head.highLayerMin": {
-   "label": "Family heads at the higher realm: lowest layer",
+  "world.head.highLevelMin": {
+   "label": "Family heads at the higher rank: lowest level",
    "value": 1,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.head.highLayerMax": {
-   "label": "Family heads at the higher realm: highest layer",
+  "world.head.highLevelMax": {
+   "label": "Family heads at the higher rank: highest level",
    "value": 4,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
   "world.head.highAgeMin": {
-   "label": "Family heads at the higher realm: youngest age",
+   "label": "Family heads at the higher rank: youngest age",
    "value": 70,
    "min": 10,
    "max": 2000,
@@ -466,36 +458,36 @@
    "status": "placeholder"
   },
   "world.head.highAgeMax": {
-   "label": "Family heads at the higher realm: oldest age",
+   "label": "Family heads at the higher rank: oldest age",
    "value": 160,
    "min": 10,
    "max": 2000,
    "unit": "years",
    "status": "placeholder"
   },
-  "world.head.lowRealm": {
-   "label": "Family heads at the start: the lower realm (2 = Qi Condensation)",
+  "world.head.lowRank": {
+   "label": "Family heads at the start: the lower rank (2 = Trained)",
    "value": 2,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.head.lowLayerMin": {
-   "label": "Family heads at the lower realm: lowest layer",
+  "world.head.lowLevelMin": {
+   "label": "Family heads at the lower rank: lowest level",
    "value": 6,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.head.lowLayerMax": {
-   "label": "Family heads at the lower realm: highest layer",
+  "world.head.lowLevelMax": {
+   "label": "Family heads at the lower rank: highest level",
    "value": 9,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
   "world.head.lowAgeMin": {
-   "label": "Family heads at the lower realm: youngest age",
+   "label": "Family heads at the lower rank: youngest age",
    "value": 50,
    "min": 10,
    "max": 2000,
@@ -503,37 +495,37 @@
    "status": "placeholder"
   },
   "world.head.lowAgeMax": {
-   "label": "Family heads at the lower realm: oldest age",
+   "label": "Family heads at the lower rank: oldest age",
    "value": 90,
    "min": 10,
    "max": 2000,
    "unit": "years",
    "status": "placeholder"
   },
-  "world.spouse.cultivatorPercent": {
-   "label": "Heads' spouses at the start: chance they cultivate (else mortal)",
+  "world.spouse.trainedPercent": {
+   "label": "Heads' spouses at the start: chance they are trained (else untrained)",
    "value": 60,
    "min": 0,
    "max": 100,
    "unit": "%",
    "status": "placeholder"
   },
-  "world.spouse.realm": {
-   "label": "Heads' spouses who cultivate: realm (2 = Qi Condensation)",
+  "world.spouse.rank": {
+   "label": "Heads' spouses who are trained: rank (2 = Trained)",
    "value": 2,
    "min": 1,
    "max": 6,
    "status": "placeholder"
   },
-  "world.spouse.layerMin": {
-   "label": "Heads' spouses at the start: lowest layer",
+  "world.spouse.levelMin": {
+   "label": "Heads' spouses at the start: lowest level",
    "value": 2,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.spouse.layerMax": {
-   "label": "Heads' spouses at the start: highest layer",
+  "world.spouse.levelMax": {
+   "label": "Heads' spouses at the start: highest level",
    "value": 7,
    "min": 1,
    "max": 9,
@@ -601,12 +593,19 @@
    "unit": "years",
    "status": "placeholder"
   },
-  "world.kids.yearsPerLayer": {
-   "label": "Heads' children at the start: one Qi Condensation layer per this many years of age",
+  "world.kids.yearsPerLevel": {
+   "label": "Heads' children at the start: one level per this many years of age",
    "value": 6,
    "min": 1,
    "max": 30,
    "unit": "years",
+   "status": "placeholder"
+  },
+  "world.kids.maxLevel": {
+   "label": "Highest level a starting child of a family can have",
+   "value": 9,
+   "min": 1,
+   "max": 20,
    "status": "placeholder"
   },
   "world.kids.lifeLeft": {
@@ -626,36 +625,36 @@
    "status": "placeholder"
   },
   "world.captain.highPercent": {
-   "label": "Company captains at the start: chance of the higher realm",
+   "label": "Company captains at the start: chance of the higher rank",
    "value": 50,
    "min": 0,
    "max": 100,
    "unit": "%",
    "status": "placeholder"
   },
-  "world.captain.highRealm": {
-   "label": "Company captains at the start: the higher realm (3 = Foundation Establishment)",
+  "world.captain.highRank": {
+   "label": "Company captains at the start: the higher rank (3 = Adept)",
    "value": 3,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.captain.lowRealm": {
-   "label": "Company captains at the start: the lower realm (2 = Qi Condensation)",
+  "world.captain.lowRank": {
+   "label": "Company captains at the start: the lower rank (2 = Trained)",
    "value": 2,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.captain.layerMin": {
-   "label": "Company captains at the start: lowest layer",
+  "world.captain.levelMin": {
+   "label": "Company captains at the start: lowest level",
    "value": 1,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.captain.layerMax": {
-   "label": "Company captains at the start: highest layer",
+  "world.captain.levelMax": {
+   "label": "Company captains at the start: highest level",
    "value": 9,
    "min": 1,
    "max": 9,
@@ -699,22 +698,22 @@
    "unit": "%",
    "status": "placeholder"
   },
-  "world.band.realm": {
-   "label": "Company fighters at the start: realm (2 = Qi Condensation)",
+  "world.band.rank": {
+   "label": "Company fighters at the start: rank (2 = Trained)",
    "value": 2,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.band.layerMin": {
-   "label": "Company fighters at the start: lowest layer",
+  "world.band.levelMin": {
+   "label": "Company fighters at the start: lowest level",
    "value": 2,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.band.layerMax": {
-   "label": "Company fighters at the start: highest layer",
+  "world.band.levelMax": {
+   "label": "Company fighters at the start: highest level",
    "value": 8,
    "min": 1,
    "max": 9,
@@ -736,291 +735,160 @@
    "unit": "years",
    "status": "placeholder"
   },
-  "world.company.stonesMin": {
-   "label": "Companies at the start: fewest spirit stones",
+  "world.company.wealthMin": {
+   "label": "Companies at the start: fewest wealth",
    "value": 60,
    "min": 0,
    "max": 5000,
    "status": "placeholder"
   },
-  "world.company.stonesMax": {
-   "label": "Companies at the start: most spirit stones",
+  "world.company.wealthMax": {
+   "label": "Companies at the start: most wealth",
    "value": 119,
    "min": 0,
    "max": 5000,
    "status": "placeholder"
   },
-  "world.rogue.femalePercent": {
-   "label": "Rogue cultivators at the start: chance of a woman",
+  "world.wanderer.femalePercent": {
+   "label": "Wanderers at the start: chance of a woman",
    "value": 35,
    "min": 0,
    "max": 100,
    "unit": "%",
    "status": "placeholder"
   },
-  "world.rogue.highPercent": {
-   "label": "Rogue cultivators at the start: chance of the higher realm",
+  "world.wanderer.highPercent": {
+   "label": "Wanderers at the start: chance of the higher rank",
    "value": 15,
    "min": 0,
    "max": 100,
    "unit": "%",
    "status": "placeholder"
   },
-  "world.rogue.highRealm": {
-   "label": "Rogue cultivators at the start: the higher realm (3 = Foundation Establishment)",
+  "world.wanderer.highRank": {
+   "label": "Wanderers at the start: the higher rank (3 = Adept)",
    "value": 3,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.rogue.highLayerMin": {
-   "label": "Rogues at the higher realm: lowest layer",
+  "world.wanderer.highLevelMin": {
+   "label": "Wanderers at the higher rank: lowest level",
    "value": 1,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.rogue.highLayerMax": {
-   "label": "Rogues at the higher realm: highest layer",
+  "world.wanderer.highLevelMax": {
+   "label": "Wanderers at the higher rank: highest level",
    "value": 3,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.rogue.highAgeMin": {
-   "label": "Rogues at the higher realm: youngest age",
+  "world.wanderer.highAgeMin": {
+   "label": "Wanderers at the higher rank: youngest age",
    "value": 60,
    "min": 10,
    "max": 2000,
    "unit": "years",
    "status": "placeholder"
   },
-  "world.rogue.highAgeMax": {
-   "label": "Rogues at the higher realm: oldest age",
+  "world.wanderer.highAgeMax": {
+   "label": "Wanderers at the higher rank: oldest age",
    "value": 160,
    "min": 10,
    "max": 2000,
    "unit": "years",
    "status": "placeholder"
   },
-  "world.rogue.lowRealm": {
-   "label": "Rogue cultivators at the start: the lower realm (2 = Qi Condensation)",
+  "world.wanderer.lowRank": {
+   "label": "Wanderers at the start: the lower rank (2 = Trained)",
    "value": 2,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "world.rogue.lowLayerMin": {
-   "label": "Rogues at the lower realm: lowest layer",
+  "world.wanderer.lowLevelMin": {
+   "label": "Wanderers at the lower rank: lowest level",
    "value": 1,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.rogue.lowLayerMax": {
-   "label": "Rogues at the lower realm: highest layer",
+  "world.wanderer.lowLevelMax": {
+   "label": "Wanderers at the lower rank: highest level",
    "value": 9,
    "min": 1,
    "max": 9,
    "status": "placeholder"
   },
-  "world.rogue.lowAgeMin": {
-   "label": "Rogues at the lower realm: youngest age",
+  "world.wanderer.lowAgeMin": {
+   "label": "Wanderers at the lower rank: youngest age",
    "value": 18,
    "min": 10,
    "max": 2000,
    "unit": "years",
    "status": "placeholder"
   },
-  "world.rogue.lowAgeMax": {
-   "label": "Rogues at the lower realm: oldest age",
+  "world.wanderer.lowAgeMax": {
+   "label": "Wanderers at the lower rank: oldest age",
    "value": 80,
    "min": 10,
    "max": 2000,
    "unit": "years",
    "status": "placeholder"
   },
-  "vein.baseChance": {
-   "label": "Chance a county holds a spirit vein",
-   "value": 12,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "vein.perRelief": {
-   "label": "Extra vein chance per relief class",
-   "value": 15,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "vein.perLandmark": {
-   "label": "Extra vein chance per landmark",
-   "value": 20,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "vein.maxChance": {
-   "label": "Highest vein chance",
-   "value": 85,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "vein.waterRiver": {
-   "label": "A county with a river at least this big may hold a water vein",
-   "value": 2,
-   "min": 0,
-   "max": 5,
-   "status": "placeholder"
-  },
-  "vein.woodForest": {
-   "label": "A county at least this forested may hold a wood vein",
-   "value": 50,
-   "min": 0,
-   "max": 100,
-   "unit": "%",
-   "status": "placeholder"
-  },
-  "vein.highRelief": {
-   "label": "A county at least this rugged may hold a metal, earth or thunder vein",
-   "value": 2,
-   "min": 0,
-   "max": 5,
-   "status": "placeholder"
-  },
-  "vein.iceBelow": {
-   "label": "A county colder than this may hold an ice vein",
-   "value": 25,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade1": {
-   "label": "How common grade 1 veins are (weight against the other grades)",
-   "value": 30,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade2": {
-   "label": "How common grade 2 veins are",
-   "value": 25,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade3": {
-   "label": "How common grade 3 veins are",
-   "value": 18,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade4": {
-   "label": "How common grade 4 veins are",
-   "value": 11,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade5": {
-   "label": "How common grade 5 veins are",
-   "value": 7,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade6": {
-   "label": "How common grade 6 veins are",
-   "value": 4,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade7": {
-   "label": "How common grade 7 veins are",
-   "value": 3,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade8": {
-   "label": "How common grade 8 veins are",
-   "value": 1,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.grade9": {
-   "label": "How common grade 9 veins are",
-   "value": 1,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "vein.worth": {
-   "label": "What a vein adds to a county's worth, times its grade squared (fertility counts once)",
-   "value": 4,
-   "min": 0,
-   "max": 20,
-   "status": "placeholder"
-  },
-  "lifespan.mortal": {
-   "label": "Lifespan: mortal",
+  "lifespan.common": {
+   "label": "Lifespan: Untrained",
    "value": 60,
    "min": 10,
    "max": 10000,
    "status": "placeholder",
    "unit": "years"
   },
-  "lifespan.body": {
-   "label": "Lifespan: body",
+  "lifespan.novice": {
+   "label": "Lifespan: Novice",
    "value": 80,
    "min": 10,
    "max": 10000,
    "status": "placeholder",
    "unit": "years"
   },
-  "lifespan.qi": {
-   "label": "Lifespan: qi",
+  "lifespan.trained": {
+   "label": "Lifespan: Trained",
    "value": 120,
    "min": 10,
    "max": 10000,
    "status": "placeholder",
    "unit": "years"
   },
-  "lifespan.foundation": {
-   "label": "Lifespan: foundation",
+  "lifespan.adept": {
+   "label": "Lifespan: Adept",
    "value": 250,
    "min": 10,
    "max": 10000,
    "status": "placeholder",
    "unit": "years"
   },
-  "lifespan.refinement": {
-   "label": "Lifespan: refinement",
+  "lifespan.expert": {
+   "label": "Lifespan: Expert",
    "value": 500,
    "min": 10,
    "max": 10000,
    "status": "placeholder",
    "unit": "years"
   },
-  "lifespan.yangspirit": {
-   "label": "Lifespan: yangspirit",
+  "lifespan.master": {
+   "label": "Lifespan: Master",
    "value": 1000,
    "min": 10,
    "max": 10000,
    "status": "placeholder",
    "unit": "years"
   },
-  "lifespan.returnvoid": {
-   "label": "Lifespan: returnvoid",
+  "lifespan.grandmaster": {
+   "label": "Lifespan: Grandmaster",
    "value": 3000,
    "min": 10,
    "max": 10000,
@@ -1035,112 +903,112 @@
    "status": "placeholder",
    "unit": "%"
   },
-  "death.mortal": {
-   "label": "Death from illness or accident per year: mortal",
+  "death.common": {
+   "label": "Death from illness or accident per year: Untrained",
    "value": 20,
    "min": 0,
    "max": 200,
    "status": "placeholder",
    "unit": "permille"
   },
-  "death.body": {
-   "label": "Death from illness or accident per year: body",
+  "death.novice": {
+   "label": "Death from illness or accident per year: Novice",
    "value": 12,
    "min": 0,
    "max": 200,
    "status": "placeholder",
    "unit": "permille"
   },
-  "death.qi": {
-   "label": "Death from illness or accident per year: qi",
+  "death.trained": {
+   "label": "Death from illness or accident per year: Trained",
    "value": 6,
    "min": 0,
    "max": 200,
    "status": "placeholder",
    "unit": "permille"
   },
-  "death.foundation": {
-   "label": "Death from illness or accident per year: foundation",
+  "death.adept": {
+   "label": "Death from illness or accident per year: Adept",
    "value": 3,
    "min": 0,
    "max": 200,
    "status": "placeholder",
    "unit": "permille"
   },
-  "death.refinement": {
-   "label": "Death from illness or accident per year: refinement",
+  "death.expert": {
+   "label": "Death from illness or accident per year: Expert",
    "value": 2,
    "min": 0,
    "max": 200,
    "status": "placeholder",
    "unit": "permille"
   },
-  "death.yangspirit": {
-   "label": "Death from illness or accident per year: yangspirit",
+  "death.master": {
+   "label": "Death from illness or accident per year: Master",
    "value": 1,
    "min": 0,
    "max": 200,
    "status": "placeholder",
    "unit": "permille"
   },
-  "death.returnvoid": {
-   "label": "Death from illness or accident per year: returnvoid",
+  "death.grandmaster": {
+   "label": "Death from illness or accident per year: Grandmaster",
    "value": 1,
    "min": 0,
    "max": 200,
    "status": "placeholder",
    "unit": "permille"
   },
-  "birth.mortal": {
-   "label": "Chance a couple has a child in a year (lower realm of the two): mortal",
+  "birth.common": {
+   "label": "Chance a couple has a child in a year (lower rank of the two): Untrained",
    "value": 250,
    "min": 0,
    "max": 1000,
    "status": "placeholder",
    "unit": "permille"
   },
-  "birth.body": {
-   "label": "Chance a couple has a child in a year (lower realm of the two): body",
+  "birth.novice": {
+   "label": "Chance a couple has a child in a year (lower rank of the two): Novice",
    "value": 200,
    "min": 0,
    "max": 1000,
    "status": "placeholder",
    "unit": "permille"
   },
-  "birth.qi": {
-   "label": "Chance a couple has a child in a year (lower realm of the two): qi",
+  "birth.trained": {
+   "label": "Chance a couple has a child in a year (lower rank of the two): Trained",
    "value": 100,
    "min": 0,
    "max": 1000,
    "status": "placeholder",
    "unit": "permille"
   },
-  "birth.foundation": {
-   "label": "Chance a couple has a child in a year (lower realm of the two): foundation",
+  "birth.adept": {
+   "label": "Chance a couple has a child in a year (lower rank of the two): Adept",
    "value": 40,
    "min": 0,
    "max": 1000,
    "status": "placeholder",
    "unit": "permille"
   },
-  "birth.refinement": {
-   "label": "Chance a couple has a child in a year (lower realm of the two): refinement",
+  "birth.expert": {
+   "label": "Chance a couple has a child in a year (lower rank of the two): Expert",
    "value": 15,
    "min": 0,
    "max": 1000,
    "status": "placeholder",
    "unit": "permille"
   },
-  "birth.yangspirit": {
-   "label": "Chance a couple has a child in a year (lower realm of the two): yangspirit",
+  "birth.master": {
+   "label": "Chance a couple has a child in a year (lower rank of the two): Master",
    "value": 5,
    "min": 0,
    "max": 1000,
    "status": "placeholder",
    "unit": "permille"
   },
-  "birth.returnvoid": {
-   "label": "Chance a couple has a child in a year (lower realm of the two): returnvoid",
+  "birth.grandmaster": {
+   "label": "Chance a couple has a child in a year (lower rank of the two): Grandmaster",
    "value": 2,
    "min": 0,
    "max": 1000,
@@ -1163,63 +1031,56 @@
    "unit": "%",
    "status": "placeholder"
   },
-  "birth.heartDemonsMax": {
-   "label": "Heart demons at birth: up to this many",
-   "value": 15,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "fertileUntil.mortal": {
-   "label": "Mother's last fertile age: mortal",
+  "fertileUntil.common": {
+   "label": "Mother's last fertile age: Untrained",
    "value": 45,
    "min": 20,
    "max": 3000,
    "status": "placeholder",
    "unit": "years"
   },
-  "fertileUntil.body": {
-   "label": "Mother's last fertile age: body",
+  "fertileUntil.novice": {
+   "label": "Mother's last fertile age: Novice",
    "value": 50,
    "min": 20,
    "max": 3000,
    "status": "placeholder",
    "unit": "years"
   },
-  "fertileUntil.qi": {
-   "label": "Mother's last fertile age: qi",
+  "fertileUntil.trained": {
+   "label": "Mother's last fertile age: Trained",
    "value": 80,
    "min": 20,
    "max": 3000,
    "status": "placeholder",
    "unit": "years"
   },
-  "fertileUntil.foundation": {
-   "label": "Mother's last fertile age: foundation",
+  "fertileUntil.adept": {
+   "label": "Mother's last fertile age: Adept",
    "value": 160,
    "min": 20,
    "max": 3000,
    "status": "placeholder",
    "unit": "years"
   },
-  "fertileUntil.refinement": {
-   "label": "Mother's last fertile age: refinement",
+  "fertileUntil.expert": {
+   "label": "Mother's last fertile age: Expert",
    "value": 320,
    "min": 20,
    "max": 3000,
    "status": "placeholder",
    "unit": "years"
   },
-  "fertileUntil.yangspirit": {
-   "label": "Mother's last fertile age: yangspirit",
+  "fertileUntil.master": {
+   "label": "Mother's last fertile age: Master",
    "value": 600,
    "min": 20,
    "max": 3000,
    "status": "placeholder",
    "unit": "years"
   },
-  "fertileUntil.returnvoid": {
-   "label": "Mother's last fertile age: returnvoid",
+  "fertileUntil.grandmaster": {
+   "label": "Mother's last fertile age: Grandmaster",
    "value": 1500,
    "min": 20,
    "max": 3000,
@@ -1249,16 +1110,16 @@
    "max": 20,
    "status": "placeholder"
   },
-  "marriage.rogueChance": {
-   "label": "Chance a rogue cultivator marries in a year",
+  "marriage.wandererChance": {
+   "label": "Chance a wanderer marries in a year",
    "value": 8,
    "min": 0,
    "max": 100,
    "status": "placeholder",
    "unit": "%"
   },
-  "marriage.outsiderRooted": {
-   "label": "Chance an outsider spouse from the commoners has roots",
+  "marriage.outsiderGifted": {
+   "label": "Chance an outsider spouse from the commoners is gifted",
    "value": 3,
    "min": 0,
    "max": 100,
@@ -1272,182 +1133,52 @@
    "max": 100,
    "status": "placeholder"
   },
-  "yearsPerLayer.body": {
-   "label": "Years per layer at normal speed: body",
-   "value": 2,
-   "min": 1,
-   "max": 5000,
-   "status": "placeholder",
-   "unit": "years"
-  },
-  "yearsPerLayer.qi": {
-   "label": "Years per layer at normal speed: qi",
-   "value": 3,
-   "min": 1,
-   "max": 5000,
-   "status": "placeholder",
-   "unit": "years"
-  },
-  "yearsPerLayer.foundation": {
-   "label": "Years per layer at normal speed: foundation",
-   "value": 15,
-   "min": 1,
-   "max": 5000,
-   "status": "placeholder",
-   "unit": "years"
-  },
-  "yearsPerLayer.refinement": {
-   "label": "Years per layer at normal speed: refinement",
-   "value": 45,
-   "min": 1,
-   "max": 5000,
-   "status": "placeholder",
-   "unit": "years"
-  },
-  "yearsPerLayer.yangspirit": {
-   "label": "Years per layer at normal speed: yangspirit",
-   "value": 250,
-   "min": 1,
-   "max": 5000,
-   "status": "placeholder",
-   "unit": "years"
-  },
-  "yearsPerLayer.returnvoid": {
-   "label": "Years per layer at normal speed: returnvoid",
-   "value": 1000,
-   "min": 1,
-   "max": 5000,
-   "status": "placeholder",
-   "unit": "years"
-  },
-  "layers.body": {
-   "label": "Layers: body",
-   "value": 5,
-   "min": 1,
-   "max": 20,
-   "status": "placeholder"
-  },
-  "layers.qi": {
-   "label": "Layers: qi",
-   "value": 9,
-   "min": 1,
-   "max": 20,
-   "status": "placeholder"
-  },
-  "layers.foundation": {
-   "label": "Layers: foundation",
-   "value": 5,
-   "min": 1,
-   "max": 20,
-   "status": "placeholder"
-  },
-  "layers.refinement": {
-   "label": "Layers: refinement",
-   "value": 6,
-   "min": 1,
-   "max": 20,
-   "status": "placeholder"
-  },
-  "layers.yangspirit": {
-   "label": "Layers: yangspirit",
-   "value": 3,
-   "min": 1,
-   "max": 20,
-   "status": "placeholder"
-  },
-  "layers.returnvoid": {
-   "label": "Layers: returnvoid",
-   "value": 3,
-   "min": 1,
-   "max": 20,
-   "status": "placeholder"
-  },
-  "cultivation.bodyFromAge": {
-   "label": "Rooted children start Body Constitution at",
-   "value": 6,
-   "min": 3,
-   "max": 20,
-   "status": "placeholder",
-   "unit": "years"
-  },
-  "cultivation.veinPerGrade": {
-   "label": "Cultivation speed per grade of a feeding vein",
-   "value": 10,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "cultivation.opposedVein": {
-   "label": "Cultivation speed on a starving vein",
-   "value": 70,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "cultivation.shortage": {
-   "label": "Cultivation speed without enough spirit stones",
-   "value": 55,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "cultivation.perComprehension": {
-   "label": "Cultivation speed per point of hidden comprehension",
-   "value": 8,
-   "min": 0,
-   "max": 30,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "cultivation.qiFromAge": {
-   "label": "Nobody tries the crossing into Qi Condensation before this age",
-   "value": 12,
-   "min": 1,
-   "max": 100,
-   "unit": "years",
-   "status": "placeholder"
-  },
-  "cultivation.minSpeed": {
-   "label": "Slowest cultivation pace, whatever slows it",
-   "value": 10,
-   "min": 1,
-   "max": 100,
-   "unit": "%",
-   "status": "placeholder"
-  },
-  "upkeep.qi": {
-   "label": "Spirit stones a cultivator uses per year: qi",
+  "upkeep.trained": {
+   "label": "Wealth a member uses per year: Trained",
    "value": 1,
    "min": 0,
    "max": 10000,
    "status": "placeholder"
   },
-  "upkeep.foundation": {
-   "label": "Spirit stones a cultivator uses per year: foundation",
+  "upkeep.common": {
+   "label": "Yearly upkeep of an untrained member (grown untrained kin: upkeep.commonKin)",
+   "value": 0,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "upkeep.novice": {
+   "label": "Yearly upkeep of a novice",
+   "value": 0,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "upkeep.adept": {
+   "label": "Wealth a member uses per year: Adept",
    "value": 6,
    "min": 0,
    "max": 10000,
    "status": "placeholder"
   },
-  "upkeep.refinement": {
-   "label": "Spirit stones a cultivator uses per year: refinement",
+  "upkeep.expert": {
+   "label": "Wealth a member uses per year: Expert",
    "value": 25,
    "min": 0,
    "max": 10000,
    "status": "placeholder"
   },
-  "upkeep.yangspirit": {
-   "label": "Spirit stones a cultivator uses per year: yangspirit",
+  "upkeep.master": {
+   "label": "Wealth a member uses per year: Master",
    "value": 100,
    "min": 0,
    "max": 10000,
    "status": "placeholder"
   },
-  "upkeep.returnvoid": {
-   "label": "Spirit stones a cultivator uses per year: returnvoid",
+  "upkeep.grandmaster": {
+   "label": "Wealth a member uses per year: Grandmaster",
    "value": 400,
    "min": 0,
    "max": 10000,
@@ -1460,166 +1191,6 @@
    "max": 200,
    "status": "placeholder"
   },
-  "elixirCost.qicondensation": {
-   "label": "Cost of a proper breakthrough elixir: qicondensation",
-   "value": 2,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder",
-   "unit": "stones"
-  },
-  "elixirCost.foundation": {
-   "label": "Cost of a proper breakthrough elixir: foundation",
-   "value": 30,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder",
-   "unit": "stones"
-  },
-  "elixirCost.refinement": {
-   "label": "Cost of a proper breakthrough elixir: refinement",
-   "value": 200,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder",
-   "unit": "stones"
-  },
-  "elixirCost.yangspirit": {
-   "label": "Cost of a proper breakthrough elixir: yangspirit",
-   "value": 1500,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder",
-   "unit": "stones"
-  },
-  "elixirCost.returnvoid": {
-   "label": "Cost of a proper breakthrough elixir: returnvoid",
-   "value": 8000,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder",
-   "unit": "stones"
-  },
-  "elixirCost.lesserShare": {
-   "label": "A lesser elixir costs the proper one divided by this",
-   "value": 3,
-   "min": 1,
-   "max": 10,
-   "status": "placeholder"
-  },
-  "elixirCost.rogueLesserPercent": {
-   "label": "Chance a rogue finds a lesser elixir for an attempt",
-   "value": 40,
-   "min": 0,
-   "max": 100,
-   "unit": "%",
-   "status": "placeholder"
-  },
-  "attempt.base": {
-   "label": "Believed chance a cultivator needs before trying a breakthrough",
-   "value": 40,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "attempt.prudence": {
-   "label": "Extra believed chance needed per point of Prudence",
-   "value": 40,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder",
-   "unit": "% of Prudence"
-  },
-  "attempt.ambition": {
-   "label": "Less believed chance needed per point of Ambition",
-   "value": 30,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder",
-   "unit": "% of Ambition"
-  },
-  "attempt.desperate": {
-   "label": "Tries regardless with this share of lifespan left",
-   "value": 12,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder",
-   "unit": "%"
-  },
-  "attempt.retryYears": {
-   "label": "Years before trying again after a failed breakthrough",
-   "value": 6,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder",
-   "unit": "years"
-  },
-  "attempt.taughtTiming": {
-   "label": "Timing bonus everyone is taught to expect at the right solar term",
-   "value": 2,
-   "min": 0,
-   "max": 10,
-   "status": "placeholder"
-  },
-  "attempt.timingFaith": {
-   "label": "Share of the taught timing bonus a cultivator counts on",
-   "value": 50,
-   "min": 0,
-   "max": 100,
-   "unit": "%",
-   "status": "placeholder"
-  },
-  "attempt.lifeLeftOnCrossing": {
-   "label": "A crossing leaves at least this many years of life",
-   "value": 10,
-   "min": 0,
-   "max": 200,
-   "unit": "years",
-   "status": "placeholder"
-  },
-  "attempt.backlash.progress": {
-   "label": "After a backlash: progress kept toward the next layer, in thousandths",
-   "value": 500,
-   "min": 0,
-   "max": 1000,
-   "status": "placeholder"
-  },
-  "attempt.backlash.heartDemons": {
-   "label": "After a backlash: heart demons gained",
-   "value": 10,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "attempt.crippled.daoInjuries": {
-   "label": "Crippled by an attempt: dao injuries gained",
-   "value": 2,
-   "min": 0,
-   "max": 10,
-   "status": "placeholder"
-  },
-  "attempt.crippled.layers": {
-   "label": "Crippled by an attempt: layers lost",
-   "value": 2,
-   "min": 0,
-   "max": 9,
-   "status": "placeholder"
-  },
-  "attempt.crippled.retryTimes": {
-   "label": "Crippled by an attempt: wait this many times the usual years to try again",
-   "value": 3,
-   "min": 1,
-   "max": 10,
-   "status": "placeholder"
-  },
-  "attempt.deviation.heartDemons": {
-   "label": "Qi deviation: heart demons gained",
-   "value": 20,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
   "economy.taxPercent": {
    "label": "Share of a county harvest its owner takes",
    "value": 12,
@@ -1628,22 +1199,31 @@
    "status": "placeholder",
    "unit": "%"
   },
-  "economy.grainPerStone": {
-   "label": "Grain traded for one spirit stone",
+  "economy.grainPerWealth": {
+   "label": "Grain traded for one unit of wealth",
    "value": 40,
    "min": 1,
    "max": 1000,
    "status": "placeholder"
   },
-  "economy.veinStones": {
-   "label": "Spirit stones per year per grade squared of a vein",
-   "value": 3,
+  "economy.mineralWealth": {
+   "label": "Wealth a year from a county of 100 minerals, at full reach",
+   "value": 30,
    "min": 0,
-   "max": 50,
-   "status": "placeholder"
+   "max": 500,
+   "status": "placeholder",
+   "unit": "wealth"
   },
-  "economy.mortalGrowth": {
-   "label": "Mortal population growth per year in peace",
+  "economy.mineralWorth": {
+   "label": "What a county's minerals add to its worth, in percent of them",
+   "value": 50,
+   "min": 0,
+   "max": 500,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "economy.populaceGrowth": {
+   "label": "Population growth per year in peace",
    "value": 8,
    "min": -50,
    "max": 50,
@@ -1651,14 +1231,14 @@
    "unit": "permille"
   },
   "economy.carrying": {
-   "label": "Mortals a cell can feed per point of fertility",
+   "label": "People a cell can feed per point of fertility",
    "value": 50,
    "min": 1,
    "max": 500,
    "status": "placeholder"
   },
   "economy.raidLoss": {
-   "label": "Mortals lost in a raided or fought-over county",
+   "label": "People lost in a raided or fought-over county",
    "value": 40,
    "min": 0,
    "max": 500,
@@ -1673,7 +1253,7 @@
    "status": "placeholder"
   },
   "reach.taxLossPerDay": {
-   "label": "Percent of tax and vein income lost per day beyond that",
+   "label": "Percent of tax and mining income lost per day beyond that",
    "value": 2,
    "min": 0,
    "max": 10,
@@ -1700,8 +1280,8 @@
    "max": 20,
    "status": "placeholder"
   },
-  "steward.perRealm": {
-   "label": "Weight of a candidate's realm, against the leader's opinion of them, in choosing stewards",
+  "steward.perRank": {
+   "label": "Weight of a candidate's rank, against the leader's opinion of them, in choosing stewards",
    "value": 10,
    "min": 0,
    "max": 50,
@@ -1801,15 +1381,15 @@
    "max": 10,
    "status": "placeholder"
   },
-  "council.leaderWeight.sect": {
-   "label": "Weight of a sect master in council",
+  "council.leaderWeight.order": {
+   "label": "Weight of an order master in council",
    "value": 2,
    "min": 1,
    "max": 10,
    "status": "placeholder"
   },
-  "council.leaderWeight.mercenary": {
-   "label": "Weight of a mercenary captain in council",
+  "council.leaderWeight.company": {
+   "label": "Weight of a company captain in council",
    "value": 4,
    "min": 1,
    "max": 10,
@@ -1883,7 +1463,7 @@
    "status": "placeholder"
   },
   "decision.expand.fightersPerCounty": {
-   "label": "To claim land a faction needs this many cultivators per county it would then hold",
+   "label": "To claim land a faction needs this many fighters per county it would then hold",
    "value": 2,
    "min": 0,
    "max": 20,
@@ -1944,21 +1524,21 @@
    "status": "placeholder"
   },
   "decision.raid.loot": {
-   "label": "Wish to raid per hundred stones the target holds (times the chance of success)",
+   "label": "Wish to raid per hundred wealth the target holds (times the chance of success)",
    "value": 10,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
   "decision.raid.lootCap": {
-   "label": "Most stones a raider counts on, however rich the target",
+   "label": "Most wealth a raider counts on, however rich the target",
    "value": 2000,
    "min": 0,
    "max": 100000,
    "status": "placeholder"
   },
   "decision.raid.shortage": {
-   "label": "Extra wish to raid when short of spirit stones",
+   "label": "Extra wish to raid when short of wealth",
    "value": 15,
    "min": 0,
    "max": 60,
@@ -2101,7 +1681,7 @@
    "status": "placeholder"
   },
   "decision.peace.shortage": {
-   "label": "Extra wish for peace when short of spirit stones",
+   "label": "Extra wish for peace when short of wealth",
    "value": 20,
    "min": 0,
    "max": 80,
@@ -2122,7 +1702,7 @@
    "status": "placeholder"
   },
   "peace.tributePercent": {
-   "label": "Share of its stones a weaker side offers as tribute for peace (percent)",
+   "label": "Share of its wealth a weaker side offers as tribute for peace (percent)",
    "value": 30,
    "min": 0,
    "max": 100,
@@ -2190,8 +1770,15 @@
    "status": "placeholder"
   },
   "decision.recruit.understaffed": {
-   "label": "Recruit: when the faction has fewer than 8 cultivators",
+   "label": "Recruit: when the faction has fewer than decision.recruit.understaffedBelow trained members",
    "value": 30,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder"
+  },
+  "decision.recruit.understaffedBelow": {
+   "label": "A house counts itself short of people below this many trained members",
+   "value": 8,
    "min": 0,
    "max": 100,
    "status": "placeholder"
@@ -2304,8 +1891,8 @@
    "max": 100,
    "status": "placeholder"
   },
-  "schism.minRealm": {
-   "label": "Lowest realm that can lead a breakaway (3 = Foundation)",
+  "schism.minRank": {
+   "label": "Lowest rank that can lead a breakaway (3 = Adept)",
    "value": 3,
    "min": 2,
    "max": 6,
@@ -2319,8 +1906,8 @@
    "status": "placeholder",
    "unit": "%"
   },
-  "schism.stonesPercent": {
-   "label": "A breakaway takes this share of the faction's stones",
+  "schism.wealthPercent": {
+   "label": "A breakaway takes this share of the faction's wealth",
    "value": 25,
    "min": 0,
    "max": 100,
@@ -2511,50 +2098,8 @@
    "max": 100,
    "status": "placeholder"
   },
-  "power.body": {
-   "label": "Fighting power: body",
-   "value": 1,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder"
-  },
-  "power.qi": {
-   "label": "Fighting power: qi",
-   "value": 4,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder"
-  },
-  "power.foundation": {
-   "label": "Fighting power: foundation",
-   "value": 16,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder"
-  },
-  "power.refinement": {
-   "label": "Fighting power: refinement",
-   "value": 64,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder"
-  },
-  "power.yangspirit": {
-   "label": "Fighting power: yangspirit",
-   "value": 256,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder"
-  },
-  "power.returnvoid": {
-   "label": "Fighting power: returnvoid",
-   "value": 1024,
-   "min": 0,
-   "max": 100000,
-   "status": "placeholder"
-  },
-  "combat.levyPerMortals": {
-   "label": "Mortals per point of levy power",
+  "combat.levyPerPopulace": {
+   "label": "People per point of levy power",
    "value": 4000,
    "min": 100,
    "max": 100000,
@@ -2584,8 +2129,8 @@
    "status": "placeholder",
    "unit": "%"
   },
-  "combat.realmShield": {
-   "label": "Death chance cut per realm above the enemy's strongest",
+  "combat.rankShield": {
+   "label": "Death chance cut per rank above the enemy's strongest",
    "value": 50,
    "min": 0,
    "max": 100,
@@ -2593,7 +2138,7 @@
    "unit": "%"
   },
   "combat.loot": {
-   "label": "Share of the target's spirit stones a successful raid takes",
+   "label": "Share of the target's wealth a successful raid takes",
    "value": 20,
    "min": 0,
    "max": 100,
@@ -2609,7 +2154,7 @@
    "unit": "%"
   },
   "combat.deathOutmatchedMax": {
-   "label": "Highest death chance in battle for those below the enemy's best realm",
+   "label": "Highest death chance in battle for those below the enemy's best rank",
    "value": 60,
    "min": 0,
    "max": 100,
@@ -2617,7 +2162,7 @@
    "status": "placeholder"
   },
   "recruit.youths": {
-   "label": "Rooted youths a recruitment brings in",
+   "label": "Gifted youths a recruitment brings in",
    "value": 2,
    "min": 0,
    "max": 20,
@@ -2631,7 +2176,7 @@
    "status": "placeholder"
   },
   "recruit.cost": {
-   "label": "Spirit stones per recruit",
+   "label": "Wealth per recruit",
    "value": 8,
    "min": 0,
    "max": 1000,
@@ -2661,84 +2206,84 @@
    "unit": "years",
    "status": "placeholder"
   },
-  "recruit.layerMin": {
-   "label": "Recruits: lowest Body Constitution layer",
+  "recruit.levelMin": {
+   "label": "Recruits: lowest novice level",
    "value": 1,
    "min": 1,
    "max": 5,
    "status": "placeholder"
   },
-  "recruit.layerMax": {
-   "label": "Recruits: highest Body Constitution layer",
+  "recruit.levelMax": {
+   "label": "Recruits: highest novice level",
    "value": 5,
    "min": 1,
    "max": 5,
    "status": "placeholder"
   },
-  "rogue.perRegion": {
-   "label": "New rogue cultivators appearing per circuit per year",
+  "wanderer.perRegion": {
+   "label": "New wanderers appearing per region per year",
    "value": 1,
    "min": 0,
    "max": 20,
    "status": "placeholder"
   },
-  "rogue.foundChance": {
-   "label": "Chance per year an ambitious Foundation rogue founds a family",
+  "wanderer.foundChance": {
+   "label": "Chance per year an ambitious Adept wanderer founds a family",
    "value": 8,
    "min": 0,
    "max": 100,
    "status": "placeholder",
    "unit": "%"
   },
-  "rogue.joinChance": {
-   "label": "Chance per year a rogue joins a faction that will have them",
+  "wanderer.joinChance": {
+   "label": "Chance per year a wanderer joins a faction that will have them",
    "value": 6,
    "min": 0,
    "max": 100,
    "status": "placeholder",
    "unit": "%"
   },
-  "rogue.femalePercent": {
-   "label": "New rogue cultivators: chance of a woman",
+  "wanderer.femalePercent": {
+   "label": "New wanderers: chance of a woman",
    "value": 35,
    "min": 0,
    "max": 100,
    "unit": "%",
    "status": "placeholder"
   },
-  "rogue.ageMin": {
-   "label": "New rogue cultivators: youngest age",
+  "wanderer.ageMin": {
+   "label": "New wanderers: youngest age",
    "value": 16,
    "min": 10,
    "max": 100,
    "unit": "years",
    "status": "placeholder"
   },
-  "rogue.ageMax": {
-   "label": "New rogue cultivators: oldest age",
+  "wanderer.ageMax": {
+   "label": "New wanderers: oldest age",
    "value": 30,
    "min": 10,
    "max": 100,
    "unit": "years",
    "status": "placeholder"
   },
-  "rogue.lifeLeft": {
-   "label": "New rogue cultivators have at least this many years of life left",
+  "wanderer.lifeLeft": {
+   "label": "New wanderers have at least this many years of life left",
    "value": 30,
    "min": 0,
    "max": 200,
    "unit": "years",
    "status": "placeholder"
   },
-  "rogue.foundRealm": {
-   "label": "Lowest realm at which a rogue may found a family (3 = Foundation Establishment)",
+  "wanderer.foundRank": {
+   "label": "Lowest rank at which a wanderer may found a family (3 = Adept)",
    "value": 3,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "rogue.foundAmbition": {
-   "label": "Least ambition for a rogue to found a family",
+  "wanderer.foundAmbition": {
+   "label": "Least ambition for a wanderer to found a family",
    "value": 60,
    "min": 0,
    "max": 100,
@@ -2751,15 +2296,15 @@
    "max": 50,
    "status": "placeholder"
   },
-  "archive.innerRealm": {
-   "label": "A sect counts its members inner disciples from this realm (3 = Foundation Establishment)",
+  "archive.innerRank": {
+   "label": "An order counts its members inner disciples from this rank (3 = Adept)",
    "value": 3,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "archive.innerLayer": {
-   "label": "... or from this layer of a lower realm",
+  "archive.innerLevel": {
+   "label": "... or from this level of a lower rank",
    "value": 5,
    "min": 1,
    "max": 9,
@@ -2866,28 +2411,28 @@
    "status": "placeholder"
   },
   "intel.expertYears": {
-   "label": "Years a faction keeps believing in a rival's greatest cultivator after it last saw them, heard of them or fought them (unless it hears they died)",
+   "label": "Years a faction keeps believing in a rival's greatest expert after it last saw them, heard of them or fought them (unless it hears they died)",
    "value": 40,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "succession.sectHeirPercent": {
-   "label": "Chance a starting sect keeps a named heir as its custom (percent)",
+  "succession.orderHeirPercent": {
+   "label": "Chance a starting order keeps a named heir as its custom (percent)",
    "value": 20,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "succession.sectCouncilPercent": {
-   "label": "Chance a starting sect lets its elders elect the next master (percent)",
+  "succession.orderCouncilPercent": {
+   "label": "Chance a starting order lets its elders elect the next master (percent)",
    "value": 15,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "heir.realmWeight": {
-   "label": "How much a leader weighs each realm of a candidate when naming an heir, against their own opinion",
+  "heir.rankWeight": {
+   "label": "How much a leader weighs each rank of a candidate when naming an heir, against their own opinion",
    "value": 30,
    "min": 0,
    "max": 100,
@@ -2907,8 +2452,8 @@
    "max": 200,
    "status": "placeholder"
   },
-  "council.electRealmWeight": {
-   "label": "How much an elector weighs each realm of a candidate, against their own opinion",
+  "council.electRankWeight": {
+   "label": "How much an elector weighs each rank of a candidate, against their own opinion",
    "value": 10,
    "min": 0,
    "max": 100,
@@ -2944,12 +2489,20 @@
    "max": 200,
    "status": "placeholder"
   },
-  "family.mortalsPerCountyMax": {
-   "label": "Grown mortal kin per county held that the most merciful head keeps (mercy 100); others keep a share by their mercy (100 - (ruthlessness + greed) / 2)",
+  "family.commonersPerCountyMax": {
+   "label": "Grown untrained kin per county held that the most merciful head keeps (mercy 100); others keep a share by their mercy (100 - (ruthlessness + greed) / 2)",
    "value": 16,
    "min": 0,
    "max": 100,
    "status": "placeholder"
+  },
+  "family.motherLinePercent": {
+   "label": "Chance a new family keeps its children on the mother's side",
+   "value": 15,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
   },
   "family.turnedOutGrudge": {
    "label": "How much one turned out of the household, and their close kin who stay, hold it against the head",
@@ -2958,8 +2511,8 @@
    "max": 100,
    "status": "placeholder"
   },
-  "upkeep.mortalKin": {
-   "label": "Spirit stones a year to keep one grown mortal kin in a family household",
+  "upkeep.commonKin": {
+   "label": "Wealth a year to keep one grown untrained kin in a family household",
    "value": 6,
    "min": 0,
    "max": 20,
@@ -3093,8 +2646,8 @@
    "max": 60,
    "status": "placeholder"
   },
-  "family.startStones": {
-   "label": "Spirit stones a newly founded family starts with",
+  "family.startWealth": {
+   "label": "Wealth a newly founded family starts with",
    "value": 20,
    "min": 0,
    "max": 1000,
@@ -3219,50 +2772,8 @@
    "max": 100,
    "status": "placeholder"
   },
-  "power.layerPercent.body": {
-   "label": "Power added by each layer above the first, in percent of the realm's power: body (small from Spirit Refinement up: experts of one realm are close)",
-   "value": 10,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "power.layerPercent.qi": {
-   "label": "Power added by each layer above the first, in percent of the realm's power: qi (small from Spirit Refinement up: experts of one realm are close)",
-   "value": 8,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "power.layerPercent.foundation": {
-   "label": "Power added by each layer above the first, in percent of the realm's power: foundation (small from Spirit Refinement up: experts of one realm are close)",
-   "value": 10,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "power.layerPercent.refinement": {
-   "label": "Power added by each layer above the first, in percent of the realm's power: refinement (small from Spirit Refinement up: experts of one realm are close)",
-   "value": 3,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "power.layerPercent.yangspirit": {
-   "label": "Power added by each layer above the first, in percent of the realm's power: yangspirit (small from Spirit Refinement up: experts of one realm are close)",
-   "value": 3,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "power.layerPercent.returnvoid": {
-   "label": "Power added by each layer above the first, in percent of the realm's power: returnvoid (small from Spirit Refinement up: experts of one realm are close)",
-   "value": 3,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "duel.minRealm": {
-   "label": "Realm from which a side's greatest cultivator meets the other's before a battle (4 = Spirit Refinement)",
+  "duel.minRank": {
+   "label": "Rank from which a side's greatest expert meets the other's before a battle (4 = Expert)",
    "value": 4,
    "min": 1,
    "max": 6,
@@ -3304,14 +2815,14 @@
    "status": "placeholder"
   },
   "duel.devastation": {
-   "label": "Share of a county's mortals lost where two experts fight (percent)",
+   "label": "Share of a county's people lost where two experts fight (percent)",
    "value": 50,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
   "duel.devastationNear": {
-   "label": "Share of the mortals lost in each neighbouring county (percent)",
+   "label": "Share of the people lost in each neighbouring county (percent)",
    "value": 20,
    "min": 0,
    "max": 100,
@@ -3324,22 +2835,15 @@
    "max": 100,
    "status": "placeholder"
   },
-  "duel.veinBreak": {
-   "label": "Chance each vein in the county loses a grade when two experts fight (percent)",
-   "value": 30,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
   "decision.peril.outmatched": {
-   "label": "How much a councillor shrinks from attacking a faction whose greatest cultivator is of a higher realm than ours (Spirit Refinement up)",
+   "label": "How much a councillor shrinks from attacking a faction whose greatest expert is of a higher rank than ours (Expert up)",
    "value": 80,
    "min": 0,
    "max": 500,
    "status": "placeholder"
   },
   "decision.peril.duel": {
-   "label": "How much a councillor shrinks from attacking a faction whose greatest cultivator is of our best's realm: a duel, wounds, ruined land",
+   "label": "How much a councillor shrinks from attacking a faction whose greatest expert is of our best's rank: a duel, wounds, ruined land",
    "value": 30,
    "min": 0,
    "max": 500,
@@ -3359,15 +2863,15 @@
    "max": 500,
    "status": "placeholder"
   },
-  "mercenary.escortPay": {
-   "label": "Spirit stones a company earns per escort job filled in a year",
+  "company.escortPay": {
+   "label": "Wealth a company earns per escort job filled in a year",
    "value": 3,
    "min": 0,
    "max": 50,
    "status": "placeholder"
   },
-  "mercenary.mortalsPerJob": {
-   "label": "Mortals in the counties a company works that make one escort job a year",
+  "company.populacePerJob": {
+   "label": "People in the counties a company works that make one escort job a year",
    "value": 5000,
    "min": 500,
    "max": 100000,
@@ -3437,14 +2941,14 @@
    "status": "placeholder"
   },
   "upkeep.county": {
-   "label": "Spirit stones a year to hold each county beyond the seat",
+   "label": "Wealth a year to hold each county beyond the seat",
    "value": 5,
    "min": 0,
    "max": 200,
    "status": "placeholder"
   },
   "upkeep.unrest": {
-   "label": "More spirit stones a year per 100 unrest in a held county",
+   "label": "More wealth a year per 100 unrest in a held county",
    "value": 10,
    "min": 0,
    "max": 200,
@@ -3499,13 +3003,6 @@
    "max": 100,
    "status": "placeholder"
   },
-  "treasure.minRealm": {
-   "label": "Realm from which each layer and each crossing needs a rare treasure of one's element (4 = Spirit Refinement)",
-   "value": 4,
-   "min": 1,
-   "max": 6,
-   "status": "placeholder"
-  },
   "treasure.sight": {
    "label": "Knowledge of a county needed to have heard of a treasure there (1 rumoured, 2 known, 3 watched)",
    "value": 2,
@@ -3513,8 +3010,8 @@
    "max": 3,
    "status": "placeholder"
   },
-  "treasure.rogueDays": {
-   "label": "Days of travel within which a cultivator with no faction hears of a treasure",
+  "treasure.wandererDays": {
+   "label": "Days of travel within which someone with no house hears of a treasure",
    "value": 12,
    "min": 0,
    "max": 100,
@@ -3530,48 +3027,6 @@
   "treasure.robbedGrudge": {
    "label": "How much one who lost a treasure in a fight holds it against the winner",
    "value": 40,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "seat.minRealm": {
-   "label": "Realm from which a cultivator must hold a seat of their element (5 = Yang Spirit)",
-   "value": 5,
-   "min": 1,
-   "max": 6,
-   "status": "placeholder"
-  },
-  "seat.mainRealm": {
-   "label": "Realm from which a cultivator must hold the main seat of their element (6 = Return to the Void)",
-   "value": 6,
-   "min": 1,
-   "max": 7,
-   "status": "placeholder"
-  },
-  "seat.lesser": {
-   "label": "Lesser seats of each element, beside the one main seat",
-   "value": 2,
-   "min": 0,
-   "max": 10,
-   "status": "placeholder"
-  },
-  "seat.consent": {
-   "label": "What the main holder must think of an aspirant to grant them a lesser seat (opinion)",
-   "value": 20,
-   "min": -100,
-   "max": 200,
-   "status": "placeholder"
-  },
-  "seat.lesserPower": {
-   "label": "Power of a lesser seat's holder, against the main seat's (percent)",
-   "value": 80,
-   "min": 10,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "seat.deniedGrudge": {
-   "label": "How much an aspirant refused a lesser seat holds it against the main holder",
-   "value": 30,
    "min": 0,
    "max": 100,
    "status": "placeholder"
@@ -3604,29 +3059,29 @@
    "max": 100,
    "status": "placeholder"
   },
-  "journey.daysPerXun": {
-   "label": "Days of road a mortal covers in a xun (a xun is ten days)",
+  "journey.daysPerTick": {
+   "label": "Days of road an ordinary traveller covers in a tick (a tick is ten days at 36 ticks a year)",
    "value": 10,
    "min": 1,
    "max": 40,
    "status": "placeholder"
   },
-  "journey.realmPercent": {
-   "label": "Each realm adds this much to the road a traveller covers in a xun (percent; owner: faster, but not dramatically)",
+  "journey.rankPercent": {
+   "label": "Each rank adds this much to the road a traveller covers in a tick (percent; owner: faster, but not dramatically)",
    "value": 10,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "journey.cultivation": {
-   "label": "Cultivation speed on the road, with no vein (percent of the usual)",
+  "journey.training": {
+   "label": "Training pace on the road (percent of the usual)",
    "value": 50,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "journey.searchXun": {
-   "label": "Xun one search at the place takes",
+  "journey.searchTicks": {
+   "label": "Ticks one search at the place takes",
    "value": 9,
    "min": 1,
    "max": 36,
@@ -3647,7 +3102,7 @@
    "status": "placeholder"
   },
   "provision.fall": {
-   "label": "How much a year short of stones lowers how well a household is thought to provide",
+   "label": "How much a year short of wealth lowers how well a household is thought to provide",
    "value": 25,
    "min": 0,
    "max": 100,
@@ -3731,60 +3186,84 @@
    "status": "placeholder"
   },
   "work.below": {
-   "label": "A household lets its people work for stones while its provision is below this",
+   "label": "A household lets its people work for wealth while its provision is below this",
    "value": 50,
    "min": -100,
    "max": 101,
    "status": "placeholder"
   },
-  "work.maxRealm": {
-   "label": "Highest realm that still works for a living (3 = Foundation)",
+  "work.maxRank": {
+   "label": "Highest rank that still works for a living (3 = Adept)",
    "value": 3,
    "min": 0,
    "max": 6,
    "status": "placeholder"
   },
-  "work.mortalsPerJob": {
-   "label": "Mortals in a county that make one job a year for those who live there",
+  "work.populacePerJob": {
+   "label": "People in a county that make one job a year for those who live there",
    "value": 2000,
    "min": 100,
    "max": 100000,
    "status": "placeholder"
   },
   "work.time": {
-   "label": "Share of a working cultivator's time the work takes (percent)",
+   "label": "Share of a working member's time the work takes (percent)",
    "value": 30,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "work.pay.mortal": {
-   "label": "Spirit stones a year a grown mortal earns by work",
+  "work.pay.common": {
+   "label": "Wealth a year a grown untrained person earns by work",
    "value": 2,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "work.pay.body": {
-   "label": "Spirit stones a year a Body Constitution cultivator earns by work",
+  "work.pay.novice": {
+   "label": "Wealth a year a novice earns by work",
    "value": 3,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "work.pay.qi": {
-   "label": "Spirit stones a year a Qi Condensation cultivator earns by work",
+  "work.pay.trained": {
+   "label": "Wealth a year a trained member earns by work",
    "value": 4,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "work.pay.foundation": {
-   "label": "Spirit stones a year a Foundation cultivator earns by work",
+  "work.pay.adept": {
+   "label": "Wealth a year a adept earns by work",
    "value": 10,
    "min": 0,
    "max": 200,
    "status": "placeholder"
+  },
+  "work.pay.expert": {
+   "label": "Yearly pay for local work: Expert (above work.maxRank, no one works)",
+   "value": 20,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "work.pay.master": {
+   "label": "Yearly pay for local work: Master",
+   "value": 40,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "work.pay.grandmaster": {
+   "label": "Yearly pay for local work: Grandmaster",
+   "value": 80,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder",
+   "unit": "wealth"
   },
   "leave.alone": {
    "label": "How strongly a married member must be pushed to leave with their household for nothing better",
@@ -3808,22 +3287,15 @@
    "max": 100,
    "status": "placeholder"
   },
-  "marriage.rootPass": {
-   "label": "Match: worth of each root of a suitor whose roots would pass to the children (by the house's doctrine)",
+  "marriage.perGift": {
+   "label": "Match value per depth of the other's shown gift",
    "value": 12,
    "min": 0,
    "max": 50,
    "status": "placeholder"
   },
-  "marriage.rootOther": {
-   "label": "Match: worth of each root of a suitor whose roots would not pass",
-   "value": 4,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "marriage.perRealm": {
-   "label": "Match: worth of each realm of the suitor",
+  "marriage.perRank": {
+   "label": "Match: worth of each rank of the suitor",
    "value": 5,
    "min": 0,
    "max": 50,
@@ -3904,36 +3376,50 @@
    "unit": "years",
    "status": "placeholder"
   },
-  "seclusion.chance.qi": {
-   "label": "Seclusion to grow: chance a year a Qi Condensation cultivator free of posts withdraws (percent, at ambition 100; half at 0)",
+  "seclusion.chance.common": {
+   "label": "Seclusion to grow: chance a year someone untrained withdraws (only the trained do)",
+   "value": 0,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder"
+  },
+  "seclusion.chance.novice": {
+   "label": "Seclusion to grow: chance a year a novice withdraws (only the trained do)",
+   "value": 0,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder"
+  },
+  "seclusion.chance.trained": {
+   "label": "Seclusion to grow: chance a year a trained member free of posts withdraws (percent, at ambition 100; half at 0)",
    "value": 4,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "seclusion.chance.foundation": {
-   "label": "Seclusion to grow: chance a year at Foundation (percent, at ambition 100; half at 0)",
+  "seclusion.chance.adept": {
+   "label": "Seclusion to grow: chance a year at Adept (percent, at ambition 100; half at 0)",
    "value": 8,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "seclusion.chance.refinement": {
-   "label": "Seclusion to grow: chance a year at Spirit Refinement (percent, at ambition 100; half at 0)",
+  "seclusion.chance.expert": {
+   "label": "Seclusion to grow: chance a year at Expert (percent, at ambition 100; half at 0)",
    "value": 20,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "seclusion.chance.yangspirit": {
-   "label": "Seclusion to grow: chance a year at Yang Spirit (percent, at ambition 100; half at 0)",
+  "seclusion.chance.master": {
+   "label": "Seclusion to grow: chance a year at Master (percent, at ambition 100; half at 0)",
    "value": 25,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "seclusion.chance.returnvoid": {
-   "label": "Seclusion to grow: chance a year at Return to the Void (percent, at ambition 100; half at 0)",
+  "seclusion.chance.grandmaster": {
+   "label": "Seclusion to grow: chance a year at Grandmaster (percent, at ambition 100; half at 0)",
    "value": 30,
    "min": 0,
    "max": 100,
@@ -3947,7 +3433,7 @@
    "status": "placeholder"
   },
   "seclusion.wounds.chance": {
-   "label": "Chance a wounded cultivator withdraws to heal (percent a year)",
+   "label": "Chance a wounded member withdraws to heal (percent a year)",
    "value": 80,
    "min": 0,
    "max": 100,
@@ -3960,36 +3446,15 @@
    "max": 100,
    "status": "placeholder"
   },
-  "seclusion.bottleneck.chance": {
-   "label": "Chance a cultivator at the wall, not ready to cross, withdraws to prepare (percent a year, at prudence 100; half at 0)",
+  "seclusion.plateau.chance": {
+   "label": "Chance someone at a plateau, not ready to rise, withdraws to prepare (percent a year, at prudence 100; half at 0)",
    "value": 40,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "seclusion.bottleneck.heart": {
-   "label": "Heart demons above which a cultivator at the wall does not feel ready to cross",
-   "value": 10,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "seclusion.bottleneck.calm": {
-   "label": "Heart demons that fall each year in seclusion at a bottleneck",
-   "value": 6,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "seclusion.calm": {
-   "label": "Heart demons that fall each year in any other seclusion",
-   "value": 2,
-   "min": 0,
-   "max": 50,
-   "status": "placeholder"
-  },
   "seclusion.gains.speed": {
-   "label": "Seclusion for small gains: cultivation this much faster while withdrawn (percent)",
+   "label": "Seclusion for small gains: training this much faster while withdrawn (percent)",
    "value": 40,
    "min": 0,
    "max": 300,
@@ -4010,35 +3475,35 @@
    "status": "placeholder"
   },
   "seclusion.years.wounds": {
-   "label": "Seclusion to heal: years at Qi Condensation, at most (it ends when the wound heals)",
+   "label": "Seclusion to heal: years at Trained, at most (it ends when the wound heals)",
    "value": 2,
    "min": 1,
    "max": 20,
    "status": "placeholder"
   },
-  "seclusion.years.bottleneck": {
-   "label": "Seclusion at a bottleneck: years at Qi Condensation, at most (it ends when they cross)",
+  "seclusion.years.plateau": {
+   "label": "Seclusion at a plateau: years at Trained, at most (it ends when they rise)",
    "value": 3,
    "min": 1,
    "max": 30,
    "status": "placeholder"
   },
   "seclusion.years.art": {
-   "label": "Seclusion to hone an art: years at Qi Condensation",
+   "label": "Seclusion to hone an art: years at Trained",
    "value": 2,
    "min": 1,
    "max": 30,
    "status": "placeholder"
   },
   "seclusion.years.gains": {
-   "label": "Seclusion for small gains: years at Qi Condensation",
+   "label": "Seclusion for small gains: years at Trained",
    "value": 1,
    "min": 1,
    "max": 30,
    "status": "placeholder"
   },
-  "seclusion.years.perRealm": {
-   "label": "Seclusion lasts this many years longer for each realm above Qi Condensation",
+  "seclusion.years.perRank": {
+   "label": "Seclusion lasts this many years longer for each rank above Trained",
    "value": 2,
    "min": 0,
    "max": 20,
@@ -4052,8 +3517,8 @@
    "unit": "years",
    "status": "placeholder"
   },
-  "seclusion.recordRealm": {
-   "label": "Seclusions from this realm up are written in the chronicle (3 = Foundation)",
+  "seclusion.recordRank": {
+   "label": "Seclusions from this rank up are written in the chronicle (3 = Adept)",
    "value": 3,
    "min": 2,
    "max": 7,
@@ -4262,20 +3727,6 @@
    "max": 50,
    "status": "placeholder"
   },
-  "temper.refused_seat.ambition": {
-   "label": "Refused a seat by its holder: ambition moves by this much (points, in the middle of the range)",
-   "value": 18,
-   "min": -50,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "temper.refused_seat.ruthlessness": {
-   "label": "Refused a seat by its holder: ruthlessness moves by this much (points, in the middle of the range)",
-   "value": 15,
-   "min": -50,
-   "max": 50,
-   "status": "placeholder"
-  },
   "temper.robbed.greed": {
    "label": "Robbed of a treasure: greed moves by this much (points, in the middle of the range)",
    "value": 23,
@@ -4346,92 +3797,78 @@
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crossed.ambition": {
-   "label": "Crossed into a new realm: ambition moves by this much (points, in the middle of the range)",
+  "temper.trial.passed.ambition": {
+   "label": "Rose to a new rank: ambition moves by this much (points, in the middle of the range)",
    "value": 8,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crossed.pride": {
-   "label": "Crossed into a new realm: pride moves by this much (points, in the middle of the range)",
+  "temper.trial.passed.pride": {
+   "label": "Rose to a new rank: pride moves by this much (points, in the middle of the range)",
    "value": 6,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crossed.zeal": {
-   "label": "Crossed into a new realm: zeal moves by this much (points, in the middle of the range)",
+  "temper.trial.passed.zeal": {
+   "label": "Rose to a new rank: zeal moves by this much (points, in the middle of the range)",
    "value": 12,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.failed.prudence": {
-   "label": "Failed a breakthrough and lived (backlash): prudence moves by this much (points, in the middle of the range)",
+  "temper.trial.failed.prudence": {
+   "label": "Failed a trial to rise: prudence moves by this much (points, in the middle of the range)",
    "value": 23,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.failed.zeal": {
-   "label": "Failed a breakthrough and lived (backlash): zeal moves by this much (points, in the middle of the range)",
+  "temper.trial.failed.zeal": {
+   "label": "Failed a trial to rise: zeal moves by this much (points, in the middle of the range)",
    "value": -12,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.failed.pride": {
-   "label": "Failed a breakthrough and lived (backlash): pride moves by this much (points, in the middle of the range)",
+  "temper.trial.failed.pride": {
+   "label": "Failed a trial to rise: pride moves by this much (points, in the middle of the range)",
    "value": -6,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crippled.ambition": {
-   "label": "Crippled by a breakthrough: ambition moves by this much (points, in the middle of the range)",
+  "temper.trial.injured.ambition": {
+   "label": "Injured in a trial to rise: ambition moves by this much (points, in the middle of the range)",
    "value": -38,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crippled.prudence": {
-   "label": "Crippled by a breakthrough: prudence moves by this much (points, in the middle of the range)",
+  "temper.trial.injured.prudence": {
+   "label": "Injured in a trial to rise: prudence moves by this much (points, in the middle of the range)",
    "value": 30,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crippled.zeal": {
-   "label": "Crippled by a breakthrough: zeal moves by this much (points, in the middle of the range)",
+  "temper.trial.injured.zeal": {
+   "label": "Injured in a trial to rise: zeal moves by this much (points, in the middle of the range)",
    "value": -23,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crippled.proud.ruthlessness": {
-   "label": "Crippled by a breakthrough, as the proud learn it: ruthlessness moves by this much (replaces the plain lesson)",
+  "temper.trial.injured.proud.ruthlessness": {
+   "label": "Injured in a trial to rise, as the proud learn it: ruthlessness moves by this much (replaces the plain lesson)",
    "value": 30,
    "min": -50,
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crippled.proud.ambition": {
-   "label": "Crippled by a breakthrough, as the proud learn it: ambition moves by this much (replaces the plain lesson)",
-   "value": -15,
-   "min": -50,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "temper.deviation.ruthlessness": {
-   "label": "Qi deviation: the mind goes astray: ruthlessness moves by this much (points, in the middle of the range)",
-   "value": 23,
-   "min": -50,
-   "max": 50,
-   "status": "placeholder"
-  },
-  "temper.deviation.prudence": {
-   "label": "Qi deviation: the mind goes astray: prudence moves by this much (points, in the middle of the range)",
+  "temper.trial.injured.proud.ambition": {
+   "label": "Injured in a trial to rise, as the proud learn it: ambition moves by this much (replaces the plain lesson)",
    "value": -15,
    "min": -50,
    "max": 50,
@@ -4542,8 +3979,8 @@
    "max": 50,
    "status": "placeholder"
   },
-  "temper.breakthrough.crossed.prudence": {
-   "label": "Crossed into a new realm: prudence moves by this much (points, in the middle of the range)",
+  "temper.trial.passed.prudence": {
+   "label": "Rose to a new rank: prudence moves by this much (points, in the middle of the range)",
    "value": -9,
    "min": -50,
    "max": 50,
@@ -4649,21 +4086,21 @@
    "status": "placeholder"
   },
   "fear.death.base": {
-   "label": "Fear of dying before the next realm: weight at full shortfall, before ambition (percent)",
+   "label": "Fear of dying before the next rank: weight at full shortfall, before ambition (percent)",
    "value": 50,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
   "fear.death.ambition": {
-   "label": "Fear of dying before the next realm: percent of ambition added",
+   "label": "Fear of dying before the next rank: percent of ambition added",
    "value": 50,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
   "fear.enemy.equal": {
-   "label": "Fear of an enemy of the same realm, in percent of one stronger",
+   "label": "Fear of an enemy of the same rank, in percent of one stronger",
    "value": 50,
    "min": 0,
    "max": 100,
@@ -4690,29 +4127,15 @@
    "max": 300,
    "status": "placeholder"
   },
-  "fear.heart.min": {
-   "label": "Heart demons at which a cultivator starts to fear them",
-   "value": 15,
-   "min": 0,
-   "max": 100,
-   "status": "placeholder"
-  },
-  "fear.heart.percent": {
-   "label": "Fear of heart demons: percent of the heart demons",
-   "value": 200,
-   "min": 0,
-   "max": 500,
-   "status": "placeholder"
-  },
   "fear.loss.base": {
-   "label": "Fear of losing a treasure or a seat, with one rival of the same element",
+   "label": "Fear of losing a treasure one holds, with one rival who needs one",
    "value": 30,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
   "fear.loss.perRival": {
-   "label": "Fear of losing a treasure or a seat: added for each rival of the same element (up to 4)",
+   "label": "Fear of losing a treasure: added for each rival who needs one (up to fear.loss.rivalsCap)",
    "value": 10,
    "min": 0,
    "max": 50,
@@ -4725,36 +4148,36 @@
    "max": 20,
    "status": "placeholder"
   },
-  "want.realm.ambition": {
-   "label": "Want of the next realm: percent of ambition",
+  "want.rank.ambition": {
+   "label": "Want of the next rank: percent of ambition",
    "value": 100,
    "min": 0,
    "max": 200,
    "status": "placeholder"
   },
-  "want.realm.zeal": {
-   "label": "Want of the next realm: percent of zeal added",
+  "want.rank.zeal": {
+   "label": "Want of the next rank: percent of zeal added",
    "value": 50,
    "min": 0,
    "max": 200,
    "status": "placeholder"
   },
-  "want.realm.far": {
-   "label": "Want of the next realm at the start of a realm, in percent of the want at its wall",
+  "want.rank.far": {
+   "label": "Want of the next rank at the start of a rank, in percent of the want at its wall",
    "value": 50,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "want.realm.lateShare": {
-   "label": "Want of the next realm grows when the years left are this share of the lifespan or less (percent)",
+  "want.rank.lateShare": {
+   "label": "Want of the next rank grows when the years left are this share of the lifespan or less (percent)",
    "value": 20,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "want.realm.late": {
-   "label": "Want of the next realm: added when time runs short",
+  "want.rank.late": {
+   "label": "Want of the next rank: added when time runs short",
    "value": 30,
    "min": 0,
    "max": 100,
@@ -4817,21 +4240,21 @@
    "status": "placeholder"
   },
   "want.revenge.stronger": {
-   "label": "Want of revenge on someone one realm stronger, in percent (they may not be reached)",
+   "label": "Want of revenge on someone one rank stronger, in percent (they may not be reached)",
    "value": 40,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
   "want.revenge.farStronger": {
-   "label": "Want of revenge on someone two or more realms stronger, in percent",
+   "label": "Want of revenge on someone two or more ranks stronger, in percent",
    "value": 10,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
   "want.heirs.age": {
-   "label": "From this age, a person starts to want heirs with roots",
+   "label": "From this age, a person starts to want gifted heirs",
    "value": 20,
    "min": 10,
    "max": 60,
@@ -4845,7 +4268,7 @@
    "status": "placeholder"
   },
   "want.heirs.one": {
-   "label": "Want of heirs with one rooted child living, in percent of having none",
+   "label": "Want of heirs with one gifted child living, in percent of having none",
    "value": 40,
    "min": 0,
    "max": 100,
@@ -4858,14 +4281,14 @@
    "max": 200,
    "status": "placeholder"
   },
-  "want.stones.base": {
-   "label": "Want of stones in ordinary times: percent of greed",
+  "want.wealth.base": {
+   "label": "Want of wealth in ordinary times: percent of greed",
    "value": 20,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "want.stones.rogue": {
+  "want.wealth.wanderer": {
    "label": "How hard times are for someone with no faction, as provision below zero",
    "value": 50,
    "min": 0,
@@ -4937,21 +4360,21 @@
    "status": "placeholder"
   },
   "join.companyWant": {
-   "label": "Joining: how much a company wants any cultivator",
+   "label": "Joining: how much a company wants any trained newcomer",
    "value": 40,
    "min": 0,
    "max": 200,
    "status": "placeholder"
   },
-  "join.perRoot": {
-   "label": "Joining: how much a sect wants each spirit root",
+  "join.perGift": {
+   "label": "Joining: how much an order wants each depth of a newcomer's gift",
    "value": 20,
    "min": 0,
    "max": 100,
    "status": "placeholder"
   },
-  "join.perRealm": {
-   "label": "Joining: how much a sect wants each realm",
+  "join.perRank": {
+   "label": "Joining: how much an order wants each rank",
    "value": 10,
    "min": 0,
    "max": 100,
@@ -4972,7 +4395,7 @@
    "status": "placeholder"
   },
   "join.grudge": {
-   "label": "A cultivator will not go to a leader they hold more than this against",
+   "label": "A newcomer will not go to a leader they hold more than this against",
    "value": 20,
    "min": 0,
    "max": 200,
@@ -4999,15 +4422,15 @@
    "max": 100,
    "status": "placeholder"
   },
-  "bond.respectPerRealm": {
-   "label": "Respect for someone a realm above, per realm (docs/14 §3.1)",
+  "bond.respectPerRank": {
+   "label": "Respect for someone a rank above, per rank (docs/14 §3.1)",
    "value": 15,
    "min": 0,
    "max": 50,
    "status": "placeholder"
   },
-  "bond.fearPerRealm": {
-   "label": "Fear of someone a realm above, per realm, before prudence (docs/14 §3.1)",
+  "bond.fearPerRank": {
+   "label": "Fear of someone a rank above, per rank, before prudence (docs/14 §3.1)",
    "value": 10,
    "min": 0,
    "max": 50,
@@ -5118,16 +4541,16 @@
    "max": 100,
    "status": "placeholder"
   },
-  "economy.mortalSurplusPercent": {
-   "label": "Share of untaxed mortal harvest traded into local spirit-stone surplus that funds work and escorts (docs/13 §3)",
+  "economy.localSurplusPercent": {
+   "label": "Share of untaxed untrained harvest traded into local wealth surplus that funds work and escorts (docs/13 §3)",
    "value": 80,
    "min": 0,
    "max": 100,
    "status": "placeholder",
    "unit": "%"
   },
-  "economy.mortalReserveYears": {
-   "label": "Years of mortal stone surplus a county keeps on hand before excess is consumed (docs/13 §3)",
+  "economy.localReserveYears": {
+   "label": "Years of local wealth surplus a county keeps on hand before excess is consumed (docs/13 §3)",
    "value": 4,
    "min": 1,
    "max": 20,
@@ -5418,20 +4841,6 @@
    "max": 200,
    "status": "placeholder"
   },
-  "bond.ep.refused_seat.trust": {
-   "label": "What being refused seat does to trust, in percent of the memory's weight (docs/14 §2)",
-   "value": -20,
-   "min": -200,
-   "max": 200,
-   "status": "placeholder"
-  },
-  "bond.ep.refused_seat.resentment": {
-   "label": "What being refused seat does to resentment, in percent of the memory's weight (docs/14 §2)",
-   "value": 90,
-   "min": 0,
-   "max": 200,
-   "status": "placeholder"
-  },
   "bond.ep.conspired.affection": {
    "label": "What being conspired does to affection, in percent of the memory's weight (docs/14 §2)",
    "value": -40,
@@ -5643,7 +5052,7 @@
    "status": "placeholder"
   },
   "memory.guarded": {
-   "label": "How much a crossing guarded by a stronger housemate is remembered of them, if it went well (docs/14 §4)",
+   "label": "How much a trial guarded by a stronger housemate is remembered of them, if it went well (docs/14 §4)",
    "value": 20,
    "min": 0,
    "max": 100,
@@ -5663,15 +5072,15 @@
    "max": 200,
    "status": "placeholder"
   },
-  "master.minRealm": {
-   "label": "Realm from which one may take a disciple (3: Foundation) (docs/14 §3.2)",
+  "master.minRank": {
+   "label": "Rank from which one may take a disciple (3: Adept) (docs/14 §3.2)",
    "value": 3,
    "min": 2,
    "max": 6,
    "status": "placeholder"
   },
-  "master.realmGap": {
-   "label": "How many realms a disciple must be below their master",
+  "master.rankGap": {
+   "label": "How many ranks a disciple must be below their master",
    "value": 1,
    "min": 1,
    "max": 4,
@@ -5747,18 +5156,11 @@
    "max": 100,
    "status": "placeholder"
   },
-  "master.rootWeight": {
-   "label": "What each depth of root in the master's element counts for in choosing a disciple",
+  "master.perGift": {
+   "label": "What each depth of a young one's shown gift counts for in choosing a disciple",
    "value": 10,
    "min": 0,
    "max": 50,
-   "status": "placeholder"
-  },
-  "master.sameMethod": {
-   "label": "What a disciple of the master's own element counts for in choosing them",
-   "value": 20,
-   "min": 0,
-   "max": 100,
    "status": "placeholder"
   },
   "master.threshold": {
@@ -5776,7 +5178,7 @@
    "status": "placeholder"
   },
   "master.speed": {
-   "label": "How much faster one cultivates with one's master at hand",
+   "label": "How much faster one trains with one's master at hand",
    "value": 20,
    "min": 0,
    "max": 100,
@@ -5828,8 +5230,8 @@
    "unit": "%",
    "status": "placeholder"
   },
-  "master.notableRealm": {
-   "label": "Realm of a master from which taking a disciple goes in the chronicle",
+  "master.notableRank": {
+   "label": "Rank of a master from which taking a disciple goes in the chronicle",
    "value": 4,
    "min": 2,
    "max": 7,
@@ -5886,8 +5288,8 @@
    "max": 10,
    "status": "placeholder"
   },
-  "sworn.notableRealm": {
-   "label": "Realm both need for an oath to go in the chronicle",
+  "sworn.notableRank": {
+   "label": "Rank both need for an oath to go in the chronicle",
    "value": 3,
    "min": 1,
    "max": 7,
@@ -6009,6 +5411,20 @@
    "min": -200,
    "max": 200,
    "unit": "%",
+   "status": "placeholder"
+  },
+  "chronicle.notableRank": {
+   "label": "Rank from which a death or a move is worth more in the chronicle",
+   "value": 3,
+   "min": 0,
+   "max": 20,
+   "status": "placeholder"
+  },
+  "chronicle.greatRank": {
+   "label": "Rank from which someone counts among the great (omens, deaths, marriages)",
+   "value": 4,
+   "min": 0,
+   "max": 20,
    "status": "placeholder"
   }
  }

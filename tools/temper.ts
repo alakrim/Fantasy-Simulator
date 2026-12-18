@@ -10,6 +10,7 @@ import { createWorld } from '../src/sim/world.ts';
 import { runYears } from '../src/sim/step.ts';
 import { alive } from '../src/sim/people.ts';
 import { TRAITS, type Person } from '../src/sim/types.ts';
+import { rankName, trainedRank } from '../src/sim/rules.ts';
 import { DEFAULT_SIM_TUNING, type Tuning } from '../src/sim/tuning.ts';
 
 const EVENTS = ['war.declared', 'county.taken', 'death.battle', 'schism', 'coup', 'plot.told', 'raid'];
@@ -23,7 +24,7 @@ export function temper(seed: string, years: number, T: Tuning) {
     const now = w.living.filter(grown);
     drift.push(Object.fromEntries(TRAITS.map((k) => [k, now.reduce((s, p) => s + p.personality[k], 0) / Math.max(1, now.length)])));
   }
-  const lives = w.people.filter((p) => p.born > 0 && p.died >= 0 && p.realm >= 2 && p.nature);
+  const lives = w.people.filter((p) => p.born > 0 && p.died >= 0 && p.rank >= trainedRank() && p.nature);
   const stats = Object.fromEntries(Object.entries(w.stats).filter(([k]) => k.startsWith('temper.')));
   const moved = Object.fromEntries(Object.entries(w.stats).filter(([k]) => k.startsWith('moved.')));
   const events = Object.fromEntries(EVENTS.map((k) => [k, w.stats[`event.${k}`] ?? 0]));
@@ -52,7 +53,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const tuned = runs[0].rs;
   const all = tuned.flatMap((r) => r.lives);
   const long = all.filter((l) => l.years >= 40);
-  console.log(`${n} seeds, ${years} years. Lives: ${all.length} cultivators born in the world, who reached Qi Condensation and died before the end; ${long.length} of them lived 40 years or more.\n`);
+  console.log(`${n} seeds, ${years} years. Lives: ${all.length} people born in the world, who reached ${rankName(trainedRank())} and died before the end; ${long.length} of them lived 40 years or more.\n`);
   console.log('| Trait | Spread at birth | Spread at death | Moved on average | Moved 20 or more | Was there at birth | Lived 40+: moved | Lived 40+: was there at birth |');
   console.log('|---|---|---|---|---|---|---|---|');
   const there = (ls: typeof all, k: (typeof TRAITS)[number]) => Math.round(corr(ls.map((l) => l.nature[k]), ls.map((l) => l.now[k])) ** 2 * 100);

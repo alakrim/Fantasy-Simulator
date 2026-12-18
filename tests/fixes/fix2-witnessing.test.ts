@@ -16,7 +16,7 @@ import {
   witnessesOf,
 } from '../../src/sim/news/index.ts';
 
-test('Fix 2 causality: arriving the xun after a breakthrough does not make you a witness; leaving after seeing keeps you one', () => {
+test('Fix 2 causality: arriving the tick after a rise does not make you a witness; leaving after seeing keeps you one', () => {
   const w = createWorld('Fix2 Causality');
   const T: Tuning = {
     ...DEFAULT_SIM_TUNING,
@@ -51,32 +51,32 @@ test('Fix 2 causality: arriving the xun after a breakthrough does not make you a
     born: -60,
     faction: fSubject.id,
     county: eventCounty,
-    realm: 3, // Foundation Establishment, openly displayed
-    layer: 1,
+    rank: 3, // Adept, openly displayed
+    level: 1,
     personality: { ambition: 60, pride: 95, prudence: 20, ruthlessness: 50, loyalty: 50, greed: 30, guile: 15, zeal: 50 },
   });
 
-  // Witness A is physically in `eventCounty` when the breakthrough happens.
+  // Witness A is physically in `eventCounty` when the rise happens.
   const witnessA = newPerson(w, T, {
     surname: 'Chen',
     female: false,
     born: -35,
     faction: fEarly.id,
     county: eventCounty,
-    realm: 3,
-    layer: 1,
+    rank: 3,
+    level: 1,
     personality: { ambition: 50, pride: 50, prudence: 50, ruthlessness: 50, loyalty: 95, greed: 30, guile: 10, zeal: 50 },
   });
 
-  // Bystander B is far away when the breakthrough happens.
+  // Bystander B is far away when the rise happens.
   const lateB = newPerson(w, T, {
     surname: 'Wang',
     female: true,
     born: -35,
     faction: fLate.id,
     county: farCounty,
-    realm: 3,
-    layer: 1,
+    rank: 3,
+    level: 1,
     personality: { ambition: 50, pride: 50, prudence: 50, ruthlessness: 50, loyalty: 95, greed: 30, guile: 10, zeal: 50 },
   });
 
@@ -85,25 +85,25 @@ test('Fix 2 causality: arriving the xun after a breakthrough does not make you a
 
   // Event happens at tick t.
   const evIndex = w.chronicle.length;
-  record(w, 'breakthrough.success', {
+  record(w, 'rise', {
     people: [breaker.id],
     county: eventCounty,
-    x: 'Foundation Establishment',
+    x: 'Adept',
     notability: 1,
   });
 
-  // On the very next xun (BEFORE newsYear / newsXun runs), Witness A departs and Bystander B arrives!
+  // On the very next tick (BEFORE newsYear / newsTick runs), Witness A departs and Bystander B arrives!
   w.tick++;
   witnessA.county = farCounty;
   lateB.county = eventCounty;
 
-  // Also mutate breaker's realm later to prove perception was frozen at tick t.
-  breaker.realm = 5;
+  // Also mutate breaker's rank later to prove perception was frozen at tick t.
+  breaker.rank = 5;
 
   const rec = witnessesOf(w, evIndex);
   assert.ok(rec, 'real-time witness record must exist immediately upon record()');
   assert.ok(rec!.directWitnesses.includes(witnessA.id), 'Witness A who was present and then left MUST remain a witness');
-  assert.ok(!rec!.directWitnesses.includes(lateB.id), 'Bystander B who arrived the xun after MUST NOT become a witness');
+  assert.ok(!rec!.directWitnesses.includes(lateB.id), 'Bystander B who arrived the tick after MUST NOT become a witness');
 
   // Now run news reporting.
   newsYear(w, T);
@@ -112,7 +112,7 @@ test('Fix 2 causality: arriving the xun after a breakthrough does not make you a
   const lateDirect = factionNews(w, fLate.id).filter((it) => it.eventIndex === evIndex && it.hops === 0);
   assert.equal(earlyItems.length, 1, 'Witness A reports what they saw even after leaving the county');
   assert.equal(earlyItems[0].teller, witnessA.id);
-  assert.equal(earlyItems[0].perceivedRealm, 3, 'perceived realm frozen at the moment of the event, before breaker changed to realm 5');
+  assert.equal(earlyItems[0].perceivedRank, 3, 'perceived rank frozen at the moment of the event, before breaker changed to rank 5');
   assert.equal(lateDirect.length, 0, 'Bystander B who arrived after the event must never send a direct witness report');
 });
 
@@ -142,16 +142,16 @@ test('Fix 2 subjective reports: report carries witness perception (veiled or far
     if (p.county === county) p.county = elsewhere;
   }
 
-  // Weak Qi Condensation observer (realm 2): cannot see open Spirit Refinement (realm 4 -> farBeyond),
-  // and reads a veiled Spirit Refinement expert as Foundation Establishment (realm 3).
+  // Weak Trained observer (rank 2): cannot see an open Expert (rank 4 -> farBeyond),
+  // and reads a veiled Expert as an Adept (rank 3).
   const observer = newPerson(w, T, {
     surname: 'Li',
     female: false,
     born: -25,
     faction: fObserver.id,
     county,
-    realm: 2,
-    layer: 3,
+    rank: 2,
+    level: 3,
     personality: { ambition: 40, pride: 40, prudence: 50, ruthlessness: 40, loyalty: 95, greed: 30, guile: 10, zeal: 50 },
   });
 
@@ -161,8 +161,8 @@ test('Fix 2 subjective reports: report carries witness perception (veiled or far
     born: -110,
     faction: fSubject.id,
     county,
-    realm: 4, // Spirit Refinement, open (high pride -> does not veil)
-    layer: 1,
+    rank: 4, // Expert, open (high pride -> does not veil)
+    level: 1,
     personality: { ambition: 60, pride: 95, prudence: 30, ruthlessness: 50, loyalty: 50, greed: 40, guile: 15, zeal: 50 },
   });
 
@@ -172,50 +172,48 @@ test('Fix 2 subjective reports: report carries witness perception (veiled or far
     born: -100,
     faction: fSubject.id,
     county,
-    realm: 4, // Spirit Refinement, veiled down by 1 -> Foundation Establishment
-    layer: 1,
+    rank: 4, // Expert, veiled down by 1 -> Adept
+    level: 1,
     personality: { ambition: 50, pride: 15, prudence: 90, ruthlessness: 40, loyalty: 60, greed: 30, guile: 90, zeal: 40 },
   });
 
   const openIdx = w.chronicle.length;
-  const openEvent = record(w, 'breakthrough.success', {
+  const openEvent = record(w, 'rise', {
     people: [openExpert.id],
     county,
-    x: 'Spirit Refinement',
-    y: 'Heaven and earth stirred for days.',
+    x: 'Expert',
     notability: 2,
   });
 
   const veiledIdx = w.chronicle.length;
-  const veiledEvent = record(w, 'breakthrough.success', {
+  const veiledEvent = record(w, 'rise', {
     people: [veiledExpert.id],
     county,
-    x: 'Spirit Refinement',
-    y: 'Heaven and earth stirred for days.',
+    x: 'Expert',
     notability: 2,
   });
 
   newsYear(w, T);
 
   const openReport = factionNews(w, fObserver.id).find((it) => it.eventIndex === openIdx);
-  assert.ok(openReport, 'observer reported open breakthrough');
+  assert.ok(openReport, 'observer reported the open rise');
   assert.equal(openReport!.teller, observer.id);
   assert.equal(openReport!.farBeyond, true);
-  assert.equal(openReport!.perceivedRealm, -1);
-  assert.ok(!openReport!.text.includes('Spirit Refinement'), `report must not leak objective chronicle realm: "${openReport!.text}"`);
+  assert.equal(openReport!.perceivedRank, -1);
+  assert.ok(!openReport!.text.includes('Expert'), `report must not leak objective chronicle rank: "${openReport!.text}"`);
   assert.ok(!openReport!.text.includes(openEvent.text), 'report must not copy objective chronicle text');
   assert.match(openReport!.text, /far beyond me/i);
 
   const veiledReport = factionNews(w, fObserver.id).find((it) => it.eventIndex === veiledIdx);
-  assert.ok(veiledReport, 'observer reported veiled breakthrough');
+  assert.ok(veiledReport, 'observer reported the veiled rise');
   assert.equal(veiledReport!.farBeyond, false);
-  assert.equal(veiledReport!.perceivedRealm, 3, 'observer saw veiled Foundation Establishment realm');
-  assert.ok(!veiledReport!.text.includes('Spirit Refinement'), `report must not leak veiled true realm: "${veiledReport!.text}"`);
+  assert.equal(veiledReport!.perceivedRank, 3, 'observer saw a veiled Expert as an Adept');
+  assert.ok(!veiledReport!.text.includes('Expert'), `report must not leak veiled true rank: "${veiledReport!.text}"`);
   assert.ok(!veiledReport!.text.includes(veiledEvent.text), 'report must not copy objective chronicle text');
-  assert.match(veiledReport!.text, /Foundation Establishment/);
+  assert.match(veiledReport!.text, /Adept/);
 });
 
-test('Fix 2 + news-notes §12: Spirit Refinement+ breakthroughs (notability 2) are seen as omens from neighbouring counties', () => {
+test('Fix 2 + news-notes §12: notable rises (notability 2) are seen as omens from neighbouring counties', () => {
   const w = createWorld('Fix2 Omen');
   const T: Tuning = {
     ...DEFAULT_SIM_TUNING,
@@ -235,29 +233,28 @@ test('Fix 2 + news-notes §12: Spirit Refinement+ breakthroughs (notability 2) a
 
   const fSubject = w.factions[0];
   const fNeighbour = w.factions[1];
-  const breaker = newPerson(w, T, { surname: 'Han', female: false, born: -110, faction: fSubject.id, county, realm: 4, layer: 1 });
+  const breaker = newPerson(w, T, { surname: 'Han', female: false, born: -110, faction: fSubject.id, county, rank: 4, level: 1 });
   const watcher = newPerson(w, T, {
     surname: 'Qiu',
     female: false,
     born: -40,
     faction: fNeighbour.id,
     county: nb,
-    realm: 3,
-    layer: 1,
+    rank: 3,
+    level: 1,
     personality: { ambition: 50, pride: 50, prudence: 50, ruthlessness: 50, loyalty: 95, greed: 30, guile: 10, zeal: 50 },
   });
 
   const idx = w.chronicle.length;
-  record(w, 'breakthrough.success', {
+  record(w, 'rise', {
     people: [breaker.id],
     county,
-    x: 'Spirit Refinement',
-    y: 'Heaven and earth stirred for days.',
+    x: 'Expert',
     notability: 2,
   });
 
   const rec = witnessesOf(w, idx)!;
-  assert.ok(rec.omenWitnesses.includes(watcher.id), 'neighbouring watcher must witness Spirit Refinement breakthrough omen');
+  assert.ok(rec.omenWitnesses.includes(watcher.id), 'neighbouring watcher must witness the omen of a rise');
   newsYear(w, T);
   const rep = factionNews(w, fNeighbour.id).find((it) => it.eventIndex === idx);
   assert.ok(rep, 'neighbouring faction must receive omen report');
@@ -278,7 +275,7 @@ test('Fix 2 + news-notes §13: household witnesses can leak an expert seclusion 
   // Connect the two factions via marriages (in-laws).
   fSubject.relations[fOutside.id] = { value: 20, war: false, warSince: -1, truceUntil: -1, alliance: false, marriages: 2 };
 
-  const expert = newPerson(w, T, { surname: 'Mo', female: false, born: -120, faction: fSubject.id, county, realm: 4, layer: 2 });
+  const expert = newPerson(w, T, { surname: 'Mo', female: false, born: -120, faction: fSubject.id, county, rank: 4, level: 2 });
   expert.secluded = { why: 'art', since: w.year, until: w.year + 5 };
 
   // Several loose-lipped household members witness the seclusion.
@@ -289,8 +286,8 @@ test('Fix 2 + news-notes §13: household witnesses can leak an expert seclusion 
       born: -30 - i,
       faction: fSubject.id,
       county,
-      realm: 2,
-      layer: 1,
+      rank: 2,
+      level: 1,
       personality: { ambition: 50, pride: 50, prudence: 30, ruthlessness: 40, loyalty: 15, greed: 60, guile: 85, zeal: 30 },
     });
     setFaction(w, m, fSubject.id);

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createWorld } from '../../src/sim/world.ts';
-import { runYears, step, XUN_PER_YEAR } from '../../src/sim/step.ts';
+import { runYears, step, TICKS_PER_YEAR } from '../../src/sim/step.ts';
 import { DEFAULT_SIM_TUNING as T } from '../../src/sim/tuning.ts';
 import { createMapWorld } from '../../src/map/adapter.ts';
 import { autosaveDue, base64ToBytes, bytesToBase64, loadCompressed, loadWorld, saveCompressed, saveWorld } from '../../src/engine/save.ts';
@@ -36,11 +36,11 @@ test('autosave is due on exactly one tick of each year: the turn of the year', (
   const w = createWorld('Moon Crane', { tuning: T });
   assert.equal(autosaveDue(w), false, 'not before the first year has run');
   const due: number[] = [];
-  for (let i = 0; i < 3 * XUN_PER_YEAR; i++) {
+  for (let i = 0; i < 3 * TICKS_PER_YEAR; i++) {
     step(w, T);
     if (autosaveDue(w)) due.push(w.tick);
   }
-  assert.deepEqual(due, [XUN_PER_YEAR, 2 * XUN_PER_YEAR, 3 * XUN_PER_YEAR]);
+  assert.deepEqual(due, [TICKS_PER_YEAR, 2 * TICKS_PER_YEAR, 3 * TICKS_PER_YEAR]);
 });
 
 test('the county raster saves as a list and comes back as it was; older saves with numeric keys still load', () => {

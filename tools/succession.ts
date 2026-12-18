@@ -4,7 +4,7 @@
 //   npm run succession -- 6 200   (6 seeds, 200 years)
 //
 // Families: how often the headship goes to someone who married in, to blood
-// raised elsewhere, or is handed back to the blood. Sects and companies, by
+// raised elsewhere, or is handed back to the blood. Orders and companies, by
 // their custom: how often the new leader is not the strongest member, and how
 // many challenges and schisms follow.
 
@@ -13,7 +13,7 @@ import { runYears } from '../src/sim/step.ts';
 import type { World } from '../src/sim/types.ts';
 
 const STRONGEST = (w: World, faction: number) =>
-  w.living.filter((p) => p.faction === faction && p.died < 0).sort((a, b) => b.realm - a.realm || b.layer - a.layer || a.born - b.born || a.id - b.id)[0];
+  w.living.filter((p) => p.faction === faction && p.died < 0).sort((a, b) => b.rank - a.rank || b.level - a.level || a.born - b.born || a.id - b.id)[0];
 
 const CHANGES = new Set(['succession', 'succession.heir', 'succession.elected', 'succession.yield', 'challenge.won']);
 
@@ -72,7 +72,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log('| Changes of head | To a regent who married in, for a child of the blood | Regents who would not hand over | To one who married in, with no child of the blood at home | …of them from another faction | To blood raised elsewhere | Handed back to the blood |');
   console.log('|---|---|---|---|---|---|---|');
   console.log(`| ${fam.changes} | ${fam.regent} | ${fam.refused} | ${fam.inlaw + fam.annexation} | ${fam.annexation} | ${fam.outsider} | ${fam.handedBack} |`);
-  console.log('\nSects and companies, by custom');
+  console.log('\nOrders and companies, by custom');
   console.log('| Custom | Factions | Changes of leader | New leader not the strongest | Challenges | Schisms from them | Heirs named |');
   console.log('|---|---|---|---|---|---|---|');
   for (const k of ['strongest', 'heir', 'council']) {

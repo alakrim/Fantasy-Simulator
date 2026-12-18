@@ -1,44 +1,39 @@
-// People: creation, roots, personality and the small facts everything else asks.
+// People: creation, personality and the small facts everything else asks.
 
-import type { Element, Person, Personality, Realm, World } from './types.ts';
-import { REALM_KEYS, TRAITS, XUN_PER_YEAR } from './types.ts';
+import type { Person, Personality, Rank, World } from './types.ts';
+import { TRAITS, TICKS_PER_YEAR } from './types.ts';
 import { cursor, clamp, div } from './util.ts';
-import { givenName } from './names.ts';
-import { t, type Tuning } from './tuning.ts';
-
-export const ELEMENTS: Element[] = ['metal', 'wood', 'water', 'fire', 'earth', 'wind', 'thunder', 'ice', 'void', 'light'];
-const FIVE: Element[] = ['metal', 'wood', 'water', 'fire', 'earth'];
-const VARIANTS: Element[] = ['wind', 'thunder', 'ice', 'void', 'light'];
+import { givenName, nameOrder } from './names.ts';
+import { t, perRank, type Tuning } from './tuning.ts';
+import { isTrained } from './rules.ts';
 
 export const age = (w: World, p: Person) => w.year - p.born;
 export const alive = (p: Person) => p.died < 0;
 /**
- * The xun of the year on which a person does their own yearly reckoning (docs/02 §4):
- * takes in the year, weighs wants and fears, withdraws or comes out, cultivates and
- * tries to cross. Spread by id, so no single tick does everyone's.
+ * The tick of the year on which a person does their own yearly reckoning (docs/02 §4):
+ * takes in the year, weighs wants and fears, withdraws or comes out, trains and tries to
+ * rise (the ruleset's `personYear`). Spread by id, so no single tick does everyone's.
  */
-export const ownXun = (p: Person) => p.id % XUN_PER_YEAR;
+export const ownTick = (p: Person) => p.id % TICKS_PER_YEAR;
 
 /**
- * Those whose own xun it is, in the order of `w.living`: the same as filtering it by `ownXun`,
- * without looking at everyone on every xun. Kept per `w.living` array, which is only ever
+ * Those whose own tick it is, in the order of `w.living`: the same as filtering it by `ownTick`,
+ * without looking at everyone on every tick. Kept per `w.living` array, which is only ever
  * appended to (births, newcomers) or replaced (the year's turn, a load), so each person is
- * sorted into their xun once.
+ * sorted into their tick once.
  */
 const buckets = new WeakMap<Person[], { seen: number; by: Person[][] }>();
-export function dueOn(w: World, xun: number): readonly Person[] {
+export function dueOn(w: World, tick: number): readonly Person[] {
   let b = buckets.get(w.living);
   if (!b) {
-    b = { seen: 0, by: Array.from({ length: XUN_PER_YEAR }, () => []) };
+    b = { seen: 0, by: Array.from({ length: TICKS_PER_YEAR }, () => []) };
     buckets.set(w.living, b);
   }
-  for (; b.seen < w.living.length; b.seen++) b.by[ownXun(w.living[b.seen])].push(w.living[b.seen]);
-  return b.by[xun];
+  for (; b.seen < w.living.length; b.seen++) b.by[ownTick(w.living[b.seen])].push(w.living[b.seen]);
+  return b.by[tick];
 }
-export const realmKey = (r: Realm) => REALM_KEYS[r];
-export const rootCount = (p: Person) => Object.values(p.roots).reduce((a, b) => a + (b ?? 0), 0);
-export const depthIn = (p: Person, e: Element | null) => (e ? p.roots[e] ?? 0 : 0);
-export const fullName = (p: Person) => `${p.surname} ${p.name}`;
+/** Their name as people say it: given name first or family name first, as the name data says (data/content/names.json). */
+export const fullName = (p: Person) => (nameOrder() === 'family-first' ? `${p.surname} ${p.name}` : `${p.name} ${p.surname}`);
 
 /** Personality: each axis is the sum of two draws, so most people sit in the middle. */
 export function rollPersonality(w: World, ...key: (string | number)[]): Personality {
@@ -60,47 +55,13 @@ export function inheritPersonality(w: World, T: Tuning, a: Personality | null, b
   return out;
 }
 
-export function randomElement(w: World, T: Tuning, ...key: (string | number)[]): Element {
-  const c = cursor(w.seed, 'ELEMENT', ...key);
-  return c.chance(t(T, 'roots.variant.share')) ? c.pick(VARIANTS) : c.pick(FIVE);
-}
+const LIFESPAN = perRank('lifespan');
 
-/** How many roots a rooted person has (roots.json count.*). */
-export function rollRootCount(w: World, T: Tuning, ...key: (string | number)[]): number {
-  const c = cursor(w.seed, 'ROOTCOUNT', ...key);
-  return c.weighted([
-    [1, t(T, 'roots.count.1')],
-    [2, t(T, 'roots.count.2')],
-    [3, t(T, 'roots.count.3')],
-    [4, t(T, 'roots.count.4')],
-    [5, t(T, 'roots.count.5')],
-    [6 + c.below(4), t(T, 'roots.count.6plus')],
-  ]);
-}
-
-/** Roots for someone with no known parents (founders, commoners, outsiders). */
-export function rollRoots(w: World, T: Tuning, lean: Element | null, ...key: (string | number)[]): Partial<Record<Element, number>> {
-  const n = rollRootCount(w, T, ...key);
-  const roots: Partial<Record<Element, number>> = {};
-  const c = cursor(w.seed, 'ROOTS', ...key);
-  for (let i = 0; i < n; i++) {
-    const e = lean && c.chance(t(T, 'roots.inherit.sameType')) ? lean : randomElement(w, T, ...key, i);
-    roots[e] = (roots[e] ?? 0) + 1;
-  }
-  return roots;
-}
-
-/** The element with the most roots (ties: the first in ELEMENTS order). */
-export function strongest(roots: Partial<Record<Element, number>>): Element | null {
-  let best: Element | null = null;
-  for (const e of ELEMENTS) if ((roots[e] ?? 0) > 0 && (best === null || roots[e]! > roots[best]!)) best = e;
-  return best;
-}
-
-export function lifespanFor(w: World, T: Tuning, realm: Realm, ...key: (string | number)[]): number {
-  const base = t(T, `lifespan.${REALM_KEYS[realm]}`);
+/** How long someone of this rank may live (`lifespan.<rank>`, give or take `lifespan.spread` percent). */
+export function lifespanFor(w: World, T: Tuning, rank: Rank, ...key: (string | number)[]): number {
+  const base = LIFESPAN(T)(rank);
   const spread = div(base * t(T, 'lifespan.spread'), 100);
-  return base + cursor(w.seed, 'LIFESPAN', realm, ...key).range(-spread, spread);
+  return base + cursor(w.seed, 'LIFESPAN', rank, ...key).range(-spread, spread);
 }
 
 export interface NewPerson {
@@ -112,18 +73,17 @@ export interface NewPerson {
   county: number;
   father?: number;
   mother?: number;
-  roots?: Partial<Record<Element, number>>;
-  realm?: Realm;
-  layer?: number;
+  /** Their inborn gift (the ruleset's), 0 for none. */
+  gift?: number;
+  rank?: Rank;
+  level?: number;
   personality?: Personality;
   bornInto?: number;
 }
 
 export function newPerson(w: World, T: Tuning, f: NewPerson): Person {
   const id = w.people.length;
-  const roots = f.roots ?? {};
-  const rooted = Object.values(roots).some((v) => (v ?? 0) > 0);
-  const realm: Realm = f.realm ?? 0;
+  const rank: Rank = f.rank ?? 0;
   const c = cursor(w.seed, 'HIDDEN', id);
   const p: Person = {
     id,
@@ -142,22 +102,18 @@ export function newPerson(w: World, T: Tuning, f: NewPerson): Person {
     mother: f.mother ?? -1,
     spouse: -1,
     children: [],
-    roots,
-    rooted,
-    method: rooted ? strongest(roots) : null,
-    realm,
-    layer: f.layer ?? (realm > 0 ? 1 : 0),
+    gift: f.gift ?? 0,
+    rank,
+    level: f.level ?? (rank > 0 ? 1 : 0),
     progress: 0,
-    heartDemons: c.range(0, t(T, 'birth.heartDemonsMax')),
-    daoInjuries: 0,
-    lifespan: lifespanFor(w, T, realm, id),
+    lifespan: lifespanFor(w, T, rank, id),
     personality: f.personality ?? rollPersonality(w, id),
     comprehension: c.range(-3, 3),
     fortune: c.range(-3, 3),
-    beliefs: { tides: null, inheritance: null, veins: {} },
+    beliefs: {},
     memories: [],
     dissent: 0,
-    nextAttempt: 0,
+    nextTrial: 0,
   };
   if (w.year - p.born >= t(T, 'life.adultAge')) p.raisedIn = p.bornInto;
   p.nature = { ...p.personality }; // the predisposition they were born with; life moves the rest (temper.ts)
@@ -254,6 +210,7 @@ export function members(w: World, faction: number): Person[] {
   return out;
 }
 
-export function cultivators(w: World, faction: number): Person[] {
-  return members(w, faction).filter((p) => p.realm >= 2);
+/** Living members of a faction who are trained (the ruleset's `trainedRank` and up). */
+export function trainedMembers(w: World, faction: number): Person[] {
+  return members(w, faction).filter(isTrained);
 }

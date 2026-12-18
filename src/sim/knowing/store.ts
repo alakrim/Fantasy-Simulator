@@ -29,7 +29,7 @@ const SOURCE_RANK: Record<BeliefSource, number> = {
   rumour: 45,
 };
 
-const ESTIMATE_ASPECTS = new Set(['power', 'stones', 'county_value']);
+const ESTIMATE_ASPECTS = new Set(['power', 'wealth', 'county_value']);
 
 const holderKey = (kind: HolderKind, id: number): string => `${kind}:${id}`;
 const beliefKey = (subjectKind: SubjectKind, subjectId: number, aspect: string): string =>

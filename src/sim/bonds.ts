@@ -17,7 +17,7 @@ import { knobs, type Tuning, DEFAULT_SIM_TUNING } from './tuning.ts';
 import { alive, isCloseKin } from './people.ts';
 import { isBlood } from './lineage.ts';
 import { renownRegard } from './standing.ts';
-import { veiledRealm } from './news/perception.ts';
+import { veiledRank } from './news/perception.ts';
 
 export const FEELINGS = ['affection', 'trust', 'respect', 'fear', 'resentment', 'gratitude'] as const;
 export type Feeling = (typeof FEELINGS)[number];
@@ -28,12 +28,12 @@ const knob = knobs([
   'opinion.spouse', 'opinion.parent', 'opinion.sibling', 'opinion.sameFaction', 'opinion.alike', 'opinion.unlikeStep',
   'family.bloodBond', 'provision.regard', 'legitimacy.regent', 'legitimacy.marriedIn', 'legitimacy.raisedElsewhere',
   'bond.kinTrust.spouse', 'bond.kinTrust.parent', 'bond.kinTrust.sibling',
-  'bond.respectPerRealm', 'bond.fearPerRealm',
+  'bond.respectPerRank', 'bond.fearPerRank',
   'bond.minAge', 'bond.meetings', 'bond.keepPercent', 'bond.strangerPercent',
   'bond.fitBase', 'bond.fitStep', 'bond.trustPerMeeting', 'bond.cap', 'bond.fadePerYear', 'bond.max',
   'bond.friend.affection', 'bond.friend.trust', 'bond.enemy.resentment', 'bond.rival.respect', 'bond.rival.resentment',
   'bond.loyalty.seat', 'bond.loyalty.ambition', 'bond.sworn.affection', 'bond.sworn.trust',
-  'news.perception.realmGap',
+  'news.perception.rankGap',
 ]);
 
 // ------------------------------------------------------------------ episodes
@@ -115,18 +115,18 @@ export function unlikeness(a: Person, b: Person): number {
 }
 
 /**
- * The realm `a` takes `b` to be when weighing them, from sight (news/perception.ts): the true
- * realm for one's own house and close kin, who live alongside them; for anyone else the realm
+ * The rank `a` takes `b` to be when weighing them, from sight (news/perception.ts): the true
+ * rank for one's own house and close kin, who live alongside them; for anyone else the rank
  * `b` shows, which is lower if they hide their strength, and no higher than one past what `a`
  * can read ("far beyond me"). One no stronger than `a` is weighed as they are: hiding only
  * lowers what shows, so it cannot change how they compare.
  */
-function seenRealm(w: World, T: Tuning, a: Person, b: Person, K: Readonly<Record<'news.perception.realmGap', number>>): number {
-  if (b.realm <= a.realm) return b.realm;
-  if (a.faction >= 0 && a.faction === b.faction) return b.realm;
-  if (isCloseKin(w, a, b)) return b.realm;
-  const shown = veiledRealm(T, b);
-  const most = a.realm + K['news.perception.realmGap'];
+function seenRank(w: World, T: Tuning, a: Person, b: Person, K: Readonly<Record<'news.perception.rankGap', number>>): number {
+  if (b.rank <= a.rank) return b.rank;
+  if (a.faction >= 0 && a.faction === b.faction) return b.rank;
+  if (isCloseKin(w, a, b)) return b.rank;
+  const shown = veiledRank(T, b);
+  const most = a.rank + K['news.perception.rankGap'];
   return shown > most ? most + 1 : shown;
 }
 
@@ -186,10 +186,10 @@ export function regard(w: World, a: Person, b: Person, T: Tuning = DEFAULT_SIM_T
     thanks += div(mag * vec[5], 100);
   }
   // Their strength, as `a` sees it.
-  const gap = seenRealm(w, T, a, b, K) - a.realm;
+  const gap = seenRank(w, T, a, b, K) - a.rank;
   if (gap > 0) {
-    r.respect += gap * K['bond.respectPerRealm'];
-    r.fear += gap * K['bond.fearPerRealm'];
+    r.respect += gap * K['bond.respectPerRank'];
+    r.fear += gap * K['bond.fearPerRank'];
   }
   // One's own leader: their record, whether the house provides, whether they sit by right.
   if (f && f.leader === b.id && a.id !== b.id) {
@@ -399,7 +399,7 @@ function other(list: readonly Person[], p: Person, roll: number): Person | null 
  * The year among others. Each person meets a few people once a year: most often someone they
  * already know who is at hand, otherwise someone of their own house in the same county, now and
  * then anyone from the county. Those away (withdrawn, on the road) meet no one, and the young
- * are not counted yet. The work is split into `of` slices of the year (`BOND_XUNS`): this one
+ * are not counted yet. The work is split into `of` slices of the year (`BOND_TICKS`): this one
  * takes those whose id leaves `slice` over when divided by `of`; anyone at hand may be met. Who
  * is where is read here, from the state as it is, so a world saved and loaded mid-year meets the
  * same people.

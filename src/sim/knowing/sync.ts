@@ -26,7 +26,7 @@ function handleWitnessCaptured(w: World, rec: WitnessRecord, event: ChronicleEve
           subjectId: tr.id,
           aspect: 'known',
           value: 1,
-          extra: { county: tr.county, element: tr.element },
+          extra: { county: tr.county },
           source: 'witness',
           sourceId: obs.witness,
           confidence: conf,
@@ -100,7 +100,7 @@ function handleNewsDelivered(w: World, factionId: number, item: NewsItem): void 
         subjectId: tr.id,
         aspect: 'known',
         value: 1,
-        extra: { county: tr.county, element: tr.element },
+        extra: { county: tr.county },
         source,
         sourceId,
         confidence: item.certainty,
@@ -122,7 +122,7 @@ function handleNewsDelivered(w: World, factionId: number, item: NewsItem): void 
 
   if (item.subjectPerson >= 0) {
     if (item.kind.startsWith('death.')) {
-      forgetBelief(w, 'faction', factionId, 'person', item.subjectPerson, 'realm');
+      forgetBelief(w, 'faction', factionId, 'person', item.subjectPerson, 'rank');
       recordBelief(w, 'faction', factionId, {
         subjectKind: 'person',
         subjectId: item.subjectPerson,
@@ -133,12 +133,12 @@ function handleNewsDelivered(w: World, factionId: number, item: NewsItem): void 
         confidence: item.certainty,
         year: item.heardYear,
       });
-    } else if (item.perceivedRealm >= 3 || item.farBeyond) {
+    } else if (item.perceivedRank >= 3 || item.farBeyond) {
       recordBelief(w, 'faction', factionId, {
         subjectKind: 'person',
         subjectId: item.subjectPerson,
-        aspect: 'realm',
-        value: item.farBeyond ? -1 : item.perceivedRealm,
+        aspect: 'rank',
+        value: item.farBeyond ? -1 : item.perceivedRank,
         extra: {
           farBeyond: item.farBeyond,
           county: item.county,

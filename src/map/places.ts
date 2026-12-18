@@ -59,7 +59,7 @@ export function designTown(l: Landscape, s: ProjectedSettlement, watched: boolea
     ['river', 'plank', 'river', 'lime'],
     ['reed', 'plank', 'reed', 'lime'],
   ]);
-  const hall = s.kind === 'sect_gate' || s.kind === 'fortress',
+  const hall = s.kind === 'order_hall' || s.kind === 'fortress',
     city = s.kind === 'city';
   const count = Math.max(2, Math.min(106, Math.round(s.population / 1040)));
   const court = hall || (s.kind !== 'village' && count >= 10);

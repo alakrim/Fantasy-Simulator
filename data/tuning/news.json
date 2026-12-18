@@ -75,8 +75,8 @@
    "status": "placeholder",
    "hidden": true
   },
-  "perception.realmGap": {
-   "label": "Realms above their own an ordinary observer can read accurately",
+  "perception.rankGap": {
+   "label": "Ranks above their own an ordinary observer can read accurately",
    "value": 1,
    "min": 0,
    "max": 3,
@@ -109,7 +109,7 @@
    "hidden": true
   },
   "perception.glimpsePerGap": {
-   "label": "Drop in glimpse chance per realm the target stands above the observer",
+   "label": "Drop in glimpse chance per rank the target stands above the observer",
    "value": 10,
    "min": 0,
    "max": 50,
@@ -118,7 +118,7 @@
    "hidden": true
   },
   "perception.glimpseMin": {
-   "label": "Lowest chance a gifted perceiver catches a glimpse across large realm gaps",
+   "label": "Lowest chance a gifted perceiver catches a glimpse across large rank gaps",
    "value": 5,
    "min": 0,
    "max": 50,
@@ -126,22 +126,22 @@
    "status": "placeholder",
    "hidden": true
   },
-  "hide.minRealm": {
-   "label": "Lowest realm at which a cultivator can hide their strength (2 = Qi Condensation)",
+  "hide.minRank": {
+   "label": "Lowest rank at which someone can hide their strength (2 = Trained)",
    "value": 2,
    "min": 1,
    "max": 6,
    "status": "placeholder"
   },
   "hide.threshold": {
-   "label": "Minimum (prudence + guile - pride) score for a cultivator to keep strength hidden",
+   "label": "Minimum (prudence + guile - pride) score for someone to keep strength hidden",
    "value": 55,
    "min": -50,
    "max": 200,
    "status": "placeholder"
   },
-  "hide.layersDown": {
-   "label": "Realms lower a hidden cultivator appears to ordinary observers",
+  "hide.levelsDown": {
+   "label": "Ranks lower a hidden person appears to ordinary observers",
    "value": 1,
    "min": 1,
    "max": 4,
@@ -266,7 +266,7 @@
    "status": "placeholder"
   },
   "tell.seclusionLeak": {
-   "label": "Chance an outside witness in the county hears of a cultivator's seclusion",
+   "label": "Chance an outside witness in the county hears of someone's seclusion",
    "value": 20,
    "min": 0,
    "max": 100,
@@ -367,7 +367,7 @@
    "status": "placeholder"
   },
   "rumour.distortChance": {
-   "label": "Chance a detail shifts (wrong realm, county, or name) at each step of spread",
+   "label": "Chance a detail shifts (wrong rank, county, or name) at each step of spread",
    "value": 15,
    "min": 0,
    "max": 100,
@@ -440,8 +440,8 @@
    "unit": "years",
    "status": "placeholder"
   },
-  "mark.notableRealm": {
-   "label": "Minimum realm qualifying high ambition or pride for Ambitious and Proud marks",
+  "mark.notableRank": {
+   "label": "Minimum rank qualifying high ambition or pride for Ambitious and Proud marks",
    "value": 3,
    "min": 1,
    "max": 6,
@@ -463,7 +463,7 @@
    "status": "placeholder"
   },
   "mark.scarredWounds": {
-   "label": "Wounds suffered needed to earn Scarred without a dao injury",
+   "label": "Wounds suffered needed to earn Scarred without an old wound",
    "value": 2,
    "min": 1,
    "max": 10,
@@ -546,8 +546,8 @@
    "max": 100,
    "status": "placeholder"
   },
-  "mark.score.ambitiousRealm": {
-   "label": "Extra prominence per realm for the Ambitious mark",
+  "mark.score.ambitiousRank": {
+   "label": "Extra prominence per rank for the Ambitious mark",
    "value": 10,
    "min": 0,
    "max": 100,
@@ -560,8 +560,8 @@
    "max": 100,
    "status": "placeholder"
   },
-  "mark.score.proudRealm": {
-   "label": "Extra prominence per realm for the Proud mark",
+  "mark.score.proudRank": {
+   "label": "Extra prominence per rank for the Proud mark",
    "value": 8,
    "min": 0,
    "max": 100,
@@ -595,8 +595,8 @@
    "max": 200,
    "status": "placeholder"
   },
-  "mark.score.scarredDao": {
-   "label": "Extra prominence per dao injury for Scarred",
+  "mark.score.scarredPast": {
+   "label": "Extra prominence per past wound for Scarred",
    "value": 20,
    "min": 0,
    "max": 100,

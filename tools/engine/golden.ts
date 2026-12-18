@@ -11,7 +11,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { createWorld } from '../../src/sim/world.ts';
-import { step, XUN_PER_YEAR } from '../../src/sim/step.ts';
+import { step, TICKS_PER_YEAR } from '../../src/sim/step.ts';
 import { DEFAULT_SIM_TUNING as T } from '../../src/sim/tuning.ts';
 import { hashString } from '../../src/sim/util.ts';
 import { newsDigest } from '../../src/sim/news/index.ts';
@@ -47,7 +47,7 @@ export function hashWorldParts(w: World, prevChronicleLen: number, prevChronicle
   const peopleStr = `${w.people.length}#${w.living
     .map(
       (p) =>
-        `${p.id}:${p.died}:${p.faction}:${p.county}:${p.realm}.${p.layer}.${p.progress}:${p.spouse}:${p.dissent}:${p.memories.length}${
+        `${p.id}:${p.died}:${p.faction}:${p.county}:${p.rank}.${p.level}.${p.progress}:${p.spouse}:${p.dissent}:${p.memories.length}${
           p.journey ? `:${p.journey.to}.${p.journey.back ? 1 : 0}.${p.journey.next}.${p.journey.road}.${p.journey.tries}` : ''
         }${p.secluded ? `:s${p.secluded.why[0]}${p.secluded.until}` : ''}${p.woundedUntil ? `:w${p.woundedUntil}` : ''}${p.arts ? `:a${p.arts}` : ''}`,
     )
@@ -56,7 +56,7 @@ export function hashWorldParts(w: World, prevChronicleLen: number, prevChronicle
   const factionsStr = w.factions
     .map(
       (f) =>
-        `${f.id}:${f.ended}:${f.leader}:${f.seat}:${f.stones}:${f.grain}:${f.archivist}:${f.shortage ? 1 : 0}:${f.provision ?? 0}:${Object.keys(f.relations)
+        `${f.id}:${f.ended}:${f.leader}:${f.seat}:${f.wealth}:${f.grain}:${f.archivist}:${f.shortage ? 1 : 0}:${f.provision ?? 0}:${Object.keys(f.relations)
           .map(Number)
           .sort((a, b) => a - b)
           .map((k) => {
@@ -67,18 +67,11 @@ export function hashWorldParts(w: World, prevChronicleLen: number, prevChronicle
     )
     .join('|');
 
-  const countiesStr = w.counties.map((c) => `${c.owner}:${c.mortals}:${c.unrest}:${c.steward}`).join('|');
+  const countiesStr = w.counties.map((c) => `${c.owner}:${c.populace}:${c.unrest}:${c.steward}`).join('|');
 
-  const seatsStr = Object.keys(w.seats ?? {})
-    .sort()
-    .map((el) => {
-      const s = (w.seats as Record<string, { main: number; lesser: number[] }>)[el];
-      return `${el}=${s.main}/${s.lesser.join('.')}`;
-    })
-    .join(',');
   const treasuresStr = `${(w.treasures ?? [])
     .map((tr) => `${tr.id}:${tr.county}:${tr.holder}:${tr.keeper}:${tr.used ? 1 : 0}`)
-    .join('|')}#${seatsStr}`;
+    .join('|')}`;
 
   // Hash chronicle incrementally year by year so 150 years stays O(events).
   const newEvents: string[] = [];
@@ -107,7 +100,7 @@ export function runSeedParts(seed: string, years: number): YearHashes[] {
   let prevChronHash = '00000000';
 
   for (let y = 0; y < years; y++) {
-    for (let x = 0; x < XUN_PER_YEAR; x++) step(w, T);
+    for (let x = 0; x < TICKS_PER_YEAR; x++) step(w, T);
     const h = hashWorldParts(w, prevChronLen, prevChronHash);
     prevChronLen = w.chronicle.length;
     prevChronHash = h.chronicle;

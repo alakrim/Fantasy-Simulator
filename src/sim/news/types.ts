@@ -2,7 +2,7 @@
 // what each faction has heard, impressions of people, marks. Kept under one field,
 // `World.news`, so the rest of the world's state stays out of this lane.
 
-export type DistortionKind = 'none' | 'realm' | 'county' | 'person';
+export type DistortionKind = 'none' | 'rank' | 'county' | 'person';
 
 /** What one witness actually perceived at the exact moment an event occurred (Fix 2). */
 export interface WitnessObservation {
@@ -10,7 +10,7 @@ export interface WitnessObservation {
   faction: number; // witness faction id at the moment of the event (-1 if none)
   omen: boolean; // true if seen from a neighbouring/distant county as an omen
   person: number; // perceived subject person id if known by name then, else -1
-  realm: number; // perceived realm (0..6) from impressionOf then, or -1 if farBeyond/none
+  rank: number; // perceived rank (0..6) from impressionOf then, or -1 if farBeyond/none
   farBeyond: boolean;
   glimpsed: boolean;
 }
@@ -42,7 +42,7 @@ export interface NewsItem {
   notability: number;
   subjectPerson: number; // perceived main person (-1 if unknown/unnamed)
   subjectFaction: number; // faction linked to the event (-1 if none)
-  perceivedRealm: number; // 0..6, or -1 if unknown / "far beyond me"
+  perceivedRank: number; // 0..6, or -1 if unknown / "far beyond me"
   farBeyond: boolean;
   glimpsedHidden: boolean;
   county: number; // perceived county (-1 if unknown)
@@ -57,7 +57,7 @@ export interface NewsItem {
 /** What one observer perceives when sizing up another person. */
 export interface Impression {
   knownName: boolean;
-  apparentRealm: number; // 0..6, or -1 if farBeyond
+  apparentRank: number; // 0..6, or -1 if farBeyond
   farBeyond: boolean;
   glimpsedHidden: boolean;
   summary: string;
@@ -77,10 +77,10 @@ export interface Mark {
   reason: string;
 }
 
-/** What a faction believes about another faction's greatest cultivator from evidence. */
+/** What a faction believes about another faction's greatest expert from evidence. */
 export interface ExpertBelief {
   known: boolean;
-  bestRealm: number; // 0..6, or -1 if only known as "far beyond us"
+  bestRank: number; // 0..6, or -1 if only known as "far beyond us"
   farBeyond: boolean;
   certainty: number; // 0..100
   source: 'own' | 'direct' | 'rumour' | 'none';
@@ -105,7 +105,7 @@ export interface NewsStats {
   directReports: number;
   rumoursSpread: number;
   rumoursDistorted: number;
-  distortedRealm: number;
+  distortedRank: number;
   distortedCounty: number;
   distortedPerson: number;
   byKindSeen: Record<string, number>;

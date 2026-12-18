@@ -28,6 +28,16 @@ function copyTuningFilesToTemp() {
   return dir;
 }
 
+/** Mark one parameter of a temp copy "calibrated", to test that saving turns it "tuned". */
+function markCalibrated(dir, file, id) {
+  const path = join(dir, `${file}.json`);
+  const text = readFileSync(path, 'utf8');
+  const at = text.indexOf(`"${id}": {`);
+  assert.ok(at >= 0, `${file}.${id} must exist`);
+  const status = text.indexOf('"status": "placeholder"', at);
+  writeFileSync(path, text.slice(0, status) + '"status": "calibrated"' + text.slice(status + '"status": "placeholder"'.length), 'utf8');
+}
+
 function countDiffLines(before, after) {
   const a = before.split('\n');
   const b = after.split('\n');
@@ -43,7 +53,7 @@ test('tuning store: finds exact numeric value spans for every parameter in all f
   const loaded = loadAllTuning(REAL_TUNING_DIR);
   assert.deepEqual(loaded.order, TUNING_FILES);
   assert.ok(loaded.totals.total >= 460, `expected at least 460 params, got ${loaded.totals.total}`);
-  assert.ok(loaded.files.sim.params['seclusion.calm'], 'seclusion.calm must be present');
+  assert.ok(loaded.files.sim.params['seclusion.plateau.chance'], 'seclusion.plateau.chance must be present');
 
   for (const name of TUNING_FILES) {
     const raw = readFileSync(join(REAL_TUNING_DIR, `${name}.json`), 'utf8');
@@ -91,19 +101,20 @@ test('tuning store: round trip with no changes leaves identical bytes for all fi
 test('tuning store: one change in each file updates value and sets status to "tuned" in place (including calibrated -> tuned)', () => {
   const dir = copyTuningFilesToTemp();
   try {
+    markCalibrated(dir, 'skill', 'trial.chance.adept');
     const beforeTexts = Object.fromEntries(
       TUNING_FILES.map((name) => [name, readFileSync(join(dir, `${name}.json`), 'utf8')]),
     );
     const loaded = loadAllTuning(dir);
     const hashes = Object.fromEntries(TUNING_FILES.map((name) => [name, loaded.files[name].hash]));
 
-    // Pick one parameter in each file, including a negative value and a "calibrated" param in breakthrough.json.
+    // Pick one parameter in each file, including a negative value and a "calibrated" param in skill.json.
     const picks = {
-      sim: { id: 'seclusion.calm', delta: 1 },
-      roots: { id: 'chance.commoner', delta: 1 },
-      breakthrough: { id: 'difficulty.foundation', delta: 1 }, // status: "calibrated" -> "tuned"
+      sim: { id: 'seclusion.plateau.chance', delta: 1 },
+      skill: { id: 'trial.chance.adept', delta: 1 }, // status: "calibrated" -> "tuned"
       laws: { id: 'optional.min', delta: 1 },
-      knowledge: { id: 'senses.mortal', delta: -1 },
+      news: { id: 'hide.threshold', delta: 1 },
+      voice: { id: 'stance.hostileOpinion', delta: -1 },
     };
 
     const changes = {};
@@ -140,12 +151,12 @@ test('tuning store: one change in each file updates value and sets status to "tu
     // Saving an already-tuned parameter again keeps "tuned" and touches only the 1 value line.
     const loaded2 = loadAllTuning(dir);
     const hashes2 = Object.fromEntries(TUNING_FILES.map((name) => [name, loaded2.files[name].hash]));
-    const btBefore2 = readFileSync(join(dir, 'breakthrough.json'), 'utf8');
-    const curVal = loaded2.files.breakthrough.params['difficulty.foundation'].value;
-    saveTuningChanges(dir, { changes: { breakthrough: { 'difficulty.foundation': curVal + 1 } }, hashes: hashes2 });
-    const btAfter2 = readFileSync(join(dir, 'breakthrough.json'), 'utf8');
+    const btBefore2 = readFileSync(join(dir, 'skill.json'), 'utf8');
+    const curVal = loaded2.files.skill.params['trial.chance.adept'].value;
+    saveTuningChanges(dir, { changes: { skill: { 'trial.chance.adept': curVal + 1 } }, hashes: hashes2 });
+    const btAfter2 = readFileSync(join(dir, 'skill.json'), 'utf8');
     assert.equal(countDiffLines(btBefore2, btAfter2), 1, 're-saving an already-tuned param changes only its value line');
-    assert.equal(JSON.parse(btAfter2).params['difficulty.foundation'].status, 'tuned');
+    assert.equal(JSON.parse(btAfter2).params['trial.chance.adept'].status, 'tuned');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -157,19 +168,19 @@ test('tuning store: refuses stale files edited on disk after loading and writes 
     const loaded = loadAllTuning(dir);
     const hashes = Object.fromEntries(TUNING_FILES.map((name) => [name, loaded.files[name].hash]));
 
-    // Simulate an external edit on disk to breakthrough.json.
-    const btPath = join(dir, 'breakthrough.json');
-    const external = patchTuningFileText(readFileSync(btPath, 'utf8'), { 'difficulty.foundation': 34 }).text;
+    // Simulate an external edit on disk to skill.json.
+    const btPath = join(dir, 'skill.json');
+    const external = patchTuningFileText(readFileSync(btPath, 'utf8'), { 'trial.chance.adept': 34 }).text;
     writeFileSync(btPath, external, 'utf8');
     const simBefore = readFileSync(join(dir, 'sim.json'), 'utf8');
 
-    // Attempt a multi-file save touching both sim.json and breakthrough.json.
+    // Attempt a multi-file save touching both sim.json and skill.json.
     assert.throws(
       () =>
         saveTuningChanges(dir, {
           changes: {
-            sim: { 'seclusion.calm': loaded.files.sim.params['seclusion.calm'].value + 1 },
-            breakthrough: { 'difficulty.foundation': 30 },
+            sim: { 'seclusion.plateau.chance': loaded.files.sim.params['seclusion.plateau.chance'].value + 1 },
+            skill: { 'trial.chance.adept': 30 },
           },
           hashes,
         }),
@@ -189,15 +200,15 @@ test('tuning store: refuses out-of-range, non-integer, unknown id and unknown fi
   try {
     const loaded = loadAllTuning(dir);
     const hashes = Object.fromEntries(TUNING_FILES.map((name) => [name, loaded.files[name].hash]));
-    const calm = loaded.files.sim.params['seclusion.calm'];
+    const calm = loaded.files.sim.params['seclusion.plateau.chance'];
     const simBefore = readFileSync(join(dir, 'sim.json'), 'utf8');
 
     const badPayloads = [
-      { sim: { 'seclusion.calm': calm.max + 1 } },
-      { sim: { 'seclusion.calm': calm.min - 1 } },
-      { sim: { 'seclusion.calm': 2.5 } },
-      { sim: { 'seclusion.calm': '3' } },
-      { sim: { 'seclusion.calm': NaN } },
+      { sim: { 'seclusion.plateau.chance': calm.max + 1 } },
+      { sim: { 'seclusion.plateau.chance': calm.min - 1 } },
+      { sim: { 'seclusion.plateau.chance': 2.5 } },
+      { sim: { 'seclusion.plateau.chance': '3' } },
+      { sim: { 'seclusion.plateau.chance': NaN } },
       { sim: { 'seclusion.not_a_real_param': 1 } },
       { nonexistent: { 'a.b': 1 } },
     ];
@@ -221,15 +232,15 @@ test('tuning store: refuses out-of-range, non-integer, unknown id and unknown fi
 test('tuning store: recognizes status "tuned" in stats without altering status on disk', () => {
   const dir = copyTuningFilesToTemp();
   try {
-    const rootsPath = join(dir, 'roots.json');
-    const original = readFileSync(rootsPath, 'utf8');
+    const skillPath = join(dir, 'skill.json');
+    const original = readFileSync(skillPath, 'utf8');
     const withTuned = original.replace('"status": "placeholder"', '"status": "tuned"');
-    writeFileSync(rootsPath, withTuned, 'utf8');
+    writeFileSync(skillPath, withTuned, 'utf8');
 
     const loaded = loadAllTuning(dir);
-    assert.equal(loaded.files.roots.stats.tuned, 1);
+    assert.equal(loaded.files.skill.stats.tuned, 1);
     assert.equal(loaded.totals.tuned, 1);
-    assert.equal(loaded.files.roots.stats.placeholders, loaded.files.roots.stats.total - 1);
+    assert.equal(loaded.files.skill.stats.placeholders, loaded.files.skill.stats.total - 1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

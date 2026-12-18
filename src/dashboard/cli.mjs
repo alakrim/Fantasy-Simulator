@@ -81,7 +81,7 @@ if (isMain) {
     const { maxWorkers } = app.runner.getQueueStats();
     console.log('');
     console.log('============================================================');
-    console.log('  Family Cultivation Game — Tuning Dashboard');
+    console.log('  Fantasy Simulator — Tuning Dashboard');
     console.log('------------------------------------------------------------');
     console.log(`  Address:           ${info.url}`);
     console.log(`  Parallel workers:  ${maxWorkers} (cores - 1)`);

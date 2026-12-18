@@ -1,4 +1,4 @@
-// Types for the voice layer (docs/09-voice-brief.md).
+// Types for the voice level (docs/09-voice-brief.md).
 //
 // The simulation decides every frame, disposition (tell / keep / bend) and stance
 // deterministically from beliefs — never truth. Both the template voice and the
@@ -38,17 +38,17 @@ export interface VoiceFact {
   subjectPerson: number;
   /** Faction this fact concerns, or -1. */
   subjectFaction: number;
-  /** True when boasting/pride applies (e.g. realm, victories, strength). */
+  /** True when boasting/pride applies (e.g. rank, victories, strength). */
   boastsStrength: boolean;
 }
 
 export interface SpeakerSelfView {
   id: number;
   name: string;
-  realm: number;
-  realmName: string;
-  admittedRealm: number;
-  admittedRealmName: string;
+  rank: number;
+  rankName: string;
+  admittedRank: number;
+  admittedRankName: string;
   hidingStrength: boolean;
   factionId: number;
   house: string;
@@ -59,7 +59,7 @@ export interface SpeakerSelfView {
 
 export interface AskerView {
   id: number;
-  name: string; // "an unknown cultivator" if not known by name
+  name: string; // "a stranger" if not known by name
   knownName: boolean;
   sameHouse: boolean;
   closeKin: boolean;

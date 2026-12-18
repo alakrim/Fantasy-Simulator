@@ -4,7 +4,7 @@
 // geography (`w.geo`) and news (`w.news`). Omits `w.living` from the serialized people
 // payload and stores only `livingIds` so people are never duplicated and `loadWorld`
 // restores exact object references (`loaded.living[i] === loaded.people[id]`), even
-// for mid-year saves before xun 0 prunes newly dead people.
+// for mid-year saves before tick 0 prunes newly dead people.
 // Caches keyed by `w.geo` (src/sim/reach.ts WeakMaps) are never saved and rebuild on demand.
 //
 // E5: a compressed form (`saveCompressed`, `loadCompressed`) with the standard gzip streams,
@@ -13,7 +13,7 @@
 // wrote it as an object with numeric keys still load.
 
 import type { World } from '../sim/types.ts';
-import { XUN_PER_YEAR } from '../sim/types.ts';
+import { TICKS_PER_YEAR } from '../sim/types.ts';
 
 export const SAVE_VERSION = 1;
 
@@ -141,7 +141,7 @@ export async function loadCompressed(bytes: Uint8Array): Promise<World> {
 
 /** True at the turn of each year (the tick that ends a year), and never before the first year has run. */
 export function autosaveDue(w: World): boolean {
-  return w.tick > 0 && w.tick % XUN_PER_YEAR === 0;
+  return w.tick > 0 && w.tick % TICKS_PER_YEAR === 0;
 }
 
 /** Bytes as base64 text, for storage that keeps only text (a browser's localStorage). */

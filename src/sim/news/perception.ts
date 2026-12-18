@@ -3,13 +3,13 @@
 //
 // Every person carries a hidden perception gift (0 dull .. 4 rare) rolled
 // deterministically from the tunable population distribution in data/tuning/news.json.
-// Strong cultivators whose temperament leans cautious/guarded hide their strength;
-// ordinary observers only read realms up to `perception.realmGap` above their own
+// Strong people whose temperament leans cautious/guarded hide their strength;
+// ordinary observers only read ranks up to `perception.rankGap` above their own
 // ("far beyond me" beyond that), while observers with strong perception catch glimpses
 // of hidden strength.
 
 import type { Person, World } from '../types.ts';
-import { REALM_NAMES } from '../types.ts';
+import { rankName, topRank } from '../rules.ts';
 import { below, clamp, roll } from '../util.ts';
 import { t, type Tuning } from '../tuning.ts';
 import { fullName, isCloseKin } from '../people.ts';
@@ -41,7 +41,7 @@ export function perceptionOf(w: World, T: Tuning, p: Person): number {
 /**
  * How much a person's hidden perception gift speeds up (or slows down) learning
  * new arts and methods. Offered for the simulation side to wire into seclusion
- * and cultivation (docs/news-notes.md).
+ * and training (docs/news-notes.md).
  */
 export function perceptionLearningBonus(w: World, T: Tuning, p: Person): PerceptionLearningBonus {
   const tier = perceptionOf(w, T, p);
@@ -58,19 +58,19 @@ export function perceptionLearningBonus(w: World, T: Tuning, p: Person): Percept
 }
 
 /**
- * Whether `p` keeps their true strength hidden by habit: a mechanism from realm
+ * Whether `p` keeps their true strength hidden by habit: a mechanism from rank
  * and temperament (prudence + guile - pride), never a special case by faction type.
  */
 export function hidesStrength(T: Tuning, p: Person): boolean {
-  if (p.realm < t(T, 'news.hide.minRealm')) return false;
+  if (p.rank < t(T, 'news.hide.minRank')) return false;
   const q = p.personality;
   return q.prudence + q.guile - q.pride >= t(T, 'news.hide.threshold');
 }
 
-/** The realm `p` presents to an ordinary eye when hiding their strength. */
-export function veiledRealm(T: Tuning, p: Person): number {
-  if (!hidesStrength(T, p)) return p.realm;
-  return Math.max(1, p.realm - t(T, 'news.hide.layersDown'));
+/** The rank `p` presents to an ordinary eye when hiding their strength. */
+export function veiledRank(T: Tuning, p: Person): number {
+  if (!hidesStrength(T, p)) return p.rank;
+  return Math.max(1, p.rank - t(T, 'news.hide.levelsDown'));
 }
 
 /** Whether `observer` already knows `target` by name from faction, kin, memory, or news. */
@@ -96,7 +96,7 @@ export function glimpseChance(w: World, T: Tuning, observer: Person, target: Per
   const minTier = t(T, 'news.perception.glimpseMinTier');
   if (tier < minTier) return 0;
   const base = t(T, 'news.perception.glimpseBase') + (tier >= 4 ? t(T, 'news.perception.glimpseRareBonus') : 0);
-  const gap = Math.max(0, target.realm - observer.realm);
+  const gap = Math.max(0, target.rank - observer.rank);
   const penalty = gap * t(T, 'news.perception.glimpsePerGap');
   return clamp(base - penalty, t(T, 'news.perception.glimpseMin'), 100);
 }
@@ -104,8 +104,8 @@ export function glimpseChance(w: World, T: Tuning, observer: Person, target: Per
 /**
  * What `observer` makes of `target` on meeting or seeing them:
  * - Name only if already known (faction, kin, memory, or heard news).
- * - Realm readable up to `observer.realm + news.perception.realmGap`; beyond that: "far beyond me".
- * - If `target` hides their strength, an ordinary observer sees the veiled realm;
+ * - Rank readable up to `observer.rank + news.perception.rankGap`; beyond that: "far beyond me".
+ * - If `target` hides their strength, an ordinary observer sees the veiled rank;
  *   an observer with strong perception may catch a glimpse of hidden depth.
  */
 export function impressionOf(
@@ -121,18 +121,18 @@ export function impressionOf(
   if (observer.id === target.id) {
     return {
       knownName: true,
-      apparentRealm: target.realm,
+      apparentRank: target.rank,
       farBeyond: false,
       glimpsedHidden: false,
-      summary: fillTemplate(NEWS_CONTENT.impressions.knownRealm, { who, realm: REALM_NAMES[target.realm] }),
+      summary: fillTemplate(NEWS_CONTENT.impressions.knownRank, { who, rank: rankName(target.rank) }),
     };
   }
 
   const hiding = hidesStrength(T, target);
-  const shownRealm = hiding ? veiledRealm(T, target) : target.realm;
-  const maxReadable = observer.realm + t(T, 'news.perception.realmGap');
-  const farBeyond = shownRealm > maxReadable;
-  const apparentRealm = farBeyond ? -1 : shownRealm;
+  const shownRank = hiding ? veiledRank(T, target) : target.rank;
+  const maxReadable = observer.rank + t(T, 'news.perception.rankGap');
+  const farBeyond = shownRank > maxReadable;
+  const apparentRank = farBeyond ? -1 : shownRank;
 
   let glimpsedHidden = false;
   if (hiding) {
@@ -146,19 +146,19 @@ export function impressionOf(
   if (glimpsedHidden && farBeyond) {
     summary = fillTemplate(NEWS_CONTENT.impressions.glimpseBeyond, { who });
   } else if (glimpsedHidden) {
-    summary = fillTemplate(NEWS_CONTENT.impressions.glimpse, { who, realm: REALM_NAMES[apparentRealm] });
+    summary = fillTemplate(NEWS_CONTENT.impressions.glimpse, { who, rank: rankName(apparentRank) });
   } else if (farBeyond) {
     summary = fillTemplate(NEWS_CONTENT.impressions.farBeyond, { who });
   } else {
-    summary = fillTemplate(NEWS_CONTENT.impressions.knownRealm, { who, realm: REALM_NAMES[apparentRealm] });
+    summary = fillTemplate(NEWS_CONTENT.impressions.knownRank, { who, rank: rankName(apparentRank) });
   }
 
-  return { knownName, apparentRealm, farBeyond, glimpsedHidden, summary };
+  return { knownName, apparentRank, farBeyond, glimpsedHidden, summary };
 }
 
-/** Deterministic helper used when distorting a perceived realm in a rumour. */
-export function distortRealm(w: World, realm: number, eventIndex: number, targetFaction: number): number {
-  const dir = below(2, w.seed, 'NEWS/distort/realm', w.year, eventIndex, targetFaction) === 0 ? -1 : 1;
-  const next = clamp(realm + dir, 1, 6);
-  return next === realm ? clamp(realm - dir, 1, 6) : next;
+/** Deterministic helper used when distorting a perceived rank in a rumour. */
+export function distortRank(w: World, rank: number, eventIndex: number, targetFaction: number): number {
+  const dir = below(2, w.seed, 'NEWS/distort/rank', w.year, eventIndex, targetFaction) === 0 ? -1 : 1;
+  const next = clamp(rank + dir, 1, topRank());
+  return next === rank ? clamp(rank - dir, 1, topRank()) : next;
 }

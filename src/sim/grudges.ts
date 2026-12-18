@@ -1,7 +1,7 @@
 // Who holds a grudge against whom (docs/06 §3.4), looked up by the one wronged.
 //
-// Each xun, those whose year it is weigh their enemies: everyone alive who remembers a wrong
-// they did. Looking through everyone's memories on every xun is slow, so the world keeps an
+// Each tick, those whose year it is weigh their enemies: everyone alive who remembers a wrong
+// they did. Looking through everyone's memories on every tick is slow, so the world keeps an
 // index from a person to those who may hold a grudge against them. It answers exactly what the
 // full search would: the index only says where to look, and each answer is checked against
 // the memories as they are now. It is built from everyone once a year (each new `w.living`),

@@ -9,7 +9,7 @@ import type { World } from './types.ts';
 import type { HeardItem, Knowledge, MapLayer, MapProjection, Mover, Omen, ProjectedFaction, ProjectedSettlement, RelationKind } from '../contracts/map.ts';
 import { div } from './util.ts';
 import { t, type Tuning, DEFAULT_SIM_TUNING } from './tuning.ts';
-import { ELEMENTS } from './people.ts';
+import { yearPart } from './clock.ts';
 import { roadOf } from './journeys.ts';
 import { factionNews } from './news/index.ts';
 
@@ -32,7 +32,7 @@ export function heardBy(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUNING
       county: n.county >= 0 ? n.county : null,
       person: n.subjectPerson >= 0 ? n.subjectPerson : null,
       faction: n.subjectFaction >= 0 ? n.subjectFaction : null,
-      realm: n.perceivedRealm >= 0 ? n.perceivedRealm : null,
+      rank: n.perceivedRank >= 0 ? n.perceivedRank : null,
       farBeyond: n.farBeyond,
       certainty: n.certainty,
       hops: n.hops,
@@ -75,8 +75,8 @@ export function knowledgeOf(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TU
 const SETTLEMENT = (w: World, county: number): ProjectedSettlement['kind'] => {
   const owner = w.counties[county].owner;
   const f = owner >= 0 ? w.factions[owner] : null;
-  if (f && f.seat === county) return f.kind === 'sect' ? 'sect_gate' : f.kind === 'mercenary' ? 'fortress' : 'town';
-  const m = w.counties[county].mortals;
+  if (f && f.seat === county) return f.kind === 'order' ? 'order_hall' : f.kind === 'company' ? 'fortress' : 'town';
+  const m = w.counties[county].populace;
   return m >= 60000 ? 'city' : m >= 20000 ? 'town' : 'village';
 };
 
@@ -125,11 +125,12 @@ export function projectFor(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUN
     const k = knowledge[c.id];
     if (k < RUMOURED) continue;
     const step = k >= WATCHED ? 10 : k >= KNOWN ? 100 : 1000;
-    settlements.push({ id: c.id, county: c.id, name: w.geo.counties[c.id].name, kind: SETTLEMENT(w, c.id), population: div(c.mortals + div(step, 2), step) * step, owner: owners[c.id] });
+    settlements.push({ id: c.id, county: c.id, name: w.geo.counties[c.id].name, kind: SETTLEMENT(w, c.id), population: div(c.populace + div(step, 2), step) * step, owner: owners[c.id] });
   }
 
   // Omens: what happened lately where we can see, and the great signs everyone sees.
   const omens: Omen[] = [];
+  const greatRank = t(T, 'chronicle.greatRank');
   const since = w.year - 1;
   let first = w.chronicle.length;
   while (first > 0 && w.chronicle[first - 1].year >= since) first--;
@@ -138,8 +139,10 @@ export function projectFor(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUN
     const visible = knowledge[e.county] >= KNOWN || e.notability >= 3;
     if (!visible) continue;
     const person = e.people.length ? w.people[e.people[0]] : null;
-    if (e.kind.startsWith('breakthrough.') && person && person.realm >= 4) omens.push({ county: e.county, kind: 'breakthrough', intensity: person.realm >= 5 ? 3 : 2 });
-    else if (e.kind.startsWith('death.') && person && person.realm >= 4) omens.push({ county: e.county, kind: 'death_of_a_great', intensity: person.realm >= 5 ? 3 : 2 });
+    const great = !!person && person.rank >= greatRank;
+    const intensity = person && person.rank > greatRank ? 3 : 2;
+    if (e.kind === 'rise' && great) omens.push({ county: e.county, kind: 'rise', intensity });
+    else if (e.kind.startsWith('death.') && great) omens.push({ county: e.county, kind: 'death_of_a_great', intensity });
     else if (e.kind === 'battle.won' || e.kind === 'battle.lost' || e.kind === 'raid' || e.kind === 'raid.repelled') omens.push({ county: e.county, kind: 'battle', intensity: e.notability >= 2 ? 2 : 1 });
   }
 
@@ -151,7 +154,7 @@ export function projectFor(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUN
     const own = p.faction === viewer;
     if (!own && knowledge[p.county] < WATCHED) continue;
     const road = roadOf(w, T, p, own);
-    if (road) movers.push({ id: p.id, kind: 'cultivator', faction: own ? viewer : null, path: road.path, progress: road.progress });
+    if (road) movers.push({ id: p.id, kind: 'traveller', faction: own ? viewer : null, path: road.path, progress: road.progress });
   }
 
   const heard = heardBy(w, viewer, T);
@@ -170,14 +173,14 @@ export function projectFor(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUN
       ],
     },
     {
-      id: 'veins',
-      label: 'Known spirit veins',
-      values: w.counties.map((c) => {
-        if (knowledge[c.id] < WATCHED || !c.veins.length) return null;
-        return c.veins.slice().sort((a, b) => b.grade - a.grade)[0].element;
-      }),
-      palette: 'categorical',
-      legend: ELEMENTS.map((e) => ({ value: e, label: e[0].toUpperCase() + e.slice(1) })),
+      id: 'minerals',
+      label: 'Known ore and stone',
+      values: w.counties.map((c) => (knowledge[c.id] >= WATCHED ? w.geo.counties[c.id].minerals : null)),
+      palette: 'sequential',
+      legend: [
+        { value: 0, label: 'None to speak of' },
+        { value: 100, label: 'Rich' },
+      ],
     },
     {
       id: 'standing',
@@ -192,5 +195,5 @@ export function projectFor(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUN
     },
   ];
 
-  return { year: w.year, term: div((w.tick % 36) * 2, 3), owners, factions, relations, settlements, movers, omens, knowledge, layers, heard, focus: null };
+  return { year: w.year, term: yearPart(w.tick), owners, factions, relations, settlements, movers, omens, knowledge, layers, heard, focus: null };
 }

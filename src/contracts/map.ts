@@ -75,7 +75,7 @@ export interface Edge {
   a: number;
   b: number;
   kind: EdgeKind; // 'pass' crosses a mountain range; 'sea' joins coasts across water
-  days: number; // travel time on foot for a mortal, whole days, >= 1
+  days: number; // travel time on foot for an ordinary traveller, whole days, >= 1
   border: number; // shared border length in cells (0 for sea links)
 }
 
@@ -110,7 +110,7 @@ export type RelationKind = 'war' | 'feud' | 'alliance' | 'vassal' | 'marriage' |
 export interface ProjectedFaction {
   id: number;
   name: string;
-  kind: 'family' | 'sect' | 'mercenary' | 'dynasty' | 'cult' | 'other';
+  kind: 'family' | 'order' | 'company' | 'dynasty' | 'cult' | 'other';
   colour: string; // "#rrggbb"
   seat: number | null; // county of its seat
   isPlayer: boolean;
@@ -120,15 +120,15 @@ export interface ProjectedSettlement {
   id: number;
   county: number;
   name: string;
-  kind: 'city' | 'town' | 'village' | 'sect_gate' | 'fortress' | 'market' | 'ruin';
-  population: number; // mortals, rounded as the player knows it
+  kind: 'city' | 'town' | 'village' | 'order_hall' | 'fortress' | 'market' | 'ruin';
+  population: number; // people, rounded as the player knows it
   owner: number | null; // faction id
 }
 
 /** Something moving between counties: drawn along the edges of `path`. */
 export interface Mover {
   id: number;
-  kind: 'army' | 'envoy' | 'caravan' | 'travellers' | 'cultivator' | 'refugees';
+  kind: 'army' | 'envoy' | 'caravan' | 'travellers' | 'traveller' | 'refugees';
   faction: number | null;
   path: number[]; // county ids, consecutive ones joined by an Edge
   progress: number; // 0..1000 along the whole path
@@ -137,24 +137,24 @@ export interface Mover {
 /** Something happening in a county that the player's people can see from afar. */
 export interface Omen {
   county: number;
-  kind: 'breakthrough' | 'tribulation' | 'death_of_a_great' | 'battle' | 'grotto_opening' | 'disaster' | 'festival';
+  kind: 'rise' | 'death_of_a_great' | 'battle' | 'wonder' | 'disaster' | 'festival';
   intensity: number; // 1..3
 }
 
 /**
  * Something the player's faction has heard: seen by its own people (hops 0) or passed on as
- * rumour. It is what reached them, not what happened: the realm, the place, even the person
+ * rumour. It is what reached them, not what happened: the rank, the place, even the person
  * may be wrong. The same list a council weighs (news.ts), newest first.
  */
 export interface HeardItem {
   id: number; // stable for the world's life
-  kind: string; // what happened, as heard: "breakthrough.4", "duel.high", "secluded", "journey.passed"…
+  kind: string; // what happened, as heard: "rise.4", "duel.high", "secluded", "journey.passed"…
   year: number; // when it is said to have happened
   heard: number; // the year it reached us
   county: number | null; // where it is said to have happened
   person: number | null; // whom it is about, if named
   faction: number | null; // whose they are; may be a faction not in `factions`
-  realm: number | null; // the realm they seemed to be, 0..6; null if unknown
+  rank: number | null; // the rank they seemed to be (0 .. the ruleset's top); null if unknown
   farBeyond: boolean; // seemed far beyond the one who saw them
   certainty: number; // 0..100
   hops: number; // 0 seen by our own people; more is hearsay
@@ -165,7 +165,7 @@ export interface HeardItem {
 export type Knowledge = 0 | 1 | 2 | 3; // 0 unknown (black) · 1 rumoured · 2 known · 3 watched now
 
 /**
- * A choropleth the game defines (influence, face, known veins, root lineages…).
+ * A choropleth the game defines (influence, face, known resources…).
  * The map draws any of these without knowing what they mean.
  */
 export interface MapLayer {
@@ -179,7 +179,7 @@ export interface MapLayer {
 
 export interface MapProjection {
   year: number;
-  term: number; // solar term 0..23 (0 = Start of Spring); drives the season on the map
+  term: number; // where in the year, in 24ths (0 = the start of spring; sim/clock.ts yearPart); drives the season on the map
   owners: (number | null)[]; // faction id per county, null = unclaimed
   factions: ProjectedFaction[];
   relations: { a: number; b: number; kind: RelationKind }[]; // only those the player knows

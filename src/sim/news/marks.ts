@@ -35,7 +35,7 @@ export function marksOf(w: World, T: Tuning = DEFAULT_SIM_TUNING, p: Person): Ma
   const prudenceGate = t(T, 'news.mark.prudenceGate');
   const schemingMargin = t(T, 'news.mark.schemingLoyaltyMargin');
   const ironRules = t(T, 'news.mark.ironHandedRules');
-  const notableRealm = t(T, 'news.mark.notableRealm');
+  const notableRank = t(T, 'news.mark.notableRank');
   const cautiousMaxAmb = t(T, 'news.mark.cautiousMaxAmbition');
   const humbleAgeMargin = t(T, 'news.mark.humbleAgeMargin');
   const scarredWounds = t(T, 'news.mark.scarredWounds');
@@ -74,14 +74,14 @@ export function marksOf(w: World, T: Tuning = DEFAULT_SIM_TUNING, p: Person): Ma
   if (q.loyalty >= hi && q.prudence >= prudenceGate) {
     candidates.push({ id: 'steadfast', score: q.loyalty + q.prudence });
   }
-  if (q.ambition >= hi && (rules > 0 || p.realm >= notableRealm)) {
-    candidates.push({ id: 'ambitious', score: q.ambition + p.realm * t(T, 'news.mark.score.ambitiousRealm') });
+  if (q.ambition >= hi && (rules > 0 || p.rank >= notableRank)) {
+    candidates.push({ id: 'ambitious', score: q.ambition + p.rank * t(T, 'news.mark.score.ambitiousRank') });
   }
   if (q.prudence >= hi && q.ambition <= cautiousMaxAmb) {
     candidates.push({ id: 'cautious', score: q.prudence + (t(T, 'news.mark.score.cautiousBase') - q.ambition) });
   }
-  if (q.pride >= hi && ((p.arts ?? 0) > 0 || p.realm >= notableRealm)) {
-    candidates.push({ id: 'proud', score: q.pride + p.realm * t(T, 'news.mark.score.proudRealm') });
+  if (q.pride >= hi && ((p.arts ?? 0) > 0 || p.rank >= notableRank)) {
+    candidates.push({ id: 'proud', score: q.pride + p.rank * t(T, 'news.mark.score.proudRank') });
   } else if (q.pride <= lo && years >= minAge + humbleAgeMargin) {
     candidates.push({ id: 'humble', score: t(T, 'news.mark.score.humbleBase') - q.pride });
   }
@@ -91,8 +91,9 @@ export function marksOf(w: World, T: Tuning = DEFAULT_SIM_TUNING, p: Person): Ma
       candidates.push({ id: 'renowned', score: t(T, 'news.mark.score.renownedBase') + (f.tenure?.renown ?? 0) * t(T, 'news.mark.score.renownedStep') });
     }
   }
-  if (p.daoInjuries > 0 || wounded >= scarredWounds) {
-    candidates.push({ id: 'scarred', score: t(T, 'news.mark.score.scarredBase') + p.daoInjuries * t(T, 'news.mark.score.scarredDao') + wounded * t(T, 'news.mark.score.scarredWound') });
+  const scars = p.wounds ?? 0;
+  if (scars > 0 || wounded >= scarredWounds) {
+    candidates.push({ id: 'scarred', score: t(T, 'news.mark.score.scarredBase') + scars * t(T, 'news.mark.score.scarredPast') + wounded * t(T, 'news.mark.score.scarredWound') });
   }
 
   candidates.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));

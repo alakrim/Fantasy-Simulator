@@ -21,7 +21,7 @@ test('beliefs about others come from evidence, with error that grows with distan
     for (const [id, e] of Object.entries(f.intel ?? {})) {
       const g = w.factions[Number(id)];
       assert.equal(g.ended, -1, 'no beliefs kept about factions that are gone');
-      assert.ok(e.year <= w.year && Number.isInteger(e.power) && Number.isInteger(e.stones));
+      assert.ok(e.year <= w.year && Number.isInteger(e.power) && Number.isInteger(e.wealth));
       total++;
       if (e.year < w.year - 1) wrong++; // stale: formed from older evidence
     }

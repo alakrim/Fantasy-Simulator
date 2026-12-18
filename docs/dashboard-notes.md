@@ -23,7 +23,7 @@
   - Unsaved edits live in browser `localStorage`, never touching files on disk until saved.
 - **Experiments, saved against changed (`src/dashboard/runner.mjs`, `src/dashboard/public/markdown.js`):**
   - Built dynamically from `tools/experiments.json`, with fields for every argument (`integer`, `text`, `text-list`) and flag (`--why`, `--level`, etc.).
-  - Runs Saved (no overrides) and Changed (temporary overrides file via `CULTIVATION_TUNING_OVERRIDES`, deleted right after completion or cancellation) side by side as separate child processes.
+  - Runs Saved (no overrides) and Changed (temporary overrides file via `SIM_TUNING_OVERRIDES`, deleted right after completion or cancellation) side by side as separate child processes.
   - Bounded parallel queue capped at `max(1, cores - 1)` workers; every run can be cancelled (kills its child processes).
   - Renders Markdown prose and aligned tables with matching cell-diff highlights between Saved and Changed.
 - **One world (`src/dashboard/world-runner.ts`, `src/dashboard/public/charts.js`):**

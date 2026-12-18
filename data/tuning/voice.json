@@ -1,6 +1,6 @@
 {
  "system": "voice",
- "title": "The voice layer: what people say, and what the model may spend",
+ "title": "The voice level: what people say, and what the model may spend",
  "doc": "docs/09-voice-brief.md",
  "params": {
   "stance.warmOpinion": {
@@ -231,7 +231,7 @@
    "status": "placeholder"
   },
   "bend.storesInflatePct": {
-   "label": "Percent of own spirit stones claimed when boasting/bending reserves",
+   "label": "Percent of own wealth claimed when boasting/bending reserves",
    "value": 130,
    "min": 100,
    "max": 300,

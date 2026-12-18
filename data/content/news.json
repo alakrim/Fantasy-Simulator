@@ -2,11 +2,11 @@
  "status": "placeholder",
  "note": "Plain templates for witness reports, rumours, impressions and marks (docs/08-news-brief.md). No invented lore.",
  "impressions": {
-  "knownRealm": "{who} ({realm})",
+  "knownRank": "{who} ({rank})",
   "farBeyond": "{who}, far beyond me",
-  "glimpse": "{who} (seems {realm}, yet something deeper stirs beneath)",
+  "glimpse": "{who} (seems {rank}, yet something deeper stirs beneath)",
   "glimpseBeyond": "{who}, far beyond me (and holding more back)",
-  "stranger": "an unknown cultivator"
+  "stranger": "a stranger"
  },
  "reports": {
   "witness": "{teller} saw in {county}: {detail}",
@@ -14,15 +14,15 @@
   "omen": "{teller} saw signs from {county}: {detail}",
   "secluded": "{teller} reports that {who} has withdrawn into seclusion in {county}.",
   "rumour": "Word from {source} ({certainty}% sure): {detail}",
-  "rumourDistortedRealm": "Word from {source} ({certainty}% sure): {who}, said to be {realm}, in {county} ({kind}).",
+  "rumourDistortedRank": "Word from {source} ({certainty}% sure): {who}, said to be {rank}, in {county} ({kind}).",
   "rumourDistortedCounty": "Word from {source} ({certainty}% sure): {detail} — said to have happened in {county}.",
   "rumourDistortedPerson": "Word from {source} ({certainty}% sure): {who} in {county} ({kind}).",
   "seclusionLeak": "Word from {source} ({certainty}% sure): {teller} let slip that {who} has withdrawn into seclusion in {county}."
  },
  "observations": {
-  "breakthrough": "{who} broke through in {county}",
-  "breakthroughOmen": "heaven and earth stirred over {county} ({who})",
-  "breakthroughBacklash": "{who} suffered a breakthrough setback in {county}",
+  "rise": "{who} rose to a higher rank in {county}",
+  "riseOmen": "word spread from {county} of someone rising ({who})",
+  "riseFailed": "{who} tried to rise in {county}, and failed",
   "duel": "{who} fought a duel in {county}",
   "battle": "fighting involving {faction} in {county}",
   "raid": "a raid involving {faction} in {county}",
@@ -46,6 +46,6 @@
   "proud": { "label": "Proud", "reason": "guarded in pride and standing" },
   "humble": { "label": "Humble", "reason": "unassuming despite years in the world" },
   "renowned": { "label": "Renowned", "reason": "spoken of widely for victories and standing" },
-  "scarred": { "label": "Scarred", "reason": "marked by dao injuries or grave wounds" }
+  "scarred": { "label": "Scarred", "reason": "marked by old or grave wounds" }
  }
 }

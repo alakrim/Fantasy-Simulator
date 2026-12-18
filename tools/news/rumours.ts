@@ -15,7 +15,7 @@ const years = Number(process.argv[3] ?? 200);
 let direct = 0;
 let spread = 0;
 let distorted = 0;
-let dRealm = 0;
+let dRank = 0;
 let dCounty = 0;
 let dPerson = 0;
 const byKindHops: Record<string, number[]> = {};
@@ -29,7 +29,7 @@ for (let i = 1; i <= n; i++) {
   direct += st.directReports;
   spread += st.rumoursSpread;
   distorted += st.rumoursDistorted;
-  dRealm += st.distortedRealm;
+  dRank += st.distortedRank;
   dCounty += st.distortedCounty;
   dPerson += st.distortedPerson;
 
@@ -53,7 +53,7 @@ const pct = (a: number, b: number) => `${Math.round((a * 100) / Math.max(1, b))}
 
 console.log(`### Telling and rumours over ${n} seeds, ${years} years\n`);
 console.log(
-  `First-hand reports to leaders: **${direct.toLocaleString()}**. Rumours spread across factions: **${spread.toLocaleString()}**. Arrived with a distorted detail: **${distorted.toLocaleString()}** (${pct(distorted, spread)} of spread rumours — realm ${dRealm}, county ${dCounty}, person ${dPerson}).\n`,
+  `First-hand reports to leaders: **${direct.toLocaleString()}**. Rumours spread across factions: **${spread.toLocaleString()}**. Arrived with a distorted detail: **${distorted.toLocaleString()}** (${pct(distorted, spread)} of spread rumours — rank ${dRank}, county ${dCounty}, person ${dPerson}).\n`,
 );
 
 console.log('| Event kind (top 15 by total reach) | Direct (hop 0) | Hop 1 | Hop 2 | Hop 3+ |');

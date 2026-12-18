@@ -28,9 +28,12 @@ export interface MapState {
   selectedCounty?: number | null;
 }
 type Hit = Point & { r: number; halfWidth?: number; county: number; event: MapEvent };
+/** The ATLAS look the map is drawn in (vendor/atlas/src/styles/themes.js): a neutral one; a project may choose its own. */
+const MAP_STYLE = 'parchment';
+
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export class ScrollMapView {
+export class MapView {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private onEvent: (ev: MapEvent) => void;
@@ -195,18 +198,19 @@ export class ScrollMapView {
     }
   }
 
-  getScaleBarLi() {
+  /** A scale bar for the current zoom: `total` in the map's distance unit (45 to a county's width; a project names it), `barPx` its length on screen. */
+  getScaleBar() {
     const c = this.camera,
       g = this.land?.geo;
     const span = g
       ? Math.sqrt(g.counties.reduce((n, a) => n + a.area, 0) / g.counties.length / (g.width * g.height))
       : 0.1;
     const perPx = (45 * c.distance * Math.tan(c.fov / 2)) / (c.height * span);
-    const totalLi =
+    const total =
       [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 90, 120, 180, 240, 360, 600, 900].find(
         (v) => v >= perPx * 76,
       ) ?? 900;
-    return { totalLi, barPx: Math.round(totalLi / perPx) };
+    return { total, barPx: Math.round(total / perPx) };
   }
 
   private get relief() {
@@ -264,13 +268,13 @@ export class ScrollMapView {
       air: c.flat || this.layer ? null : this.places?.air,
       groundWash: this.layer ? null : this.places?.wash,
       roadMinWidth: this.layer ? 0.0005 : 0.000168,
-      styleId: 'xianxia',
+      styleId: MAP_STYLE,
       mapMode: this.layer ? 'political' : 'terrain',
       solarTerm: this.projection.term,
       windAngle: 0.45,
       windSpeed: this.still ? 0 : 0.88,
       timeOfDay: night ? 21 : 15.5,
-      reliefMultiplier: 0.115 / MAP_STYLES.xianxia.reliefScale,
+      reliefMultiplier: 0.115 / MAP_STYLES[MAP_STYLE].reliefScale,
       showBorders: true,
       showRoutes: true,
       elapsedSec: this.still ? 0 : time / 1000,

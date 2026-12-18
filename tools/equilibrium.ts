@@ -22,7 +22,7 @@ export interface Century {
   ended: number;
   alive: number;
   leaders: number; // changes of leader
-  peakRealm: number;
+  peakRank: number;
 }
 
 export function century(w: World, from: number): Century {
@@ -39,7 +39,7 @@ export function century(w: World, from: number): Century {
     ended: ev((k) => k === 'ended' || k === 'absorbed'),
     alive: w.living.filter((p) => p.died < 0).length,
     leaders: ev((k) => k === 'succession' || k === 'succession.heir' || k === 'succession.elected' || k === 'succession.yield' || k === 'challenge.won'),
-    peakRealm: Math.max(0, ...w.living.filter((p) => p.died < 0).map((p) => p.realm)),
+    peakRank: Math.max(0, ...w.living.filter((p) => p.died < 0).map((p) => p.rank)),
   };
 }
 
@@ -61,12 +61,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const rows: Century[][] = [];
   for (let i = 0; i < seeds; i++) rows.push(runSeed(`Equilibrium ${i + 1}`, years));
   const centuries = rows[0].length;
-  const keys: (keyof Century)[] = ['factions', 'families', 'largestShare', 'wars', 'taken', 'newFactions', 'ended', 'alive', 'leaders', 'peakRealm'];
+  const keys: (keyof Century)[] = ['factions', 'families', 'largestShare', 'wars', 'taken', 'newFactions', 'ended', 'alive', 'leaders', 'peakRank'];
   console.log(`${seeds} seeds, ${years} years, ${Date.now() - t0} ms. Each cell: min / median / max over seeds.\n`);
   console.log(`| measure | ${Array.from({ length: centuries }, (_, c) => `century ${c + 1}`).join(' | ')} |`);
   console.log(`|---|${'---|'.repeat(centuries)}`);
   for (const k of keys) {
-    const cells = [];
+    const cells: string[] = [];
     for (let c = 0; c < centuries; c++) {
       const v = rows.map((r) => r[c][k]).sort((a, b) => a - b);
       cells.push(`${v[0]} / ${v[v.length >> 1]} / ${v[v.length - 1]}`);

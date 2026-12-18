@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Family Cultivation</string>
-    <string name="title_activity_main">Family Cultivation</string>
-    <string name="package_name">com.familycultivation.game</string>
-    <string name="custom_url_scheme">com.familycultivation.game</string>
+    <string name="app_name">Fantasy Simulator</string>
+    <string name="title_activity_main">Fantasy Simulator</string>
+    <string name="package_name">com.fantasysimulator.app</string>
+    <string name="custom_url_scheme">com.fantasysimulator.app</string>
 </resources>

@@ -1,5 +1,5 @@
 // What mercy costs, and what hardness costs (docs/05 §2.1): take the same worlds at the same moment and
-// set every family head's choice of how many mortal kin to keep: none, as
+// set every family head's choice of how many untrained kin to keep: none, as
 // their temperament has it, or the most. Nothing else changes.
 //
 //   npm run mercy             (8 seeds, 60 years after year 30)
@@ -8,6 +8,7 @@
 import { createWorld } from '../src/sim/world.ts';
 import { runYears } from '../src/sim/step.ts';
 import { DEFAULT_SIM_TUNING as T } from '../src/sim/tuning.ts';
+import { isTrained } from '../src/sim/rules.ts';
 
 const WARMUP = 30;
 
@@ -16,7 +17,7 @@ export function mercy(seed: string, years: number, keep: number | null) {
   runYears(w, WARMUP);
   const families = w.factions.filter((f) => f.ended < 0 && f.kind === 'family');
   const ids = new Set(families.map((f) => f.id));
-  if (keep !== null) for (const f of families) f.policy = { mortalsPerCounty: keep };
+  if (keep !== null) for (const f of families) f.policy = { commonersPerCounty: keep };
   const people0 = w.people.length;
   let shortYears = 0;
   for (let y = 0; y < years; y++) {
@@ -24,17 +25,17 @@ export function mercy(seed: string, years: number, keep: number | null) {
     for (const f of families) if (f.ended < 0 && f.shortage) shortYears++;
   }
   const alive = families.filter((f) => f.ended < 0);
-  const out = { families: families.length, survived: alive.length, stones: 0, cultivators: 0, mortalKin: 0, rootedBorn: 0, turnedOut: 0, schisms: 0, grudges: 0, shortYears };
+  const out = { families: families.length, survived: alive.length, wealth: 0, trained: 0, commonKin: 0, giftedBorn: 0, turnedOut: 0, schisms: 0, grudges: 0, shortYears };
   for (const f of alive) {
-    out.stones += f.stones;
+    out.wealth += f.wealth;
     for (const p of w.living) {
       if (p.faction !== f.id || p.died >= 0) continue;
-      if (p.realm >= 2) out.cultivators++;
-      if (p.realm === 0 && w.year - p.born >= 16) out.mortalKin++;
+      if (isTrained(p)) out.trained++;
+      if (p.rank === 0 && w.year - p.born >= 16) out.commonKin++;
       if (p.memories.some((m) => m.kind === 'turned_out' && m.person === f.leader)) out.grudges++;
     }
   }
-  for (let i = people0; i < w.people.length; i++) if (ids.has(w.people[i].bornInto) && w.people[i].rooted) out.rootedBorn++;
+  for (let i = people0; i < w.people.length; i++) if (ids.has(w.people[i].bornInto) && w.people[i].gift > 0) out.giftedBorn++;
   for (const e of w.chronicle) {
     if (e.year < WARMUP) continue;
     if (e.kind === 'turned.out' && ids.has(e.factions[0])) out.turnedOut += Number(e.text.match(/turned (\d+)/)?.[1] ?? 0);
@@ -47,7 +48,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const n = Number(process.argv[2] ?? 8);
   const years = Number(process.argv[3] ?? 60);
   const seeds = Array.from({ length: n }, (_, i) => `Equilibrium ${i + 1}`);
-  const max = T['family.mortalsPerCountyMax'];
+  const max = T['family.commonersPerCountyMax'];
   const arms: [string, number | null][] = [['Keep none', 0], ['As their temperament has it', null], [`Keep the most (${max} a county)`, max]];
   const rows = arms.map(([label, keep]) => {
     const sum: Record<string, number> = {};
@@ -57,16 +58,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`${n} seeds; at year ${WARMUP} every family head is set to one choice; counts over the next ${years} years (families alive at year ${WARMUP}).\n`);
   const col = (r: any) => [
     `${r.survived} of ${r.families}`,
-    Math.round(r.stones / Math.max(1, r.survived)),
-    r.cultivators,
-    r.mortalKin,
-    r.rootedBorn,
+    Math.round(r.wealth / Math.max(1, r.survived)),
+    r.trained,
+    r.commonKin,
+    r.giftedBorn,
     r.turnedOut,
     r.schisms,
     r.grudges,
     r.shortYears,
   ];
-  const head = ['Families surviving', 'Stones per surviving family', 'Cultivators (Qi and up)', 'Grown mortal kin', 'Rooted children born', 'Mortal kin turned out', 'Schisms', 'Members holding it against the head that kin were turned out', 'Family-years short of stones'];
+  const head = ['Families surviving', 'Wealth per surviving family', 'Trained and above', 'Grown untrained kin', 'Gifted children born', 'Untrained kin turned out', 'Schisms', 'Members holding it against the head that kin were turned out', 'Family-years short of wealth'];
   console.log(`| | ${rows.map((r) => r.label).join(' | ')} |`);
   console.log(`|---|${rows.map(() => '---').join('|')}|`);
   head.forEach((h, i) => console.log(`| ${h} | ${rows.map((r) => col(r)[i]).join(' | ')} |`));

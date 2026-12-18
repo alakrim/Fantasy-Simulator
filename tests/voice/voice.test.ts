@@ -1,4 +1,4 @@
-// Tests for the voice layer (V1–V4, docs/09-voice-brief.md, AGENTS.md):
+// Tests for the voice level (V1–V4, docs/09-voice-brief.md, AGENTS.md):
 //   - Read-only guarantee (building frames, deciding, speaking leaves stateDigest unchanged)
 //   - Beliefs, not truth (changing true laws or unseen hidden facts leaves frame identical)
 //   - Determinism & candour rules (opinion, loyalty on house secrets, guile bending, verifiability)
@@ -75,7 +75,7 @@ test('V1: building frames across all 6 topics is strictly read-only and leaves s
     assert.ok(reply.line.length > 0);
   }
 
-  assert.equal(stateDigest(w), before, 'voice layer must never mutate world state');
+  assert.equal(stateDigest(w), before, 'voice level must never mutate world state');
 });
 
 test('V1: beliefs, not truth — changing true laws or unseen hidden facts leaves frame identical', () => {
@@ -92,8 +92,8 @@ test('V1: beliefs, not truth — changing true laws or unseen hidden facts leave
     born: -90,
     faction: asker.faction,
     county: (speaker.county + 15) % w.counties.length,
-    realm: 4,
-    layer: 2,
+    rank: 4,
+    level: 2,
     personality: { ambition: 40, pride: 10, prudence: 90, ruthlessness: 40, loyalty: 60, greed: 30, guile: 85, zeal: 40 },
   });
 
@@ -112,7 +112,7 @@ test('V1: beliefs, not truth — changing true laws or unseen hidden facts leave
   speaker.fortune = -3;
   hiddenStranger.secluded = { why: 'bottleneck', since: w.year, until: w.year + 8 };
   hiddenStranger.woundedUntil = w.year + 5;
-  hiddenStranger.realm = 6;
+  hiddenStranger.rank = 6;
 
   assert.notEqual(JSON.stringify(w.laws), originalLaws);
   assert.deepEqual(frameFor(w, DEFAULT_SIM_TUNING, speaker, asker, { kind: 'laws' }), lawFrameBefore, 'true laws must never leak into frame');
@@ -140,7 +140,7 @@ test('V2: candour follows opinion, loyalty protects house secrets from outsiders
     born: -35,
     faction: f0.id,
     county: f0.seat,
-    realm: 2,
+    rank: 2,
     personality: { ambition: 40, pride: 40, prudence: 75, ruthlessness: 30, loyalty: 95, greed: 20, guile: 15, zeal: 60 },
   });
   const guileMember = newPerson(w, T, {
@@ -149,7 +149,7 @@ test('V2: candour follows opinion, loyalty protects house secrets from outsiders
     born: -35,
     faction: f0.id,
     county: f0.seat,
-    realm: 2,
+    rank: 2,
     personality: { ambition: 60, pride: 65, prudence: 30, ruthlessness: 50, loyalty: 60, greed: 50, guile: 95, zeal: 40 },
   });
   const outsider = newPerson(w, T, {
@@ -158,7 +158,7 @@ test('V2: candour follows opinion, loyalty protects house secrets from outsiders
     born: -30,
     faction: f1.id,
     county: f1.seat,
-    realm: 2,
+    rank: 2,
   });
   const housePeer = newPerson(w, T, {
     surname: 'Lin',
@@ -166,7 +166,7 @@ test('V2: candour follows opinion, loyalty protects house secrets from outsiders
     born: -30,
     faction: f0.id,
     county: f0.seat,
-    realm: 2,
+    rank: 2,
   });
   // Make loyalMember trust housePeer deeply (opinion >= 80) and resent outsider.
   loyalMember.memories.push({ year: w.year - 1, kind: 'helped', person: housePeer.id, faction: f0.id, weight: 85 });

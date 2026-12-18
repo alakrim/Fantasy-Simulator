@@ -11,7 +11,7 @@ import { enrol, remember } from '../src/sim/life.ts';
 import { opinion } from '../src/sim/factions.ts';
 import { acquaintances, bondsYear, bondWith, feel, loyaltyTo, meet, regard, tie, unlikeness, warmthOf } from '../src/sim/bonds.ts';
 import { saveWorld, loadWorld } from '../src/engine/save.ts';
-import { XUN_PER_YEAR, TRAITS, type Person, type World } from '../src/sim/types.ts';
+import { TICKS_PER_YEAR, TRAITS, type Person, type World } from '../src/sim/types.ts';
 import { DEFAULT_SIM_TUNING as T, t } from '../src/sim/tuning.ts';
 
 /** Two grown strangers of no house in one world, with temperaments set to `a` and `b` on every trait. */
@@ -20,7 +20,7 @@ function pair(seed: string, a = 50, b = 50): { w: World; x: Person; y: Person } 
   const [x, y] = w.living.filter((p) => alive(p) && w.year - p.born >= 20 && p.spouse < 0 && p.father < 0).slice(0, 2);
   for (const [p, v] of [[x, a], [y, b]] as const) {
     p.faction = -1;
-    p.realm = 1;
+    p.rank = 1;
     p.memories = [];
     p.bonds = undefined;
     for (const k of TRAITS) p.personality[k] = v;
@@ -57,9 +57,9 @@ test('a betrayal destroys trust and leaves resentment, more in the proud; a resc
   assert.ok(regard(w, x, y).gratitude > plain.gratitude, 'the loyal are more grateful');
 });
 
-test('someone realms above is respected and feared, the prudent fear more', () => {
+test('someone ranks above is respected and feared, the prudent fear more', () => {
   const { w, x, y } = pair('Bonds Standing');
-  y.realm = 4;
+  y.rank = 4;
   const r = regard(w, x, y);
   assert.ok(r.respect > 0 && r.fear > 0);
   x.personality.prudence = 100;
@@ -142,7 +142,7 @@ test('a world saved and loaded mid-year meets the same people as one that ran on
   runYears(a, 30);
   for (let i = 0; i < 10; i++) step(a); // mid-year, before the bonds pass
   const b = loadWorld(saveWorld(a));
-  for (let i = 0; i < 3 * XUN_PER_YEAR; i++) {
+  for (let i = 0; i < 3 * TICKS_PER_YEAR; i++) {
     step(a);
     step(b);
   }
@@ -153,7 +153,7 @@ test('a world saved and loaded mid-year meets the same people as one that ran on
 // ---- B2: decisions read the right feeling (docs/14 §3.4)
 
 test('the one-number summary keeps each kind of memory at its old weight, for a middling temper', () => {
-  const kinds = ['killed_kin', 'killed_me_nearly', 'saved', 'betrayed', 'wed_into', 'overruled', 'humiliated', 'helped', 'taken_in', 'turned_out', 'robbed', 'refused_seat', 'conspired'] as const;
+  const kinds = ['killed_kin', 'killed_me_nearly', 'saved', 'betrayed', 'wed_into', 'overruled', 'humiliated', 'helped', 'taken_in', 'turned_out', 'robbed', 'conspired'] as const;
   for (const kind of kinds) {
     const { w, x, y } = pair(`Bonds Summary ${kind}`);
     const before = opinion(w, x, y);
@@ -177,7 +177,7 @@ test('loyalty to a leader grows with gratitude and shrinks with the follower\'s 
 test('one taken into a house remembers its head with gratitude', () => {
   const w = createWorld('Bonds Taken In');
   runYears(w, 5);
-  const f = w.factions.find((g) => g.ended < 0 && g.kind === 'sect' && g.leader >= 0)!;
+  const f = w.factions.find((g) => g.ended < 0 && g.kind === 'order' && g.leader >= 0)!;
   const p = w.living.find((q) => alive(q) && q.faction < 0 && w.year - q.born >= 16)!;
   enrol(w, T, p, f, 'joined');
   assert.ok(p.memories.some((m) => m.kind === 'taken_in' && m.person === f.leader));
@@ -188,7 +188,7 @@ test('a steward is chosen on trust, an heir on affection: two people can rank di
   const { w, x, y } = pair('Bonds Uses');
   const liked = w.living.find((q) => alive(q) && q.id !== x.id && q.id !== y.id && q.faction < 0)!;
   for (const k of TRAITS) liked.personality[k] = 50;
-  liked.realm = y.realm;
+  liked.rank = y.rank;
   // y is trusted but not loved; liked is loved but not trusted.
   x.bonds = [
     { id: y.id, warmth: 0, trust: 60, since: w.year, seen: w.year },

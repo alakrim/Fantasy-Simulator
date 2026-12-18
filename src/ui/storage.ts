@@ -10,9 +10,9 @@ export interface StorageLike {
   removeItem(key: string): void;
 }
 
-const SETTINGS_KEY = 'fcg.ui.settings.v1';
-const INDEX_KEY = 'fcg.ui.saves.index.v1';
-const SLOT_PREFIX = 'fcg.ui.saves.slot.v1.';
+const SETTINGS_KEY = 'sim.ui.settings.v1';
+const INDEX_KEY = 'sim.ui.saves.index.v1';
+const SLOT_PREFIX = 'sim.ui.saves.slot.v1.';
 export const AUTOSAVE_SLOT_ID = 'autosave';
 /** The most save slots kept; the oldest beyond it are deleted. */
 const MAX_SLOTS = 16;

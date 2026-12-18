@@ -1,0 +1,641 @@
+{
+ "system": "skill",
+ "title": "The default ruleset: one plain skill that grows with training and years (src/rules/skill.ts)",
+ "doc": "docs/17-building-on-the-core.md",
+ "params": {
+  "gift.chance.commoner": {
+   "label": "Chance a child of two ungifted parents is gifted",
+   "value": 1,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "gift.chance.oneParent": {
+   "label": "Chance a child with one gifted parent is gifted",
+   "value": 12,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "gift.chance.twoParents": {
+   "label": "Chance a child of two gifted parents is gifted",
+   "value": 30,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "gift.inherit": {
+   "label": "Chance a gifted child's depth follows a gifted parent's",
+   "value": 60,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "gift.depth.1": {
+   "label": "Weight of a gift of depth 1 (1 common, 5 rare)",
+   "group": "gift.depth",
+   "value": 55,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "gift.depth.2": {
+   "label": "Weight of a gift of depth 2 (1 common, 5 rare)",
+   "group": "gift.depth",
+   "value": 25,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "gift.depth.3": {
+   "label": "Weight of a gift of depth 3 (1 common, 5 rare)",
+   "group": "gift.depth",
+   "value": 12,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "gift.depth.4": {
+   "label": "Weight of a gift of depth 4 (1 common, 5 rare)",
+   "group": "gift.depth",
+   "value": 5,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "gift.depth.5": {
+   "label": "Weight of a gift of depth 5 (1 common, 5 rare)",
+   "group": "gift.depth",
+   "value": 3,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "speed.gift1": {
+   "label": "Training pace with a gift of depth 1",
+   "value": 100,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "speed.gift2": {
+   "label": "Training pace with a gift of depth 2",
+   "value": 160,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "speed.gift3": {
+   "label": "Training pace with a gift of depth 3",
+   "value": 220,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "speed.gift4": {
+   "label": "Training pace with a gift of depth 4",
+   "value": 270,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "speed.gift5": {
+   "label": "Training pace with a gift of depth 5",
+   "value": 310,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "startAge": {
+   "label": "The gifted begin training (as novices) at",
+   "value": 6,
+   "min": 1,
+   "max": 30,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "trialFromAge": {
+   "label": "No one tries to rise to Trained before this age",
+   "value": 12,
+   "min": 1,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "shortage": {
+   "label": "Training pace when the house is short of wealth",
+   "value": 55,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "perComprehension": {
+   "label": "Training pace per point of hidden comprehension",
+   "value": 8,
+   "min": 0,
+   "max": 30,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "minSpeed": {
+   "label": "Slowest training pace, whatever slows it",
+   "value": 10,
+   "min": 1,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "treasure.minRank": {
+   "label": "Rank from which each level and each trial needs a rare treasure (4 = Expert)",
+   "value": 4,
+   "min": 1,
+   "max": 7,
+   "status": "placeholder"
+  },
+  "levels.common": {
+   "label": "Levels in the rank: Untrained",
+   "value": 1,
+   "min": 1,
+   "max": 20,
+   "status": "placeholder"
+  },
+  "levels.novice": {
+   "label": "Levels in the rank: Novice",
+   "value": 5,
+   "min": 1,
+   "max": 20,
+   "status": "placeholder"
+  },
+  "levels.trained": {
+   "label": "Levels in the rank: Trained",
+   "value": 9,
+   "min": 1,
+   "max": 20,
+   "status": "placeholder"
+  },
+  "levels.adept": {
+   "label": "Levels in the rank: Adept",
+   "value": 5,
+   "min": 1,
+   "max": 20,
+   "status": "placeholder"
+  },
+  "levels.expert": {
+   "label": "Levels in the rank: Expert",
+   "value": 6,
+   "min": 1,
+   "max": 20,
+   "status": "placeholder"
+  },
+  "levels.master": {
+   "label": "Levels in the rank: Master",
+   "value": 3,
+   "min": 1,
+   "max": 20,
+   "status": "placeholder"
+  },
+  "levels.grandmaster": {
+   "label": "Levels in the rank: Grandmaster",
+   "value": 3,
+   "min": 1,
+   "max": 20,
+   "status": "placeholder"
+  },
+  "yearsPerLevel.common": {
+   "label": "Years a level takes at the usual pace: Untrained",
+   "value": 1,
+   "min": 1,
+   "max": 5000,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "yearsPerLevel.novice": {
+   "label": "Years a level takes at the usual pace: Novice",
+   "value": 2,
+   "min": 1,
+   "max": 5000,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "yearsPerLevel.trained": {
+   "label": "Years a level takes at the usual pace: Trained",
+   "value": 3,
+   "min": 1,
+   "max": 5000,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "yearsPerLevel.adept": {
+   "label": "Years a level takes at the usual pace: Adept",
+   "value": 15,
+   "min": 1,
+   "max": 5000,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "yearsPerLevel.expert": {
+   "label": "Years a level takes at the usual pace: Expert",
+   "value": 45,
+   "min": 1,
+   "max": 5000,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "yearsPerLevel.master": {
+   "label": "Years a level takes at the usual pace: Master",
+   "value": 250,
+   "min": 1,
+   "max": 5000,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "yearsPerLevel.grandmaster": {
+   "label": "Years a level takes at the usual pace: Grandmaster",
+   "value": 1000,
+   "min": 1,
+   "max": 5000,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "power.common": {
+   "label": "Strength in a fight: Untrained",
+   "value": 0,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder"
+  },
+  "power.novice": {
+   "label": "Strength in a fight: Novice",
+   "value": 1,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder"
+  },
+  "power.trained": {
+   "label": "Strength in a fight: Trained",
+   "value": 4,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder"
+  },
+  "power.adept": {
+   "label": "Strength in a fight: Adept",
+   "value": 16,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder"
+  },
+  "power.expert": {
+   "label": "Strength in a fight: Expert",
+   "value": 64,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder"
+  },
+  "power.master": {
+   "label": "Strength in a fight: Master",
+   "value": 256,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder"
+  },
+  "power.grandmaster": {
+   "label": "Strength in a fight: Grandmaster",
+   "value": 1024,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder"
+  },
+  "power.levelPercent.common": {
+   "label": "Strength each level above the first adds, in percent of the rank's: Untrained (small at the heights, so experts of one rank are close)",
+   "value": 0,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "power.levelPercent.novice": {
+   "label": "Strength each level above the first adds, in percent of the rank's: Novice (small at the heights, so experts of one rank are close)",
+   "value": 10,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "power.levelPercent.trained": {
+   "label": "Strength each level above the first adds, in percent of the rank's: Trained (small at the heights, so experts of one rank are close)",
+   "value": 8,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "power.levelPercent.adept": {
+   "label": "Strength each level above the first adds, in percent of the rank's: Adept (small at the heights, so experts of one rank are close)",
+   "value": 10,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "power.levelPercent.expert": {
+   "label": "Strength each level above the first adds, in percent of the rank's: Expert (small at the heights, so experts of one rank are close)",
+   "value": 3,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "power.levelPercent.master": {
+   "label": "Strength each level above the first adds, in percent of the rank's: Master (small at the heights, so experts of one rank are close)",
+   "value": 3,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "power.levelPercent.grandmaster": {
+   "label": "Strength each level above the first adds, in percent of the rank's: Grandmaster (small at the heights, so experts of one rank are close)",
+   "value": 3,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "fee.common": {
+   "label": "Fee for a proper trial to rise to Untrained",
+   "value": 0,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "fee.novice": {
+   "label": "Fee for a proper trial to rise to Novice",
+   "value": 0,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "fee.trained": {
+   "label": "Fee for a proper trial to rise to Trained",
+   "value": 2,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "fee.adept": {
+   "label": "Fee for a proper trial to rise to Adept",
+   "value": 30,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "fee.expert": {
+   "label": "Fee for a proper trial to rise to Expert",
+   "value": 200,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "fee.master": {
+   "label": "Fee for a proper trial to rise to Master",
+   "value": 1500,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "fee.grandmaster": {
+   "label": "Fee for a proper trial to rise to Grandmaster",
+   "value": 8000,
+   "min": 0,
+   "max": 100000,
+   "status": "placeholder",
+   "unit": "wealth"
+  },
+  "fee.lesserShare": {
+   "label": "A lesser fee is the proper one divided by this",
+   "value": 3,
+   "min": 1,
+   "max": 10,
+   "status": "placeholder"
+  },
+  "fee.wandererLesserPercent": {
+   "label": "Chance a wanderer finds the means for a lesser trial",
+   "value": 40,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.chance.common": {
+   "label": "Known chance of rising to Untrained, before gift and fee",
+   "value": 100,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.chance.novice": {
+   "label": "Known chance of rising to Novice, before gift and fee",
+   "value": 100,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.chance.trained": {
+   "label": "Known chance of rising to Trained, before gift and fee",
+   "value": 70,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.chance.adept": {
+   "label": "Known chance of rising to Adept, before gift and fee",
+   "value": 50,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.chance.expert": {
+   "label": "Known chance of rising to Expert, before gift and fee",
+   "value": 35,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.chance.master": {
+   "label": "Known chance of rising to Master, before gift and fee",
+   "value": 20,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.chance.grandmaster": {
+   "label": "Known chance of rising to Grandmaster, before gift and fee",
+   "value": 10,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.perGift": {
+   "label": "Known chance added per depth of gift",
+   "value": 5,
+   "min": 0,
+   "max": 30,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.fee.proper": {
+   "label": "Known chance added by a proper fee",
+   "value": 15,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.fee.lesser": {
+   "label": "Known chance added by a lesser fee",
+   "value": 5,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.perComprehension": {
+   "label": "Hidden chance added per point of comprehension",
+   "value": 4,
+   "min": 0,
+   "max": 20,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.perFortune": {
+   "label": "Hidden chance added per point of fortune",
+   "value": 3,
+   "min": 0,
+   "max": 20,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.guard": {
+   "label": "Chance added when a teacher or a stronger housemate stands by",
+   "value": 5,
+   "min": 0,
+   "max": 30,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.need": {
+   "label": "Known chance someone needs before they try",
+   "value": 40,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.prudence": {
+   "label": "Extra chance needed per point of Prudence",
+   "value": 40,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "% of Prudence"
+  },
+  "trial.ambition": {
+   "label": "Less chance needed per point of Ambition",
+   "value": 30,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "% of Ambition"
+  },
+  "trial.desperate": {
+   "label": "Tries regardless with this share of lifespan left",
+   "value": 12,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.retryYears": {
+   "label": "Years before trying again after a failed trial",
+   "value": 6,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "trial.lifeLeftOnRise": {
+   "label": "Rising leaves at least this many years of life",
+   "value": 10,
+   "min": 0,
+   "max": 200,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "trial.setback.progress": {
+   "label": "After a failed trial: progress kept toward the next level, in thousandths",
+   "value": 500,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder"
+  },
+  "trial.injuredPercent": {
+   "label": "Chance a failed trial also injures",
+   "value": 15,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "trial.injured.levels": {
+   "label": "Injured in a trial: levels lost",
+   "value": 2,
+   "min": 0,
+   "max": 9,
+   "status": "placeholder"
+  },
+  "trial.injured.years": {
+   "label": "Injured in a trial: years fighting at reduced strength",
+   "value": 5,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder",
+   "unit": "years"
+  },
+  "trial.injured.retryTimes": {
+   "label": "Injured in a trial: wait this many times the usual years to try again",
+   "value": 3,
+   "min": 1,
+   "max": 10,
+   "status": "placeholder"
+  }
+ }
+}

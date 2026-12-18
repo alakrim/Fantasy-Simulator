@@ -11,10 +11,10 @@ import { provision } from '../tools/provision.ts';
 test('a reserve raises how well a household provides; a short year lowers it', () => {
   const w = createWorld('Provision Test A');
   const f = w.factions.find((x) => x.kind === 'family' && x.ended < 0)!;
-  f.stones = 1_000_000;
+  f.wealth = 1_000_000;
   economy(w, T);
   assert.equal(f.provision, T['provision.rise']);
-  f.stones = 0;
+  f.wealth = 0;
   for (const c of w.counties) if (c.owner === f.id) c.veins = [];
   economy(w, T);
   if (f.shortage) assert.equal(f.provision, T['provision.rise'] - T['provision.fall']);

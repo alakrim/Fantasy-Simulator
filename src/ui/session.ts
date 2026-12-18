@@ -10,7 +10,7 @@ import type { Geography } from '../contracts/map.ts';
 import type { HouseStory, HouseView, PersonView } from '../contracts/screens.ts';
 import { houseStory, prehistory, startingHouse, startYears } from '../sim/start.ts';
 import { createMapWorld } from '../map/adapter.ts';
-import { step, XUN_PER_YEAR } from '../sim/step.ts';
+import { step, TICKS_PER_YEAR } from '../sim/step.ts';
 import { DEFAULT_SIM_TUNING, type Tuning } from '../sim/tuning.ts';
 import type { World } from '../sim/types.ts';
 import { houseView, housesKnownTo, peopleKnownTo, personView, rosterOf } from '../sim/views.ts';
@@ -153,7 +153,7 @@ export class GameSession {
     return this.snapshot();
   }
 
-  /** Advance the simulation by one deterministic xun (10 days). */
+  /** Advance the simulation by one deterministic tick (10 days). */
   stepOne(): GameSnapshot | null {
     if (!this.world) return null;
     step(this.world, this.tuning);
@@ -161,7 +161,7 @@ export class GameSession {
     return this.snapshot();
   }
 
-  /** Advance by `count` xuns deterministically. */
+  /** Advance by `count` ticks deterministically. */
   stepMany(count: number): GameSnapshot | null {
     if (!this.world) return null;
     const n = Math.max(0, Math.floor(count));
@@ -171,14 +171,14 @@ export class GameSession {
   }
 
   /**
-   * Step xun-by-xun until `cond` occurs in what our followed house observes,
+   * Step tick-by-tick until `cond` occurs in what our followed house observes,
    * bounded by `maxTicks` so the UI never freezes.
    */
-  advanceUntil(cond: AdvanceCondition, maxTicks = XUN_PER_YEAR * 5): AdvanceResult {
+  advanceUntil(cond: AdvanceCondition, maxTicks = TICKS_PER_YEAR * 5): AdvanceResult {
     if (!this.world) return { ticksAdvanced: 0, matched: false, reason: 'No active world.' };
-    if (cond === 'xun') {
+    if (cond === 'tick') {
       this.stepOne();
-      return { ticksAdvanced: 1, matched: true, reason: 'Advanced 1 xun.' };
+      return { ticksAdvanced: 1, matched: true, reason: 'Advanced 1 tick.' };
     }
 
     const startSnap = this.snapshot()!;
@@ -187,7 +187,7 @@ export class GameSession {
     const startOmenKey = startSnap.projection.omens.map((o) => `${o.county}:${o.kind}:${o.intensity}`).join('|');
 
     let ticks = 0;
-    const limit = cond === 'year' ? XUN_PER_YEAR : Math.max(1, maxTicks);
+    const limit = cond === 'year' ? TICKS_PER_YEAR : Math.max(1, maxTicks);
 
     while (ticks < limit) {
       step(this.world, this.tuning);
@@ -209,9 +209,9 @@ export class GameSession {
         return { ticksAdvanced: ticks, matched: true, reason: newItems[0].text };
       }
 
-      if (cond === 'breakthrough') {
-        const bt = newItems.find((h) => h.kind.startsWith('breakthrough'));
-        if (bt) return { ticksAdvanced: ticks, matched: true, reason: bt.text };
+      if (cond === 'rise') {
+        const risen = newItems.find((h) => h.kind === 'rise' || h.kind.startsWith('rise.'));
+        if (risen) return { ticksAdvanced: ticks, matched: true, reason: risen.text };
       }
 
       if (cond === 'omen') {
@@ -226,7 +226,7 @@ export class GameSession {
     return {
       ticksAdvanced: ticks,
       matched: false,
-      reason: `Advanced ${ticks} xun${ticks === 1 ? '' : 's'} with no matching report.`,
+      reason: `Advanced ${ticks} tick${ticks === 1 ? '' : 's'} with no matching report.`,
     };
   }
 
@@ -249,7 +249,7 @@ export class GameSession {
       seedNumber: w.seed,
       year: w.year,
       tick: w.tick,
-      xun: w.tick % XUN_PER_YEAR,
+      tickOfYear: w.tick % TICKS_PER_YEAR,
       term: projection.term,
       houseId: v,
       ownHouse,

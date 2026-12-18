@@ -25,13 +25,13 @@ export type ActionPhase =
 export interface Reservation {
   id: number;
   owner: OwnerRef;
-  resource: 'stones';
+  resource: 'wealth';
   amount: number;
   actionId: number;
   reason: string;
 }
 
-export interface StoneAccounting {
+export interface WealthAccounting {
   initial: number;
   minted: Record<string, number>;
   burned: Record<string, number>;
@@ -39,7 +39,7 @@ export interface StoneAccounting {
   reservedTotal: number;
   nextReservationId: number;
   reservations: Reservation[];
-  personStones: Record<number, number>;
+  personWealth: Record<number, number>;
 }
 
 export interface ActionRecord {
@@ -53,8 +53,8 @@ export interface ActionRecord {
   startedTick: number;
   startedYear: number;
   endedTick?: number;
-  durationXun: number;
-  elapsedXun: number;
+  durationTicks: number;
+  elapsedTicks: number;
   reservationIds: number[];
   interruptReason?: string;
   outcome?: string;

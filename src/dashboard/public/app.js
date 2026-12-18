@@ -1,28 +1,22 @@
-// Main browser application for the Family Cultivation Game Tuning Dashboard.
+// Main browser application for the simulation's tuning dashboard.
 // Pure ES modules, zero dependencies, zero external network calls.
 
 import { escapeHtml, renderMarkdown } from './markdown.js';
 import { renderBarChart, renderLineChart } from './charts.js';
 import { computeShareGroupSum, formatProbabilityReadout, isProbabilityParam } from './probabilities.js';
 
-const DRAFT_STORAGE_KEY = 'cultivation-dashboard-draft-v1';
+const DRAFT_STORAGE_KEY = 'sim-dashboard-draft-v1';
 const STATIC_BUNDLE = typeof window !== 'undefined' && window.__DASHBOARD_STATIC__ ? window.__DASHBOARD_STATIC__ : null;
 
-const REALM_COLORS = [
-  '#5c5346', // Mortal
-  '#7a6e5d', // Body Constitution
-  '#2b6b84', // Qi Condensation
-  '#2f7d4d', // Foundation Establishment
-  '#c2781a', // Spirit Refinement
-  '#b33a2c', // Yang Spirit
-  '#5a3d7a', // Return to the Void
-];
+// One colour per rank, lowest first; ranks past the list reuse its last colours.
+const RANK_COLORS = ['#5c5346', '#7a6e5d', '#2b6b84', '#2f7d4d', '#c2781a', '#b33a2c', '#5a3d7a', '#3c4b6e', '#7b3b6b'];
+const rankColor = (r) => RANK_COLORS[Math.min(r, RANK_COLORS.length - 1)];
 
 const DEATH_COLORS = {
   age: '#787166',
   illness: '#c2781a',
   battle: '#b33a2c',
-  breakthrough: '#2b6b84',
+  trial: '#2b6b84',
   duel: '#7b3b6b',
   coup: '#9e4b2b',
   executed: '#3c4b6e',
@@ -62,8 +56,8 @@ const state = {
     limit: 200,
   },
   chartHiddenKeys: {
-    cultivators: new Set(),
-    mortals: new Set(),
+    trained: new Set(),
+    populace: new Set(),
     factions: new Set(),
     share: new Set(),
     wars: new Set(),
@@ -1120,7 +1114,7 @@ function renderWorldOutput() {
   const root = document.getElementById('world-output');
   const run = state.worldRun;
   if (!run) {
-    root.innerHTML = '<div class="card empty-state">Run a world above to see its realm pyramid, factions, wars, deaths by cause, chronicle and state hash.</div>';
+    root.innerHTML = '<div class="card empty-state">Run a world above to see its rank pyramid, factions, wars, deaths by cause, chronicle and state hash.</div>';
     return;
   }
 
@@ -1136,7 +1130,7 @@ function renderWorldOutput() {
   const samples = primary?.samples ?? [];
   const latest = samples[samples.length - 1] ?? null;
   const savedLatest = compareSaved?.samples?.[compareSaved.samples.length - 1] ?? null;
-  const realmNames = primary?.meta?.realmNames ?? ['Mortal', 'Body Constitution', 'Qi Condensation', 'Foundation Establishment', 'Spirit Refinement', 'Yang Spirit', 'Return to the Void'];
+  const rankNames = primary?.meta?.rankNames ?? ['Untrained', 'Novice', 'Trained', 'Adept', 'Expert', 'Master', 'Grandmaster'];
 
   const hash = primary?.summary?.finalHash ?? latest?.hash ?? null;
   const savedHash = compareSaved?.summary?.finalHash ?? savedLatest?.hash ?? null;
@@ -1184,19 +1178,19 @@ function renderWorldOutput() {
         ? `
       <div class="kpi-strip">
         <div class="kpi-card">
-          <div class="kpi-label">Cultivators Alive (Y${latest.year})</div>
-          <div class="kpi-value">${latest.cultivatorsAlive.toLocaleString()}</div>
-          <div class="kpi-sub">Qi Condensation: ${latest.realms[2]}${deltaNote(latest.realms[2], savedLatest?.realms?.[2])}</div>
+          <div class="kpi-label">Ranked Alive (Y${latest.year})</div>
+          <div class="kpi-value">${latest.rankedAlive.toLocaleString()}</div>
+          <div class="kpi-sub">${escapeHtml(rankNames[latest.trainedRank] ?? 'Trained')}: ${latest.ranks[latest.trainedRank]}${deltaNote(latest.ranks[latest.trainedRank], savedLatest?.ranks?.[latest.trainedRank])}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Mortals Alive</div>
-          <div class="kpi-value">${latest.realms[0].toLocaleString()}</div>
+          <div class="kpi-label">Unranked Alive</div>
+          <div class="kpi-value">${latest.ranks[0].toLocaleString()}</div>
           <div class="kpi-sub">Total people: ${latest.totalAlive.toLocaleString()}${deltaNote(latest.totalAlive, savedLatest?.totalAlive)}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Factions Alive</div>
           <div class="kpi-value">${latest.factions.total}</div>
-          <div class="kpi-sub">${latest.factions.family} families · ${latest.factions.sect} sects · ${latest.factions.mercenary} companies</div>
+          <div class="kpi-sub">${latest.factions.family} families · ${latest.factions.order} orders · ${latest.factions.company} companies</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Largest County Share</div>
@@ -1204,9 +1198,9 @@ function renderWorldOutput() {
           <div class="kpi-sub">${escapeHtml(latest.counties.largestFaction ?? 'None')} (${latest.counties.largest}/${latest.counties.total})${deltaNote(latest.counties.largestShare, savedLatest?.counties?.largestShare, '%')}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Foundation &amp; Above</div>
-          <div class="kpi-value">${latest.realms[3] + latest.realms[4] + latest.realms[5] + latest.realms[6]}</div>
-          <div class="kpi-sub">Fdn ${latest.realms[3]} · Ref ${latest.realms[4]} · YS ${latest.realms[5]} · Void ${latest.realms[6]}</div>
+          <div class="kpi-label">Above ${escapeHtml(rankNames[latest.trainedRank] ?? 'Trained')}</div>
+          <div class="kpi-value">${latest.ranks.slice(latest.trainedRank + 1).reduce((a, b) => a + b, 0)}</div>
+          <div class="kpi-sub">${latest.ranks.map((n, r) => (r > latest.trainedRank ? `${escapeHtml(rankNames[r] ?? String(r))} ${n}` : '')).filter(Boolean).join(' · ')}</div>
         </div>
       </div>
     `
@@ -1214,8 +1208,8 @@ function renderWorldOutput() {
     }
 
     <div class="charts-grid">
-      <div id="chart-cultivators" class="chart-card is-wide"></div>
-      <div id="chart-mortals" class="chart-card"></div>
+      <div id="chart-ranked" class="chart-card is-wide"></div>
+      <div id="chart-unranked" class="chart-card"></div>
       <div id="chart-factions" class="chart-card"></div>
       <div id="chart-share" class="chart-card"></div>
       <div id="chart-wars" class="chart-card"></div>
@@ -1236,87 +1230,87 @@ function renderWorldOutput() {
     });
   }
 
-  renderWorldCharts(run, primary, compareSaved, realmNames);
-  renderWorldFactionsTable(primary, compareSaved, realmNames);
+  renderWorldCharts(run, primary, compareSaved, rankNames);
+  renderWorldFactionsTable(primary, compareSaved, rankNames);
   renderWorldChronicle(run, primary, compareSaved);
 }
 
-function renderWorldCharts(run, primary, compareSaved, realmNames) {
+function renderWorldCharts(run, primary, compareSaved, rankNames) {
   const samples = primary?.samples ?? [];
   const savedSamples = compareSaved?.samples ?? [];
   const xValues = samples.map((s) => s.year);
   const isCompare = Boolean(compareSaved && savedSamples.length > 0);
   const latest = samples[samples.length - 1];
 
-  // 1. Realm pyramid — Cultivators (realms 1..6, mortals kept apart!)
-  const cultivatorSeries = [];
-  for (let r = 1; r <= 6; r++) {
-    cultivatorSeries.push({
-      key: `realm-${r}`,
-      label: realmNames[r],
-      color: REALM_COLORS[r],
-      values: samples.map((s) => s.realms[r]),
-      latest: latest ? latest.realms[r] : null,
+  // 1. Rank pyramid: ranks 1 and up (rank 0 kept apart: it outnumbers the rest)
+  const rankSeries = [];
+  for (let r = 1; r < (latest ? latest.ranks.length : rankNames.length); r++) {
+    rankSeries.push({
+      key: `rank-${r}`,
+      label: rankNames[r],
+      color: rankColor(r),
+      values: samples.map((s) => s.ranks[r]),
+      latest: latest ? latest.ranks[r] : null,
     });
     if (isCompare) {
       const sLast = savedSamples[savedSamples.length - 1];
-      cultivatorSeries.push({
-        key: `saved-realm-${r}`,
-        label: `${realmNames[r]} (Saved)`,
-        color: REALM_COLORS[r],
+      rankSeries.push({
+        key: `saved-rank-${r}`,
+        label: `${rankNames[r]} (Saved)`,
+        color: rankColor(r),
         dashed: true,
-        values: xValues.map((yr) => savedSamples.find((s) => s.year === yr)?.realms[r] ?? null),
-        latest: sLast ? sLast.realms[r] : null,
+        values: xValues.map((yr) => savedSamples.find((s) => s.year === yr)?.ranks[r] ?? null),
+        latest: sLast ? sLast.ranks[r] : null,
       });
     }
   }
   renderLineChart(
-    document.getElementById('chart-cultivators'),
+    document.getElementById('chart-ranked'),
     {
-      title: 'Realm Pyramid — Cultivators',
+      title: 'Rank Pyramid',
       subtitle: isCompare
-        ? 'Solid = Changed · Dashed = Saved · Click any realm in the legend to isolate it'
-        : 'People alive at each realm every 10 years (mortals shown separately below)',
+        ? 'Solid = Changed · Dashed = Saved · Click any rank in the legend to isolate it'
+        : 'People alive at each rank every 10 years (rank 0 shown separately below)',
       xValues,
-      series: cultivatorSeries,
+      series: rankSeries,
       yLabel: 'People',
       height: 260,
     },
-    state.chartHiddenKeys.cultivators,
+    state.chartHiddenKeys.trained,
   );
 
-  // 2. Mortals (kept separate because they outnumber cultivators)
-  const mortalSeries = [
+  // 2. Rank 0 (kept separate because it outnumbers the ranked)
+  const unrankedSeries = [
     {
-      key: 'mortals',
-      label: isCompare ? 'Mortals (Changed)' : 'Mortals',
-      color: REALM_COLORS[0],
-      values: samples.map((s) => s.realms[0]),
-      latest: latest ? latest.realms[0] : null,
+      key: 'unranked',
+      label: isCompare ? 'Unranked (Changed)' : 'Unranked',
+      color: rankColor(0),
+      values: samples.map((s) => s.ranks[0]),
+      latest: latest ? latest.ranks[0] : null,
     },
   ];
   if (isCompare) {
     const sLast = savedSamples[savedSamples.length - 1];
-    mortalSeries.push({
-      key: 'mortals-saved',
-      label: 'Mortals (Saved)',
-      color: REALM_COLORS[0],
+    unrankedSeries.push({
+      key: 'unranked-saved',
+      label: 'Unranked (Saved)',
+      color: rankColor(0),
       dashed: true,
-      values: xValues.map((yr) => savedSamples.find((s) => s.year === yr)?.realms[0] ?? null),
-      latest: sLast ? sLast.realms[0] : null,
+      values: xValues.map((yr) => savedSamples.find((s) => s.year === yr)?.ranks[0] ?? null),
+      latest: sLast ? sLast.ranks[0] : null,
     });
   }
   renderLineChart(
-    document.getElementById('chart-mortals'),
+    document.getElementById('chart-unranked'),
     {
-      title: 'Mortal Population (Apart from Cultivators)',
-      subtitle: 'Notable mortals alive in households and counties',
+      title: 'Unranked People',
+      subtitle: 'People at rank 0 alive in households',
       xValues,
-      series: mortalSeries,
-      yLabel: 'Mortals',
+      series: unrankedSeries,
+      yLabel: 'People',
       height: 225,
     },
-    state.chartHiddenKeys.mortals,
+    state.chartHiddenKeys.populace,
   );
 
   // 3. Factions & families alive
@@ -1336,18 +1330,18 @@ function renderWorldCharts(run, primary, compareSaved, realmNames) {
       latest: latest ? latest.factions.family : null,
     },
     {
-      key: 'factions-sect',
-      label: 'Sects',
+      key: 'factions-order',
+      label: 'Orders',
       color: '#2b6b84',
-      values: samples.map((s) => s.factions.sect),
-      latest: latest ? latest.factions.sect : null,
+      values: samples.map((s) => s.factions.order),
+      latest: latest ? latest.factions.order : null,
     },
     {
       key: 'factions-merc',
-      label: 'Mercenaries',
+      label: 'Companies',
       color: '#c2781a',
-      values: samples.map((s) => s.factions.mercenary),
-      latest: latest ? latest.factions.mercenary : null,
+      values: samples.map((s) => s.factions.company),
+      latest: latest ? latest.factions.company : null,
     },
   ];
   if (isCompare) {
@@ -1458,7 +1452,7 @@ function renderWorldCharts(run, primary, compareSaved, realmNames) {
     for (const c of Object.keys(s.decadeDeaths ?? {})) causeSet.add(c);
   }
   const causes = [...causeSet].sort((a, b) => {
-    const order = ['age', 'illness', 'battle', 'breakthrough', 'duel', 'coup', 'executed'];
+    const order = ['age', 'illness', 'battle', 'trial', 'duel', 'coup', 'executed'];
     const ia = order.indexOf(a);
     const ib = order.indexOf(b);
     if (ia >= 0 && ib >= 0) return ia - ib;
@@ -1491,7 +1485,7 @@ function renderWorldCharts(run, primary, compareSaved, realmNames) {
   );
 }
 
-function renderWorldFactionsTable(primary, compareSaved, realmNames) {
+function renderWorldFactionsTable(primary, compareSaved, rankNames) {
   const card = document.getElementById('world-factions-card');
   const summary = primary?.summary;
   if (!summary) {
@@ -1511,7 +1505,7 @@ function renderWorldFactionsTable(primary, compareSaved, realmNames) {
           <td class="align-right">${f.founded}</td>
           <td class="align-right">${f.counties} (${share}%)</td>
           <td class="align-right">${f.members}</td>
-          <td>${escapeHtml(realmNames[f.bestRealm] ?? String(f.bestRealm))}</td>
+          <td>${escapeHtml(rankNames[f.bestRank] ?? String(f.bestRank))}</td>
           <td>${escapeHtml(f.leaderName)}</td>
           <td>${wars}</td>
         </tr>
@@ -1533,7 +1527,7 @@ function renderWorldFactionsTable(primary, compareSaved, realmNames) {
             <th class="align-right">Founded</th>
             <th class="align-right">Counties</th>
             <th class="align-right">Members</th>
-            <th>Highest Realm</th>
+            <th>Highest Rank</th>
             <th>Leader</th>
             <th>At War With</th>
           </tr>

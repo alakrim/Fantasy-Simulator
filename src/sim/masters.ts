@@ -2,7 +2,7 @@
 //
 // An elder takes a young member of their house (or a loner, a young loner) as a disciple when
 // they wish to teach and think the young one worth it, and the young one accepts. While they are
-// together the disciple cultivates faster, takes in the master's beliefs, and grows grateful; the
+// together the disciple trains faster, takes in the master's beliefs, and grows grateful; the
 // master gives up some of their own time. It ends when the disciple catches up, when one of them
 // dies or leaves the house, or when the master comes to dislike them. Two old friends of loyal
 // temper may swear to be as kin. Nothing here says who must do it: temperament, feeling and
@@ -11,21 +11,19 @@
 import type { Ledger, Person, World } from './types.ts';
 import { div, rand } from './util.ts';
 import { knobs, t, type Tuning, DEFAULT_SIM_TUNING } from './tuning.ts';
-import { depthIn } from './people.ts';
 import { bondWith, feel, meet, tie, warmthOf } from './bonds.ts';
 import { remember } from './life.ts';
 import { record } from './chronicle.ts';
 import { secluded } from './seclusion.ts';
-// @ts-ignore: plain JavaScript module
-import * as KN from '../../tools/knowledge.mjs';
+import { absorb, add, answerOf, newLedger } from './laws.ts';
 
 const knob = knobs([
-  'master.minRealm', 'master.realmGap', 'master.discipleMinAge', 'master.discipleMaxAge', 'master.max', 'master.chance',
+  'master.minRank', 'master.rankGap', 'master.discipleMinAge', 'master.discipleMaxAge', 'master.max', 'master.chance',
   'master.will.loyalty', 'master.will.zeal', 'master.will.pride', 'master.will.ambition', 'master.will.perDisciple',
-  'master.rootWeight', 'master.sameMethod', 'master.threshold', 'master.accept', 'master.speed', 'master.time',
-  'master.dismiss', 'master.dismissedGrudge', 'master.absorb', 'master.lesson', 'master.notableRealm',
+  'master.perGift', 'master.threshold', 'master.accept', 'master.speed', 'master.time',
+  'master.dismiss', 'master.dismissedGrudge', 'master.absorb', 'master.lesson', 'master.notableRank',
   'memory.taughtPerYear', 'memory.taughtMax',
-  'sworn.loyalty', 'sworn.years', 'sworn.chance', 'sworn.max', 'sworn.notableRealm',
+  'sworn.loyalty', 'sworn.years', 'sworn.chance', 'sworn.max', 'sworn.notableRank',
   'bond.friend.affection', 'bond.friend.trust', 'bond.fadePerYear', 'rule.max',
 ]);
 type Knobs = ReturnType<typeof knob>;
@@ -46,7 +44,7 @@ export function taughtNow(w: World, p: Person): boolean {
 export function teacherAtHand(w: World, p: Person): Person | null {
   if (p.master === undefined) return null;
   const m = w.people[p.master];
-  if (m.died >= 0 || m.realm <= p.realm || !m.disciples || !m.disciples.includes(p.id)) return null;
+  if (m.died >= 0 || m.rank <= p.rank || !m.disciples || !m.disciples.includes(p.id)) return null;
   return m.county === p.county && free(w, m) && free(w, p) ? m : null;
 }
 
@@ -103,34 +101,25 @@ function willingness(K: Knobs, m: Person): number {
   return div(q.loyalty * K['master.will.loyalty'] + q.zeal * K['master.will.zeal'] + q.pride * K['master.will.pride'] - q.ambition * K['master.will.ambition'], 100) - has * K['master.will.perDisciple'];
 }
 
-/** What `m` sees in a young one: what they feel for them, roots in their own element, and one of their own element. */
+/** What `m` sees in a young one: what they feel for them, and the gift the young one has shown. */
 function worth(w: World, T: Tuning, K: Knobs, m: Person, d: Person): number {
-  return feel(w, m, d, 'teach', T) + depthIn(d, m.method) * K['master.rootWeight'] + (m.method && d.method === m.method ? K['master.sameMethod'] : 0);
+  return feel(w, m, d, 'teach', T) + (d.rank >= 1 ? d.gift : 0) * K['master.perGift'];
 }
 
 /** One ledger taught into another: a share of all the master's evidence, or the master's answer as a lesson. */
 function pass(mine: Ledger, theirs: Ledger, share: number, lesson: number, zeal: number): void {
-  if (share > 0) KN.absorb(mine, theirs, share, 'taught');
-  if (lesson > 0) KN.add(mine, KN.answerOf(theirs), lesson, 'taught', zeal);
+  if (share > 0) absorb(mine, theirs, share, 'taught');
+  if (lesson > 0) add(mine, answerOf(theirs), lesson, 'taught', zeal);
 }
 
-/** What the master knows, passed to the disciple: how roots pass on, and, of their own element, its tides and veins. */
+/** What the master believes of each of the world's laws, passed to the disciple. */
 function teachBeliefs(m: Person, d: Person, share: number, lesson: number): void {
   const zeal = d.personality.zeal;
-  if (m.beliefs.inheritance) {
-    d.beliefs.inheritance ??= KN.folkInheritance();
-    pass(d.beliefs.inheritance!, m.beliefs.inheritance, share, lesson, zeal);
-  }
-  if (!m.method || m.method !== d.method) return;
-  if (m.beliefs.tides) {
-    d.beliefs.tides ??= KN.folkTides(d.method);
-    pass(d.beliefs.tides!, m.beliefs.tides, share, lesson, zeal);
-  }
-  for (const v of Object.keys(m.beliefs.veins).sort()) {
-    const l = m.beliefs.veins[v];
+  for (const id of Object.keys(m.beliefs).sort()) {
+    const l = m.beliefs[id];
     if (!l) continue;
-    d.beliefs.veins[v] ??= KN.folkVeinLedger(v, d.method);
-    pass(d.beliefs.veins[v]!, l, share, lesson, zeal);
+    d.beliefs[id] ??= newLedger(l.w.length, l.window);
+    pass(d.beliefs[id], l, share, lesson, zeal);
   }
 }
 
@@ -152,7 +141,7 @@ function take(w: World, T: Tuning, K: Knobs, m: Person, d: Person): void {
   teachBeliefs(m, d, K['master.absorb'], 0);
   thank(w, T, K, d, m);
   w.stats['master.taken'] = (w.stats['master.taken'] ?? 0) + 1;
-  if (m.realm >= K['master.notableRealm']) record(w, 'master.took', { people: [m.id, d.id], county: m.county, notability: 1 });
+  if (m.rank >= K['master.notableRank']) record(w, 'master.took', { people: [m.id, d.id], county: m.county, notability: 1 });
 }
 
 /** A year of teaching, for the disciples with their master: time together, a lesson, gratitude. */
@@ -163,7 +152,7 @@ function keep(w: World, T: Tuning, K: Knobs, m: Person): void {
     const d = w.people[id];
     let end: string | null = null;
     if (d.died >= 0 || d.master !== m.id) end = 'gone';
-    else if (d.realm >= m.realm) end = 'surpassed';
+    else if (d.rank >= m.rank) end = 'surpassed';
     else if (d.faction !== m.faction) end = 'parted';
     else {
       const b = bondWith(m, d.id);
@@ -187,7 +176,7 @@ function keep(w: World, T: Tuning, K: Knobs, m: Person): void {
 const placeKey = (faction: number, county: number) => (faction + 1) * 65536 + county;
 
 function canTeach(w: World, K: Knobs, m: Person): boolean {
-  return m.died < 0 && m.rooted && m.realm >= K['master.minRealm'] && (m.disciples ? m.disciples.length : 0) < K['master.max'] && free(w, m);
+  return m.died < 0 && m.rank >= K['master.minRank'] && (m.disciples ? m.disciples.length : 0) < K['master.max'] && free(w, m);
 }
 
 function looksFor(w: World, T: Tuning, K: Knobs, m: Person, young: Map<number, Person[]>): void {
@@ -198,7 +187,7 @@ function looksFor(w: World, T: Tuning, K: Knobs, m: Person, young: Map<number, P
   let best: Person | null = null;
   let bestWorth = 0;
   for (const d of here) {
-    if (d.id === m.id || d.realm > m.realm - K['master.realmGap'] || d.died >= 0 || taughtNow(w, d) || !free(w, d)) continue;
+    if (d.id === m.id || d.rank > m.rank - K['master.rankGap'] || d.died >= 0 || taughtNow(w, d) || !free(w, d)) continue;
     const v = worth(w, T, K, m, d);
     if (!best || v > bestWorth) [best, bestWorth] = [d, v];
   }
@@ -225,7 +214,7 @@ function mightSwear(w: World, T: Tuning, K: Knobs, p: Person): void {
     (p.sworn ??= []).push(o.id);
     (o.sworn ??= []).push(p.id);
     w.stats['sworn'] = (w.stats['sworn'] ?? 0) + 1;
-    if (p.realm >= K['sworn.notableRealm'] && o.realm >= K['sworn.notableRealm']) record(w, 'sworn', { people: [p.id, o.id], county: p.county, notability: 1 });
+    if (p.rank >= K['sworn.notableRank'] && o.rank >= K['sworn.notableRank']) record(w, 'sworn', { people: [p.id, o.id], county: p.county, notability: 1 });
     return;
   }
 }
@@ -249,7 +238,7 @@ export function contended(w: World, T: Tuning, a: Person, b: Person): void {
 
 /**
  * The ties people make, for the slice of people whose id falls to it (`id % of === slice`),
- * on the ticks that carry bonds (`BOND_XUNS`): masters teach and look for disciples, friends swear.
+ * on the ticks that carry bonds (`BOND_TICKS`): masters teach and look for disciples, friends swear.
  */
 export function mastersYear(w: World, T: Tuning = DEFAULT_SIM_TUNING, slice = 0, of = 1): void {
   const K = knob(T);
@@ -263,7 +252,7 @@ export function mastersYear(w: World, T: Tuning = DEFAULT_SIM_TUNING, slice = 0,
       // Those who could be taken this year, by house and county, in the order of `w.living`.
       young = new Map();
       for (const d of w.living) {
-        if (d.died >= 0 || !d.rooted) continue;
+        if (d.died >= 0 || d.rank < 1) continue; // a gift shown
         const a = w.year - d.born;
         if (a < K['master.discipleMinAge'] || a > K['master.discipleMaxAge']) continue;
         const key = placeKey(d.faction, d.county);

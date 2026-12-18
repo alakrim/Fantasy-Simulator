@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Family Cultivation Game - Tuning Dashboard
+title Fantasy Simulator - Tuning Dashboard
 
 cd /d "%~dp0..\.."
 

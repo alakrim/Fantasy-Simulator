@@ -26,21 +26,21 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
     const before = believed(w, T, f, g.id);
     assert.equal(before.known, false);
     assert.equal(before.power, 0);
-    assert.equal(before.stones, 0);
+    assert.equal(before.wealth, 0);
     assert.equal(before.year, -1);
     assert.equal(before.confidence, 0);
     assert.equal(before.source, 'none');
 
     // Mutate g's true treasury and add an unseen powerhouse: believed() must still know nothing.
-    g.stones = 999999;
+    g.wealth = 999999;
     newPerson(w, T, {
       surname: 'Hidden',
       born: w.year - 60,
       faction: g.id,
       county: g.seat >= 0 ? g.seat : 0,
-      roots: { thunder: 100 },
-      realm: 6,
-      layer: 1,
+      gift: 2,
+      rank: 6,
+      level: 1,
     });
     const stillUnknown = believed(w, T, f, g.id);
     assert.deepEqual(stillUnknown, before, 'mutating hidden truth must not leak into believed()');
@@ -57,7 +57,7 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
     recordBelief(w, 'faction', f.id, {
       subjectKind: 'faction',
       subjectId: g.id,
-      aspect: 'stones',
+      aspect: 'wealth',
       value: 450,
       source: 'testimony',
       confidence: 65,
@@ -65,12 +65,12 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
     const after = believed(w, T, f, g.id);
     assert.equal(after.known, true);
     assert.equal(after.power, 320);
-    assert.equal(after.stones, 450);
+    assert.equal(after.wealth, 450);
     assert.equal(after.source, 'testimony');
     assert.equal(after.confidence, 70);
   });
 
-  it('Row 2 (observeOthers): forms estimates only from visible sightings/counties, never reading g.stones or unseen people, and logs contradictions', () => {
+  it('Row 2 (observeOthers): forms estimates only from visible sightings/counties, never reading g.wealth or unseen people, and logs contradictions', () => {
     const T = DEFAULT_SIM_TUNING;
     const w = createWorld('fix1-row2', 1, T);
     const active = w.factions.filter((x) => x.ended < 0 && x.seat >= 0);
@@ -94,13 +94,13 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
     const est1 = believed(w, T, visF, visG.id);
     assert.equal(est1.known, true, 'neighbouring faction is observed');
 
-    // Mutate true treasury stones dramatically: observeOthers must NOT read visG.stones.
-    visG.stones = 888888;
+    // Mutate true treasury wealth dramatically: observeOthers must NOT read visG.wealth.
+    visG.wealth = 888888;
     delete visF.intel?.[visG.id];
     forgetHolder(w, 'faction', visF.id);
     observeOthers(w, T);
     const est2 = believed(w, T, visF, visG.id);
-    assert.equal(est2.stones, est1.stones, 'mutating true treasury stones must not change observed stones estimate');
+    assert.equal(est2.wealth, est1.wealth, 'mutating true treasury wealth must not change observed wealth estimate');
 
     // A battle showing a very different strength supersedes the estimate and preserves the prior claim as a contradiction.
     const battlePower = est2.power + 5000;
@@ -112,7 +112,7 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
     assert.ok((pb!.contradictions?.length ?? 0) >= 1, 'prior conflicting estimate preserved in contradictions');
   });
 
-  it('Row 3 (factions): unseen counties never leak true fertility/veins, and landless enemies cannot be located without sightings or reports', () => {
+  it('Row 3 (factions): unseen counties never leak true fertility/minerals, and landless enemies cannot be located without sightings or reports', () => {
     const T = DEFAULT_SIM_TUNING;
     const w = createWorld('fix1-row3', 1, T);
     const f = w.factions.find((x) => x.ended < 0 && x.seat >= 0)!;
@@ -124,13 +124,13 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
     const unknownVal = believedCountyValue(w, T, f, unseenCounty!.id, k);
     assert.equal(unknownVal, t(T, 'intel.unknownCountyValue'));
 
-    // Mutate unseen county to absurdly rich fertility + grade-5 spirit vein: believed value must not change.
+    // Mutate unseen county to absurdly rich fertility and minerals: believed value must not change.
     w.geo.counties[unseenCounty!.id].fertility = 999;
-    unseenCounty!.veins.push({ element: 'fire', grade: 5 });
+    w.geo.counties[unseenCounty!.id].minerals = 999;
     assert.equal(
       believedCountyValue(w, T, f, unseenCounty!.id, k),
       unknownVal,
-      'mutating fertility/veins of an unseen county must not leak into believedCountyValue',
+      'mutating fertility/minerals of an unseen county must not leak into believedCountyValue',
     );
 
     // Once surveyed / told in w.knowing, believedCountyValue uses the recorded belief.
@@ -173,9 +173,9 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       born: w.year - 24,
       faction: f.id,
       county: f.seat,
-      roots: { water: 60 },
-      realm: 2,
-      layer: 3,
+      gift: 2,
+      rank: 2,
+      level: 3,
     });
     const other = newPerson(w, T, {
       surname: 'Other',
@@ -183,9 +183,9 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       born: w.year - 22,
       faction: g.id,
       county: g.seat,
-      roots: { water: 60 },
-      realm: 2,
-      layer: 3,
+      gift: 2,
+      rank: 2,
+      level: 3,
     });
     const judge = f.leader >= 0 ? w.people[f.leader] : own;
     judge.personality.pride = 90;
@@ -193,7 +193,7 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
     g.provision = -90;
     const scoreBefore = matchScore(w, T, own, other, judge, 77, 400);
 
-    // Flip g's true provision to +100 and flood g with realm-6 experts: f has no evidence, so matchScore must not change!
+    // Flip g's true provision to +100 and flood g with rank-6 experts: f has no evidence, so matchScore must not change!
     g.provision = 100;
     for (let i = 0; i < 3; i++) {
       newPerson(w, T, {
@@ -201,9 +201,9 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
         born: w.year - 80,
         faction: g.id,
         county: g.seat,
-        roots: { metal: 90 },
-        realm: 6,
-        layer: 1,
+        gift: 2,
+        rank: 6,
+        level: 1,
       });
     }
     const scoreUnobserved = matchScore(w, T, own, other, judge, 77, 400);
@@ -221,7 +221,7 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
     recordBelief(w, 'faction', f.id, {
       subjectKind: 'faction',
       subjectId: g.id,
-      aspect: 'stones',
+      aspect: 'wealth',
       value: 900,
       source: 'direct',
       confidence: 85,
@@ -240,9 +240,9 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       born: w.year - 35,
       faction: f1.id,
       county: f1.seat,
-      roots: { fire: 60 },
-      realm: 2,
-      layer: 5,
+      gift: 2,
+      rank: 2,
+      level: 5,
     });
     for (const k of TRAITS) target.personality[k] = 50;
     target.personality.prudence = 90;
@@ -253,9 +253,9 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       born: w.year - 70,
       faction: f2.id,
       county: f2.seat,
-      roots: { water: 60 },
-      realm: 3,
-      layer: 5,
+      gift: 2,
+      rank: 3,
+      level: 5,
     });
     deadParent.died = w.year; // >= 0 means dead (`alive(p)` is `p.died < 0`)
     remember(T, deadParent, { year: w.year - 10, kind: 'humiliated', person: target.id, faction: f1.id, weight: -90 });
@@ -266,12 +266,12 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       faction: f2.id,
       county: f1.seat, // even right in target's own county, target must not fear a hidden inherited grudge!
       father: deadParent.id,
-      roots: { water: 80 },
-      realm: 4,
-      layer: 3,
+      gift: 2,
+      rank: 4,
+      level: 3,
     });
     secretAvenger.personality.guile = 0;
-    secretAvenger.personality.pride = 100; // openly realm 4 when seen
+    secretAvenger.personality.pride = 100; // openly rank 4 when seen
     remember(T, secretAvenger, { year: w.year - 10, kind: 'humiliated', person: target.id, faction: f1.id, weight: -45 });
 
     // A private loyalist holds a secret `conspired` grudge against target.
@@ -280,9 +280,9 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       born: w.year - 30,
       faction: f1.id,
       county: f1.seat,
-      roots: { earth: 70 },
-      realm: 4,
-      layer: 2,
+      gift: 2,
+      rank: 4,
+      level: 2,
     });
     remember(T, loyalist, { year: w.year, kind: 'conspired', person: target.id, faction: f1.id, weight: -80 });
 
@@ -320,9 +320,9 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       born: w.year - 50,
       faction: f.id,
       county: f.seat,
-      roots: { thunder: 85 },
-      realm: 4,
-      layer: 1,
+      gift: 2,
+      rank: 4,
+      level: 1,
     });
     seeker.method = 'thunder';
     seeker.progress = 1000;
@@ -343,9 +343,9 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       born: w.year - 25,
       faction: f.id,
       county: adjCounty,
-      roots: { wood: 50 },
-      realm: 2,
-      layer: 1,
+      gift: 2,
+      rank: 2,
+      level: 1,
     });
     // Ensure scout isn't crowded out of maxPerEvent witnesses if adjCounty has many residents.
     const T_cap: Tuning = { ...T_go, 'news.witness.maxPerEvent': 200 };

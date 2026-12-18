@@ -1,13 +1,13 @@
 // Conserved resource accounting (docs/13-fixes-brief.md §3).
 //
-// Every spirit stone has an identifiable owner (faction, county mortal economy, or person)
-// or sits in an active reservation escrow. Stones are created only by real physical sources
-// (veins, grain trade, mortal produce) and destroyed only by real sinks (upkeep, elixirs,
-// recruiting, mortal consumption, ended landless factions). Transfers between owners are
+// Every unit of wealth has an identifiable owner (faction, a county's own economy, or person)
+// or sits in an active reservation escrow. Wealth is created only by real physical sources
+// (what is dug from the land, grain trade, local produce) and destroyed only by real sinks (upkeep, trial fees,
+// recruiting, local consumption, ended landless factions). Transfers between owners are
 // strictly zero-sum.
 
 import type { World } from '../types.ts';
-import type { OwnerRef, Reservation, StoneAccounting } from './types.ts';
+import type { OwnerRef, Reservation, WealthAccounting } from './types.ts';
 
 function sumRecord(rec: Record<string, number>): number {
   let total = 0;
@@ -15,30 +15,30 @@ function sumRecord(rec: Record<string, number>): number {
   return total;
 }
 
-/** Sum all free (unreserved) stones currently held by factions, counties and people. */
-export function totalHeldStones(w: World): number {
+/** Sum all free (unreserved) wealth currently held by factions, counties and people. */
+export function totalHeldWealth(w: World): number {
   let total = 0;
-  for (let i = 0; i < w.factions.length; i++) total += w.factions[i].stones;
-  for (let i = 0; i < w.counties.length; i++) total += w.counties[i].mortalStones ?? 0;
-  const ps = w.ledger?.personStones;
+  for (let i = 0; i < w.factions.length; i++) total += w.factions[i].wealth;
+  for (let i = 0; i < w.counties.length; i++) total += w.counties[i].localWealth ?? 0;
+  const ps = w.ledger?.personWealth;
   if (ps) {
     for (const k in ps) total += ps[Number(k)];
   }
   return total;
 }
 
-/** Initialize or fetch the world's stone accounting state. */
-export function ensureAccounting(w: World): StoneAccounting {
+/** Initialize or fetch the world's wealth accounting state. */
+export function ensureAccounting(w: World): WealthAccounting {
   if (w.ledger) return w.ledger;
-  const ledger: StoneAccounting = {
-    initial: totalHeldStones(w),
+  const ledger: WealthAccounting = {
+    initial: totalHeldWealth(w),
     minted: {},
     burned: {},
     transferred: {},
     reservedTotal: 0,
     nextReservationId: 1,
     reservations: [],
-    personStones: {},
+    personWealth: {},
   };
   w.ledger = ledger;
   return ledger;
@@ -46,32 +46,32 @@ export function ensureAccounting(w: World): StoneAccounting {
 
 /** Current free balance of an owner (integer >= 0). */
 export function balanceOf(w: World, owner: OwnerRef): number {
-  if (owner.kind === 'faction') return w.factions[owner.id]?.stones ?? 0;
-  if (owner.kind === 'county') return w.counties[owner.id]?.mortalStones ?? 0;
-  return w.ledger?.personStones[owner.id] ?? 0;
+  if (owner.kind === 'faction') return w.factions[owner.id]?.wealth ?? 0;
+  if (owner.kind === 'county') return w.counties[owner.id]?.localWealth ?? 0;
+  return w.ledger?.personWealth[owner.id] ?? 0;
 }
 
 function addBalance(w: World, owner: OwnerRef, delta: number): void {
   if (owner.kind === 'faction') {
     const f = w.factions[owner.id];
     if (!f) throw new Error(`accounting: unknown faction ${owner.id}`);
-    f.stones += delta;
+    f.wealth += delta;
     return;
   }
   if (owner.kind === 'county') {
     const c = w.counties[owner.id];
     if (!c) throw new Error(`accounting: unknown county ${owner.id}`);
-    c.mortalStones = (c.mortalStones ?? 0) + delta;
+    c.localWealth = (c.localWealth ?? 0) + delta;
     return;
   }
   const ledger = ensureAccounting(w);
-  const next = (ledger.personStones[owner.id] ?? 0) + delta;
-  if (next === 0) delete ledger.personStones[owner.id];
-  else ledger.personStones[owner.id] = next;
+  const next = (ledger.personWealth[owner.id] ?? 0) + delta;
+  if (next === 0) delete ledger.personWealth[owner.id];
+  else ledger.personWealth[owner.id] = next;
 }
 
-/** Mint stones from a real physical source (vein yield, grain trade, mortal produce). */
-export function mintStones(w: World, dest: OwnerRef, amount: number, reason: string): number {
+/** Mint wealth from a real physical source (minerals, grain trade, local produce). */
+export function mintWealth(w: World, dest: OwnerRef, amount: number, reason: string): number {
   const n = Math.floor(amount);
   if (n <= 0) return 0;
   const ledger = ensureAccounting(w);
@@ -80,8 +80,8 @@ export function mintStones(w: World, dest: OwnerRef, amount: number, reason: str
   return n;
 }
 
-/** Burn stones into a real physical sink (upkeep, elixir, recruit, consumption). Returns actual burned. */
-export function burnStones(w: World, source: OwnerRef, amount: number, reason: string): number {
+/** Burn wealth into a real physical sink (upkeep, trial fee, recruit, consumption). Returns actual burned. */
+export function burnWealth(w: World, source: OwnerRef, amount: number, reason: string): number {
   const n = Math.floor(amount);
   if (n <= 0) return 0;
   const ledger = ensureAccounting(w);
@@ -93,8 +93,8 @@ export function burnStones(w: World, source: OwnerRef, amount: number, reason: s
   return actual;
 }
 
-/** Zero-sum transfer between two identifiable owners. Never creates stones out of thin air. */
-export function transferStones(w: World, from: OwnerRef, to: OwnerRef, amount: number, reason: string): number {
+/** Zero-sum transfer between two identifiable owners. Never creates wealth out of thin air. */
+export function transferWealth(w: World, from: OwnerRef, to: OwnerRef, amount: number, reason: string): number {
   const n = Math.floor(amount);
   if (n <= 0) return 0;
   const ledger = ensureAccounting(w);
@@ -109,10 +109,10 @@ export function transferStones(w: World, from: OwnerRef, to: OwnerRef, amount: n
 }
 
 /**
- * Reserve stones from `owner` into escrow for an in-flight action.
- * Returns the reservation record if the owner had enough free stones, else null.
+ * Reserve wealth from `owner` into escrow for an in-flight action.
+ * Returns the reservation record if the owner had enough free wealth, else null.
  */
-export function reserveStones(
+export function reserveWealth(
   w: World,
   owner: OwnerRef,
   amount: number,
@@ -128,7 +128,7 @@ export function reserveStones(
   const res: Reservation = {
     id: ledger.nextReservationId++,
     owner: { kind: owner.kind, id: owner.id },
-    resource: 'stones',
+    resource: 'wealth',
     amount: n,
     actionId,
     reason,
@@ -185,13 +185,13 @@ export interface ConservationCheck {
   delta: number;
 }
 
-/** Verify global spirit-stone conservation: held + reserved === initial + minted - burned. */
-export function checkStoneConservation(w: World): ConservationCheck {
+/** Verify global wealth conservation: held + reserved === initial + minted - burned. */
+export function checkWealthConservation(w: World): ConservationCheck {
   const ledger = ensureAccounting(w);
   const minted = sumRecord(ledger.minted);
   const burned = sumRecord(ledger.burned);
   const expected = ledger.initial + minted - burned;
-  const held = totalHeldStones(w);
+  const held = totalHeldWealth(w);
   const reserved = ledger.reservedTotal;
   const actual = held + reserved;
   return {

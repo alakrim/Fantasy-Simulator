@@ -1,15 +1,16 @@
-// N1 (Witnesses), N2 (Telling & Rumour), V0 (per-xun spread), and Fix 2 (real-time
+// N1 (Witnesses), N2 (Telling & Rumour), V0 (per-tick spread), and Fix 2 (real-time
 // historical witnessing & subjective reports) — docs/08-news-brief.md, docs/13-fixes-brief.md §2.
 //
 // At the exact moment an event is recorded in `src/sim/chronicle.ts`, `captureEventAtMoment`
 // freezes who was physically present (and who saw an omen from neighbouring counties) along
 // with each witness's subjective perception (`impressionOf`) at that moment. Reporting and
-// rumour propagation happen smoothly across quiet xuns later, always communicating what the
+// rumour propagation happen smoothly across quiet ticks later, always communicating what the
 // witness actually perceived rather than objective chronicle text.
 // Writes strictly to `w.news`, never mutating any other world state.
 
 import type { ChronicleEvent, Faction, Person, World } from '../types.ts';
-import { REALM_NAMES, XUN_PER_YEAR } from '../types.ts';
+import { TICKS_PER_YEAR } from '../types.ts';
+import { rankName } from '../rules.ts';
 import { below, clamp, div, roll } from '../util.ts';
 import { t, type Tuning } from '../tuning.ts';
 import { age, alive, fullName, members } from '../people.ts';
@@ -17,7 +18,7 @@ import { secluded } from '../seclusion.ts';
 import { opinion } from '../factions.ts';
 import { renownRegard } from '../standing.ts';
 import { NEWS_CONTENT, fillTemplate } from './templates.ts';
-import { distortRealm, impressionOf } from './perception.ts';
+import { distortRank, impressionOf } from './perception.ts';
 import type {
   DistortionKind,
   NewsItem,
@@ -27,10 +28,10 @@ import type {
   WitnessRecord,
 } from './types.ts';
 
-// Quiet xuns (skipping the world passes at 0 lives, 9 marriages, 18 intel, 22 treasures,
+// Quiet ticks (skipping the world passes at 0 lives, 9 marriages, 18 intel, 22 treasures,
 // 27 economy, and 35 year-end stateDigest) so per-faction rumour spreading never stacks
 // onto heavy ticks (docs/09 V0).
-const QUIET_XUNS = [
+const QUIET_TICKS = [
   1, 2, 3, 4, 5, 6, 7, 8,
   10, 11, 12, 13, 14, 15, 16, 17,
   19, 20, 21,
@@ -38,7 +39,7 @@ const QUIET_XUNS = [
   28, 29, 30, 31, 32, 33, 34,
 ] as const;
 
-const spreadXunOf = (factionId: number): number => QUIET_XUNS[(factionId * 7 + 3) % QUIET_XUNS.length];
+const spreadTickOf = (factionId: number): number => QUIET_TICKS[(factionId * 7 + 3) % QUIET_TICKS.length];
 
 // Fast in-memory index from eventIndex -> WitnessRecord (rebuilt automatically after load).
 const WITNESS_INDEX = new WeakMap<NewsState, Map<number, WitnessRecord>>();
@@ -80,7 +81,7 @@ function emptyStats(): NewsStats {
     directReports: 0,
     rumoursSpread: 0,
     rumoursDistorted: 0,
-    distortedRealm: 0,
+    distortedRank: 0,
     distortedCounty: 0,
     distortedPerson: 0,
     byKindSeen: {},
@@ -166,7 +167,7 @@ function countiesInRange(w: World, start: number, maxRange: number): { dist1: nu
 /**
  * Events visible from neighbouring counties as omens:
  * - Great events (notability 3), treasure omens, duels between experts;
- * - Successful Spirit Refinement+ breakthroughs (notability >= 2; owner's answer, docs/news-notes.md §12).
+ * - Rises to a high rank (notability >= 2; owner's answer, docs/news-notes.md §12).
  */
 function isOmenEvent(e: ChronicleEvent): boolean {
   return (
@@ -174,8 +175,7 @@ function isOmenEvent(e: ChronicleEvent): boolean {
     e.kind === 'treasure.omen' ||
     e.kind === 'duel.high' ||
     e.kind === 'duel.treasure' ||
-    (e.notability >= 2 &&
-      (e.kind === 'breakthrough.success' || e.kind === 'breakthrough.perfect' || e.kind === 'breakthrough.flawed'))
+    (e.notability >= 2 && e.kind === 'rise')
   );
 }
 
@@ -254,11 +254,11 @@ function formatObservedWho(w: World, obs: WitnessObservation): string {
       { who: whoName },
     );
   }
-  if (obs.realm >= 0) {
-    const realm = REALM_NAMES[clamp(obs.realm, 0, 6)];
+  if (obs.rank >= 0) {
+    const rank = rankName(obs.rank);
     return fillTemplate(
-      obs.glimpsed ? NEWS_CONTENT.impressions.glimpse : NEWS_CONTENT.impressions.knownRealm,
-      { who: whoName, realm },
+      obs.glimpsed ? NEWS_CONTENT.impressions.glimpse : NEWS_CONTENT.impressions.knownRank,
+      { who: whoName, rank },
     );
   }
   return whoName;
@@ -266,7 +266,7 @@ function formatObservedWho(w: World, obs: WitnessObservation): string {
 
 /**
  * Render a report detail strictly from what the witness perceived (`obs`) and the event kind/county.
- * Never copies objective chronicle text (`e.text`), so hidden realms, veiled identities and
+ * Never copies objective chronicle text (`e.text`), so hidden ranks, veiled identities and
  * unseen details cannot leak through reports (Fix 2).
  */
 function formatSubjectiveDetail(w: World, rec: WitnessRecord, obs: WitnessObservation): string {
@@ -278,11 +278,11 @@ function formatSubjectiveDetail(w: World, rec: WitnessRecord, obs: WitnessObserv
       : 'an unknown house';
   const TPL = NEWS_CONTENT.observations;
 
-  if (rec.kind === 'breakthrough.success' || rec.kind === 'breakthrough.perfect' || rec.kind === 'breakthrough.flawed') {
-    return fillTemplate(obs.omen ? TPL.breakthroughOmen : TPL.breakthrough, { who, county: cName });
+  if (rec.kind === 'rise') {
+    return fillTemplate(obs.omen ? TPL.riseOmen : TPL.rise, { who, county: cName });
   }
-  if (rec.kind === 'breakthrough.backlash') {
-    return fillTemplate(TPL.breakthroughBacklash, { who, county: cName });
+  if (rec.kind === 'rise.failed' || rec.kind === 'rise.injured') {
+    return fillTemplate(TPL.riseFailed, { who, county: cName });
   }
   if (rec.kind === 'duel.high' || rec.kind === 'duel.treasure') {
     return fillTemplate(TPL.duel, { who, county: cName });
@@ -365,8 +365,8 @@ function coreDetail(item: NewsItem): string {
 
 /**
  * Fix 2: Capture who witnessed `event` and what each witness perceived AT THE EXACT MOMENT
- * `record()` is called. Someone arriving on a later xun will not become a witness; someone
- * present now who leaves on the next xun remains a witness with their frozen perception.
+ * `record()` is called. Someone arriving on a later tick will not become a witness; someone
+ * present now who leaves on the next tick remains a witness with their frozen perception.
  */
 export function captureEventAtMoment(
   w: World,
@@ -494,14 +494,14 @@ export function captureEventAtMoment(
     const witness = w.people[pid];
     if (!witness) return;
     let person = -1;
-    let realm = -1;
+    let rank = -1;
     let farBeyond = false;
     let glimpsed = false;
     if (subject) {
       const imp = impressionOf(w, T, witness, subject, eventIndex);
       // An omen seen from another county shows the power/aura, not a stranger's face.
       person = imp.knownName && (!isOmen || witness.faction === subjectFaction) ? subject.id : -1;
-      realm = imp.apparentRealm;
+      rank = imp.apparentRank;
       farBeyond = imp.farBeyond;
       glimpsed = imp.glimpsedHidden;
     }
@@ -510,7 +510,7 @@ export function captureEventAtMoment(
       faction: witness.faction,
       omen: isOmen,
       person,
-      realm,
+      rank,
       farBeyond,
       glimpsed,
     });
@@ -665,7 +665,7 @@ function processEvents(
         notability: rec.notability,
         subjectPerson: obs.person,
         subjectFaction: rec.subjectFaction,
-        perceivedRealm: obs.realm,
+        perceivedRank: obs.rank,
         farBeyond: obs.farBeyond,
         glimpsedHidden: obs.glimpsed,
         county: rec.county,
@@ -724,7 +724,7 @@ function processEvents(
                 notability: rec.notability,
                 subjectPerson: obs.person,
                 subjectFaction: rec.subjectFaction,
-                perceivedRealm: obs.realm,
+                perceivedRank: obs.rank,
                 farBeyond: obs.farBeyond,
                 glimpsedHidden: obs.glimpsed,
                 county: rec.county,
@@ -856,7 +856,7 @@ function spreadFromFactions(
         if (gMap.has(item.eventIndex)) continue;
         if (!roll(chance, w.seed, 'NEWS/spread', w.year, item.id, gId)) continue;
 
-        let nextRealm = item.perceivedRealm;
+        let nextRank = item.perceivedRank;
         let nextCounty = item.county;
         let nextPerson = item.subjectPerson;
         let distortion: DistortionKind = item.distortion;
@@ -864,7 +864,7 @@ function spreadFromFactions(
 
         if (distortCh > 0 && roll(distortCh, w.seed, 'NEWS/distort', w.year, item.id, gId)) {
           const options: DistortionKind[] = [];
-          if (nextRealm >= 1 && !item.farBeyond) options.push('realm');
+          if (nextRank >= 1 && !item.farBeyond) options.push('rank');
           if (nextCounty >= 0 && (w.adjacency[nextCounty]?.length ?? 0) > 0) options.push('county');
           if (nextPerson >= 0) options.push('person');
 
@@ -872,9 +872,9 @@ function spreadFromFactions(
             const pick = options[below(options.length, w.seed, 'NEWS/distort/pick', w.year, item.id, gId)];
             stepDistorted = pick;
             distortion = pick;
-            if (pick === 'realm') {
-              nextRealm = distortRealm(w, nextRealm, item.eventIndex, gId);
-              state.stats.distortedRealm++;
+            if (pick === 'rank') {
+              nextRank = distortRank(w, nextRank, item.eventIndex, gId);
+              state.stats.distortedRank++;
             } else if (pick === 'county') {
               const adj = w.adjacency[nextCounty];
               nextCounty = adj[below(adj.length, w.seed, 'NEWS/distort/county', w.year, item.id, gId)];
@@ -894,16 +894,16 @@ function spreadFromFactions(
         }
 
         let text: string;
-        if (stepDistorted === 'realm') {
+        if (stepDistorted === 'rank') {
           const whoStr =
             nextPerson >= 0 && nextPerson < w.people.length
               ? fullName(w.people[nextPerson])
               : NEWS_CONTENT.impressions.stranger;
-          text = fillTemplate(NEWS_CONTENT.reports.rumourDistortedRealm, {
+          text = fillTemplate(NEWS_CONTENT.reports.rumourDistortedRank, {
             source: f.name,
             certainty: nextCert,
             who: whoStr,
-            realm: REALM_NAMES[clamp(nextRealm, 0, 6)],
+            rank: rankName(nextRank),
             county: countyName(w, nextCounty),
             kind: item.kind,
           });
@@ -945,7 +945,7 @@ function spreadFromFactions(
             notability: item.notability,
             subjectPerson: nextPerson,
             subjectFaction: item.subjectFaction,
-            perceivedRealm: nextRealm,
+            perceivedRank: nextRank,
             farBeyond: item.farBeyond,
             glimpsedHidden: item.glimpsedHidden,
             county: nextCounty,
@@ -1019,7 +1019,7 @@ function pruneWitnessesAndEnded(w: World, T: Tuning, state: NewsState): void {
 
 /**
  * Full single-shot yearly pass (kept for direct callers and tests).
- * Normal ticks use `newsStepXun` via `newsXun` so no single xun spikes.
+ * Normal ticks use `newsStepTick` via `newsTick` so no single tick spikes.
  */
 export function newsStepYear(w: World, T: Tuning): void {
   const state = ensureNewsState(w);
@@ -1035,34 +1035,34 @@ export function newsStepYear(w: World, T: Tuning): void {
   pruneWitnessesAndEnded(w, T, state);
 }
 
-// Ten evenly spaced quiet xuns for reporting batches (none on 0, 9, 18, 22, 27, or 35).
-const WITNESS_XUNS = new Set([2, 5, 8, 12, 15, 20, 24, 28, 31, 34]);
+// Ten evenly spaced quiet ticks for reporting batches (none on 0, 9, 18, 22, 27, or 35).
+const WITNESS_TICKS = new Set([2, 5, 8, 12, 15, 20, 24, 28, 31, 34]);
 
 /**
- * Per-xun news pass (docs/09 V0): spreads reporting, rumour relay, and pruning evenly
- * across the 36 xuns of the year while witnessing itself already froze at event time (Fix 2).
+ * Per-tick news pass (docs/09 V0): spreads reporting, rumour relay, and pruning evenly
+ * across the 36 ticks of the year while witnessing itself already froze at event time (Fix 2).
  */
-export function newsStepXun(w: World, T: Tuning, xun: number): void {
+export function newsStepTick(w: World, T: Tuning, tick: number): void {
   const state = ensureNewsState(w);
   const heardIdx: (Map<number, number> | undefined)[] = new Array(w.factions.length);
 
-  // 1. Turn real-time witness captures into faction reports in small batches across 10 quiet xuns.
-  if (WITNESS_XUNS.has(xun)) {
+  // 1. Turn real-time witness captures into faction reports in small batches across 10 quiet ticks.
+  if (WITNESS_TICKS.has(tick)) {
     const startIdx = state.lastChronicleIndex;
     const totalLen = w.chronicle.length;
     const pending = totalLen - startIdx;
     if (pending > 0) {
-      const endIdx = xun === XUN_PER_YEAR - 2 ? totalLen : startIdx + Math.min(pending, Math.max(4, Math.ceil(pending / 2)));
+      const endIdx = tick === TICKS_PER_YEAR - 2 ? totalLen : startIdx + Math.min(pending, Math.max(4, Math.ceil(pending / 2)));
       state.lastChronicleIndex = endIdx;
       processEvents(w, T, state, heardIdx, startIdx, endIdx);
     }
   }
 
-  // 2. Spread rumours for the faction(s) whose quiet xun this is, at most 1 hop per year.
+  // 2. Spread rumours for the faction(s) whose quiet tick this is, at most 1 hop per year.
   const dueFactions: Faction[] = [];
   for (let i = 0; i < w.factions.length; i++) {
     const f = w.factions[i];
-    if (f.ended < 0 && spreadXunOf(f.id) === xun) dueFactions.push(f);
+    if (f.ended < 0 && spreadTickOf(f.id) === tick) dueFactions.push(f);
   }
   if (dueFactions.length > 0) {
     spreadFromFactions(w, T, state, heardIdx, dueFactions, true);
@@ -1074,10 +1074,10 @@ export function newsStepXun(w: World, T: Tuning, xun: number): void {
     }
   }
 
-  // 3. Final lightweight housekeeping on xun 34 (and O(factions) ended cleanup on 35).
-  if (xun === XUN_PER_YEAR - 2) {
+  // 3. Final lightweight housekeeping on tick 34 (and O(factions) ended cleanup on 35).
+  if (tick === TICKS_PER_YEAR - 2) {
     pruneWitnessesAndEnded(w, T, state);
-  } else if (xun === XUN_PER_YEAR - 1) {
+  } else if (tick === TICKS_PER_YEAR - 1) {
     for (const fidStr in state.byFaction) {
       const fid = Number(fidStr);
       const f = w.factions[fid];
@@ -1099,7 +1099,7 @@ function fnvInt(h: number, n: number): number {
 }
 
 function distortionCode(d: DistortionKind): number {
-  return d === 'none' ? 0 : d === 'realm' ? 1 : d === 'county' ? 2 : 3;
+  return d === 'none' ? 0 : d === 'rank' ? 1 : d === 'county' ? 2 : 3;
 }
 
 /** Stable, compact integer FNV-1a digest of everything in `w.news`, added to the yearly state hash. */
@@ -1137,7 +1137,7 @@ export function buildNewsDigest(w: World): string {
       h = fnvInt(h, it.hops);
       h = fnvInt(h, it.certainty);
       h = fnvInt(h, distortionCode(it.distortion));
-      h = fnvInt(h, it.perceivedRealm);
+      h = fnvInt(h, it.perceivedRank);
       h = fnvInt(h, it.county);
       h = fnvInt(h, it.subjectPerson);
       h = fnvInt(h, (it.farBeyond ? 2 : 0) | (it.glimpsedHidden ? 1 : 0));

@@ -1,63 +1,127 @@
 {
-  "system": "laws",
-  "title": "World laws (generated per seed)",
-  "doc": "docs/03-world-laws.md",
-  "params": {
-    "optional.min": { "label": "Optional laws per world, minimum", "value": 6, "min": 0, "max": 17, "status": "placeholder" },
-    "optional.max": { "label": "Optional laws per world, maximum", "value": 10, "min": 0, "max": 17, "status": "placeholder" },
-    "folk.minContradictions": { "label": "Minimum laws that contradict common teaching", "value": 3, "min": 0, "max": 10, "status": "placeholder" },
-
-    "tides.shiftedMin": { "label": "Elements the almanac gets wrong, minimum", "value": 0, "min": 0, "max": 10, "status": "placeholder" },
-    "tides.shiftedMax": { "label": "Elements the almanac gets wrong, maximum", "value": 3, "min": 0, "max": 10, "status": "placeholder" },
-    "tides.strengthMin": { "label": "Season effect at breakthroughs, minimum", "value": 2, "min": 0, "max": 10, "status": "placeholder" },
-    "tides.strengthMax": { "label": "Season effect at breakthroughs, maximum", "value": 4, "min": 0, "max": 10, "status": "placeholder" },
-    "tides.speedPerPoint": { "label": "Cultivation speed per point of season effect", "value": 8, "min": 0, "max": 30, "unit": "%", "status": "placeholder" },
-
-    "veins.flipsMin": { "label": "Vein relations the five-phase teaching gets wrong, minimum", "value": 0, "min": 0, "max": 5, "status": "placeholder" },
-    "veins.flipsMax": { "label": "Vein relations the five-phase teaching gets wrong, maximum", "value": 2, "min": 0, "max": 5, "status": "placeholder" },
-
-    "essence.shareMin": { "label": "Share of a dead cultivator's essence that reaches its destination, minimum", "value": 30, "min": 0, "max": 100, "unit": "%", "status": "placeholder" },
-    "essence.shareMax": { "label": "Share of essence that reaches its destination, maximum", "value": 70, "min": 0, "max": 100, "unit": "%", "status": "placeholder" },
-
-    "capacity.yangMin": { "label": "Room at Yang Spirit per region, minimum", "value": 1, "min": 0, "max": 10, "status": "placeholder" },
-    "capacity.yangMax": { "label": "Room at Yang Spirit per region, maximum", "value": 4, "min": 0, "max": 10, "status": "placeholder" },
-    "capacity.voidMin": { "label": "Room at Return to the Void per region, minimum", "value": 0, "min": 0, "max": 5, "status": "placeholder" },
-    "capacity.voidMax": { "label": "Room at Return to the Void per region, maximum", "value": 2, "min": 0, "max": 5, "status": "placeholder" },
-
-    "hybrid.chanceMin": { "label": "Chance a hybrid pairing yields a variant root, minimum", "value": 5, "min": 0, "max": 50, "unit": "%", "status": "placeholder" },
-    "hybrid.chanceMax": { "label": "Chance a hybrid pairing yields a variant root, maximum", "value": 15, "min": 0, "max": 50, "unit": "%", "status": "placeholder" },
-    "hybrid.rulesMin": { "label": "Hybrid law: fewest pairings of roots that can yield a variant", "value": 1, "min": 0, "max": 10, "status": "placeholder" },
-    "hybrid.rulesMax": { "label": "Hybrid law: most such pairings", "value": 3, "min": 0, "max": 10, "status": "placeholder" },
-    "dormant.rateMin": { "label": "Dormant-root wake chance when triggered, minimum", "value": 2, "min": 0, "max": 50, "unit": "%", "status": "placeholder" },
-    "dormant.rateMax": { "label": "Dormant-root wake chance when triggered, maximum", "value": 6, "min": 0, "max": 50, "unit": "%", "status": "placeholder" },
-    "longTide.periodMin": { "label": "Great tide period, minimum", "value": 60, "min": 10, "max": 1000, "unit": "years", "status": "placeholder" },
-    "longTide.periodMax": { "label": "Great tide period, maximum", "value": 240, "min": 10, "max": 1000, "unit": "years", "status": "placeholder" },
-    "longTide.strengthMin": { "label": "Great tide strength, minimum", "value": 2, "min": 0, "max": 10, "status": "placeholder" },
-    "longTide.strengthMax": { "label": "Great tide strength, maximum", "value": 5, "min": 0, "max": 10, "status": "placeholder" },
-    "comet.periodMin": { "label": "Comet period, minimum", "value": 7, "min": 1, "max": 200, "unit": "years", "status": "placeholder" },
-    "comet.periodMax": { "label": "Comet period, maximum", "value": 40, "min": 1, "max": 200, "unit": "years", "status": "placeholder" },
-    "crowding.harshPercent": { "label": "Crowding law: chance that crowding thins the qi (else it does not)", "value": 60, "min": 0, "max": 100, "unit": "%", "status": "placeholder" },
-    "heartTriggers.min": { "label": "Heart-trigger law: fewest extra deeds that stain the heart", "value": 2, "min": 0, "max": 6, "status": "placeholder" },
-    "heartTriggers.max": { "label": "Heart-trigger law: most extra deeds that stain the heart", "value": 3, "min": 0, "max": 6, "status": "placeholder" },
-    "elixirs.wrongPercent": { "label": "Elixir law: chance each classic recipe is wrong by one herb (at least one always is)", "value": 50, "min": 0, "max": 100, "unit": "%", "status": "placeholder" },
-    "inversion.pairsMin": { "label": "Inversion law: fewest elements whose own sorrow helps", "value": 1, "min": 0, "max": 5, "status": "placeholder" },
-    "inversion.pairsMax": { "label": "Inversion law: most such elements", "value": 2, "min": 0, "max": 5, "status": "placeholder" },
-    "harvest.wrongMin": { "label": "Harvest law: fewest herbs best picked at another term than the almanac says", "value": 2, "min": 0, "max": 10, "status": "placeholder" },
-    "harvest.wrongMax": { "label": "Harvest law: most such herbs", "value": 5, "min": 0, "max": 10, "status": "placeholder" },
-
-    "effect.tideWindow": { "label": "Solar terms either side of a peak (or trough) that count", "value": 1, "min": 0, "max": 5, "status": "placeholder" },
-    "effect.comet": { "label": "Breakthrough modifier in a blessed or cursed comet year", "value": 4, "min": 0, "max": 15, "status": "placeholder" },
-    "effect.kinNearby": { "label": "Bonds law: blood relatives nearby", "value": 2, "min": 0, "max": 10, "status": "placeholder" },
-    "effect.solitude": { "label": "Bonds law: penalty for any company", "value": 4, "min": 0, "max": 15, "status": "placeholder" },
-    "effect.twin": { "label": "Bonds law: twin breakthroughs", "value": 3, "min": 0, "max": 10, "status": "placeholder" },
-    "effect.generatingProtector": { "label": "Bonds law: protector of the generating element", "value": 3, "min": 0, "max": 10, "status": "placeholder" },
-    "effect.inversion": { "label": "Inversion law: the right sorrow helps", "value": 3, "min": 0, "max": 10, "status": "placeholder" },
-    "effect.graves": { "label": "Graves law: ground soaked in death", "value": 3, "min": 0, "max": 10, "status": "placeholder" },
-
-    "effect.lawScale.qicondensation": { "label": "Weight of the world's laws (veins, tides, ...) when crossing into Qi Condensation", "value": 100, "min": 0, "max": 1000, "unit": "%", "status": "placeholder" },
-    "effect.lawScale.foundation": { "label": "Weight of the world's laws when crossing into Foundation", "value": 100, "min": 0, "max": 1000, "unit": "%", "status": "placeholder" },
-    "effect.lawScale.refinement": { "label": "Weight of the world's laws when crossing into Spirit Refinement", "value": 250, "min": 0, "max": 1000, "unit": "%", "status": "placeholder" },
-    "effect.lawScale.yangspirit": { "label": "Weight of the world's laws when crossing into Yang Spirit", "value": 350, "min": 0, "max": 1000, "unit": "%", "status": "placeholder" },
-    "effect.lawScale.returnvoid": { "label": "Weight of the world's laws when crossing into Return to the Void", "value": 450, "min": 0, "max": 1000, "unit": "%", "status": "placeholder" }
+ "system": "laws",
+ "title": "Hidden world laws: how many each world draws, and how people learn them from evidence",
+ "doc": "docs/03-world-laws.md",
+ "params": {
+  "optional.min": {
+   "label": "Optional laws per world, fewest",
+   "value": 0,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder"
+  },
+  "optional.max": {
+   "label": "Optional laws per world, most",
+   "value": 0,
+   "min": 0,
+   "max": 50,
+   "status": "placeholder"
+  },
+  "weight.folk": {
+   "label": "Weight of what everyone grows up believing",
+   "value": 100,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder"
+  },
+  "weight.lecture": {
+   "label": "Weight of a house's or a master's stated answer",
+   "value": 150,
+   "min": 0,
+   "max": 1000,
+   "status": "placeholder"
+  },
+  "weight.observation": {
+   "label": "Weight of one year's own observation",
+   "value": 10,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder"
+  },
+  "absorb.share": {
+   "label": "Share of an archive's evidence an inner reader absorbs",
+   "value": 100,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "feel.hunchZ": {
+   "label": "Lead over the rival answer, in standard deviations, to feel a hunch",
+   "value": 1,
+   "min": 0,
+   "max": 10,
+   "status": "placeholder"
+  },
+  "feel.fairlyZ": {
+   "label": "Lead to feel fairly sure",
+   "value": 2,
+   "min": 0,
+   "max": 10,
+   "status": "placeholder"
+  },
+  "feel.convincedZ": {
+   "label": "Lead to feel convinced",
+   "value": 3,
+   "min": 0,
+   "max": 10,
+   "status": "placeholder"
+  },
+  "senses.common": {
+   "label": "Untrained: chance a year's observation of a law shows its truth (otherwise an answer at random)",
+   "value": 40,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "senses.novice": {
+   "label": "Novice: chance a year's observation of a law shows its truth (otherwise an answer at random)",
+   "value": 45,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "senses.trained": {
+   "label": "Trained: chance a year's observation of a law shows its truth (otherwise an answer at random)",
+   "value": 55,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "senses.adept": {
+   "label": "Adept: chance a year's observation of a law shows its truth (otherwise an answer at random)",
+   "value": 65,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "senses.expert": {
+   "label": "Expert: chance a year's observation of a law shows its truth (otherwise an answer at random)",
+   "value": 75,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "senses.master": {
+   "label": "Master: chance a year's observation of a law shows its truth (otherwise an answer at random)",
+   "value": 85,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
+  },
+  "senses.grandmaster": {
+   "label": "Grandmaster: chance a year's observation of a law shows its truth (otherwise an answer at random)",
+   "value": 90,
+   "min": 0,
+   "max": 100,
+   "status": "placeholder",
+   "unit": "%"
   }
+ }
 }

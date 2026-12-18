@@ -38,7 +38,7 @@ test('state stays integer and consistent over a century', () => {
     if (!alive(p)) continue;
     if (p.faction >= 0) assert.equal(w.factions[p.faction].ended, -1, `${p.id} belongs to an ended faction`);
     if (p.spouse >= 0 && alive(w.people[p.spouse])) assert.equal(w.people[p.spouse].spouse, p.id, `${p.id}'s marriage is one-sided`);
-    assert.ok(p.realm >= 0 && p.realm <= 6);
+    assert.ok(p.rank >= 0 && p.rank <= 6);
   }
   for (const f of w.factions) {
     if (f.ended >= 0) continue;

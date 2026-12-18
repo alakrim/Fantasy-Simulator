@@ -20,8 +20,8 @@ function computeEffectiveOpinion(T: Tuning, frame: SpeakerFrame, speakerPride: n
   if (!frame.asker.knownName) op -= t(T, 'voice.stance.strangerCaution');
   const askerWeaker =
     !frame.asker.impression.farBeyond &&
-    frame.asker.impression.apparentRealm >= 0 &&
-    frame.asker.impression.apparentRealm < frame.speaker.realm;
+    frame.asker.impression.apparentRank >= 0 &&
+    frame.asker.impression.apparentRank < frame.speaker.rank;
   if (!frame.asker.knownName && askerWeaker && speakerPride >= t(T, 'voice.stance.prideGate')) {
     op -= t(T, 'voice.stance.pridePenalty');
   }

@@ -1,4 +1,4 @@
-// The voice layer (docs/09-voice-brief.md): people answer as themselves.
+// The voice level (docs/09-voice-brief.md): people answer as themselves.
 //
 // The simulation decides what a person knows (`frameFor`), what they will tell, keep back
 // or bend, and their stance (`decideSpeech`); `speak` puts that decision into words via
