@@ -46,7 +46,7 @@ test('Fix 2 causality: arriving the tick after a rise does not make you a witnes
   }
 
   const breaker = newPerson(w, T, {
-    surname: 'Zhou',
+    surname: 'Stroud',
     female: false,
     born: -60,
     faction: fSubject.id,
@@ -58,7 +58,7 @@ test('Fix 2 causality: arriving the tick after a rise does not make you a witnes
 
   // Witness A is physically in `eventCounty` when the rise happens.
   const witnessA = newPerson(w, T, {
-    surname: 'Chen',
+    surname: 'Crane',
     female: false,
     born: -35,
     faction: fEarly.id,
@@ -70,7 +70,7 @@ test('Fix 2 causality: arriving the tick after a rise does not make you a witnes
 
   // Bystander B is far away when the rise happens.
   const lateB = newPerson(w, T, {
-    surname: 'Wang',
+    surname: 'Weston',
     female: true,
     born: -35,
     faction: fLate.id,
@@ -145,7 +145,7 @@ test('Fix 2 subjective reports: report carries witness perception (veiled or far
   // Weak Trained observer (rank 2): cannot see an open Expert (rank 4 -> farBeyond),
   // and reads a veiled Expert as an Adept (rank 3).
   const observer = newPerson(w, T, {
-    surname: 'Li',
+    surname: 'Lorne',
     female: false,
     born: -25,
     faction: fObserver.id,
@@ -156,7 +156,7 @@ test('Fix 2 subjective reports: report carries witness perception (veiled or far
   });
 
   const openExpert = newPerson(w, T, {
-    surname: 'Zhao',
+    surname: 'Thorne',
     female: false,
     born: -110,
     faction: fSubject.id,
@@ -167,7 +167,7 @@ test('Fix 2 subjective reports: report carries witness perception (veiled or far
   });
 
   const veiledExpert = newPerson(w, T, {
-    surname: 'Su',
+    surname: 'Sable',
     female: true,
     born: -100,
     faction: fSubject.id,
@@ -233,7 +233,7 @@ test('Fix 2 + news-notes §12: notable rises (notability 2) are seen as omens fr
 
   const fSubject = w.factions[0];
   const fNeighbour = w.factions[1];
-  const breaker = newPerson(w, T, { surname: 'Han', female: false, born: -110, faction: fSubject.id, county, rank: 4, level: 1 });
+  const breaker = newPerson(w, T, { surname: 'Hale', female: false, born: -110, faction: fSubject.id, county, rank: 4, level: 1 });
   const watcher = newPerson(w, T, {
     surname: 'Qiu',
     female: false,

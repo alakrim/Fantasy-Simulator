@@ -11,8 +11,7 @@ import { join } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname;
 const probe = `
   const { DEFAULT_SIM_TUNING } = await import('./src/sim/tuning.ts');
-  const { DEFAULT_TUNING } = await import('./tools/breakthrough.mjs');
-  console.log(JSON.stringify({ calm: DEFAULT_SIM_TUNING['seclusion.calm'], roots: DEFAULT_SIM_TUNING['roots.chance.rooted'], foundation: DEFAULT_TUNING['difficulty.foundation'] }));`;
+  console.log(JSON.stringify({ plateau: DEFAULT_SIM_TUNING['seclusion.plateau.chance'], adept: DEFAULT_SIM_TUNING['skill.trial.chance.adept'], optional: DEFAULT_SIM_TUNING['laws.optional.max'] }));`;
 
 function run(overrides) {
   const env = { ...process.env };
@@ -28,18 +27,17 @@ function run(overrides) {
 test('overrides replace saved values for one run, and leave the files alone', () => {
   const before = readFileSync(join(ROOT, 'data/tuning/sim.json'), 'utf8');
   const saved = JSON.parse(run(null).stdout);
-  const roots = JSON.parse(readFileSync(join(ROOT, 'data/tuning/roots.json'), 'utf8')).params;
-  const rootId = Object.keys(roots)[0];
-  const tuned = run({ sim: { 'seclusion.calm': saved.calm + 7 }, breakthrough: { 'difficulty.foundation': saved.adept + 1 }, roots: { [rootId]: roots[rootId].value } });
+  const tuned = run({ sim: { 'seclusion.plateau.chance': saved.plateau + 7 }, skill: { 'trial.chance.adept': saved.adept + 1 }, laws: { 'optional.max': saved.optional } });
   assert.equal(tuned.status, 0, tuned.stderr);
   const got = JSON.parse(tuned.stdout);
-  assert.equal(got.calm, saved.calm + 7);
+  assert.equal(got.plateau, saved.plateau + 7);
   assert.equal(got.adept, saved.adept + 1);
+  assert.equal(got.optional, saved.optional);
   assert.equal(readFileSync(join(ROOT, 'data/tuning/sim.json'), 'utf8'), before);
 });
 
 test('a mistyped id, file or value fails loudly instead of running on saved values', () => {
-  for (const bad of [{ sim: { 'seclusion.calmm': 3 } }, { simm: { 'seclusion.calm': 3 } }, { sim: { 'seclusion.calm': 2.5 } }]) {
+  for (const bad of [{ sim: { 'seclusion.plateau.chancee': 3 } }, { simm: { 'seclusion.plateau.chance': 3 } }, { sim: { 'seclusion.plateau.chance': 2.5 } }]) {
     const r = run(bad);
     assert.notEqual(r.status, 0, JSON.stringify(bad));
     assert.match(r.stderr, /tuning override/);
@@ -48,8 +46,9 @@ test('a mistyped id, file or value fails loudly instead of running on saved valu
 
 test('any experiment script runs with overrides', () => {
   const file = join(mkdtempSync(join(tmpdir(), 'tuning-')), 'overrides.json');
-  writeFileSync(file, JSON.stringify({ breakthrough: { 'difficulty.foundation': 0 } }));
-  const saved = execFileSync(process.execPath, ['tools/breakthrough.mjs'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, SIM_TUNING_OVERRIDES: '' } });
-  const easier = execFileSync(process.execPath, ['tools/breakthrough.mjs'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, SIM_TUNING_OVERRIDES: file } });
-  assert.notEqual(saved, easier);
+  writeFileSync(file, JSON.stringify({ laws: { 'optional.min': 1, 'optional.max': 1 } }));
+  const args = ['tools/laws.ts', 'Moon Crane', '5'];
+  const saved = execFileSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', env: { ...process.env, SIM_TUNING_OVERRIDES: '' } });
+  const more = execFileSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', env: { ...process.env, SIM_TUNING_OVERRIDES: file } });
+  assert.notEqual(saved, more);
 });

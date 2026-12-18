@@ -63,7 +63,7 @@ test('declined and interrupted actions automatically release reserved wealth and
   ensureAccounting(w);
   const f0 = w.factions[0];
   const f1 = w.factions[1];
-  mintWealth(w, { kind: 'faction', id: f0.id }, 500, 'vein');
+  mintWealth(w, { kind: 'faction', id: f0.id }, 500, 'minerals');
   const startWealth = f0.wealth;
 
   // 1. Declined immediate action releases reservation intact.

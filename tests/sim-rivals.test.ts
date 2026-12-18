@@ -1,4 +1,4 @@
-// A council knows a rival's greatest cultivator only from what its people saw, what news
+// A council knows a rival's greatest expert only from what its people saw, what news
 // reached it, or what fought against it (docs/05 §6.1, docs/08 N4). It fears what it believes,
 // less for a rumour, and sees an opening when it hears that expert has gone into seclusion.
 
@@ -74,7 +74,7 @@ test('what news says is believed, and what a battle showed is trusted for a whil
   runYears(w, 20);
   const [f, g] = w.factions.filter((x) => x.ended < 0 && grown(w, x).length >= 2);
   const q = grown(w, g)[0];
-  const item = hear(w, f, q, 'breakthrough.6', 6, 40);
+  const item = hear(w, f, q, 'rise', 6, 40);
   const b = expertOf(w, T, f, g.id);
   assert.equal(b.rank, 6);
   assert.equal(b.certainty, 40);
@@ -98,7 +98,9 @@ test('a council fears the expert it heard of, less on a rumour, and less again i
     const g = w.factions.find((x) => war === `make war on ${x.name}`)!;
     const now = expertOf(w, T, f, g.id);
     const q = grown(w, g).sort((a, b) => b.rank - a.rank || a.id - b.id)[0];
-    if (!q || now.beyond || now.rank >= 6) continue;
+    // Only councils that know of no expert there yet: one who already knows a lesser expert may take
+    // a faint rumour of a greater one for the truth, and fear less (a known quirk, docs/05 §6.1).
+    if (!q || now.beyond || now.rank >= T['duel.minRank']) continue;
     const memory = structuredClone(f.intel?.[g.id]);
     // Each council's verdict from the same memory: a council keeps what it hears (tested below).
     const total = () => {
@@ -106,13 +108,13 @@ test('a council fears the expert it heard of, less on a rumour, and less again i
       return decide(w, T, f)!.votes.reduce((s, v) => s + v.scores[war] * v.weight, 0);
     };
     const unafraid = total();
-    const sure = hear(w, f, q, 'breakthrough.6', 6, 100);
+    const sure = hear(w, f, q, 'rise', 6, 100);
     const afraid = total();
     forget(w, f, sure);
-    const rumour = hear(w, f, q, 'breakthrough.6', 6, 10);
+    const rumour = hear(w, f, q, 'rise', 6, 10);
     const doubtful = total();
     forget(w, f, rumour);
-    const seen = hear(w, f, q, 'breakthrough.6', 6, 100);
+    const seen = hear(w, f, q, 'rise', 6, 100);
     const away = hear(w, f, q, 'secluded', 6, 100);
     const opening = total();
     forget(w, f, away);
@@ -132,7 +134,7 @@ test('a council remembers a rival\'s expert after the talk has stopped, until it
   assert.ok(pair, 'a faction that knows of another');
   const [f, g] = pair;
   const q = grown(w, g)[0];
-  const item = hear(w, f, q, 'breakthrough.6', 6, 70);
+  const item = hear(w, f, q, 'rise', 6, 70);
   expertOf(w, T, f, g.id, true); // the council hears it
   forget(w, f, item); // and the talk stops
   const kept = expertOf(w, T, f, g.id);

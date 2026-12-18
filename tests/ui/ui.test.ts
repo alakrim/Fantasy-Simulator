@@ -178,13 +178,13 @@ test('Storage persists settings and save slots cleanly via injected memory store
 
   putSaveSlot(
     AUTOSAVE_SLOT_ID,
-    { label: 'Autosave', seedLabel: 'Jade Moon', year: 3, term: 4, houseId: 0, houseName: 'Su Family', savedAt: '2026-12-15T00:00:00Z', isAuto: true },
+    { label: 'Autosave', seedLabel: 'Jade Moon', year: 3, term: 4, houseId: 0, houseName: 'Sable Family', savedAt: '2026-12-15T00:00:00Z', isAuto: true },
     '{"dummy":1}',
     store,
   );
   putSaveSlot(
     'slot-1',
-    { label: 'Manual 1', seedLabel: 'Jade Moon', year: 4, term: 8, houseId: 0, houseName: 'Su Family', savedAt: '2026-12-15T01:00:00Z' },
+    { label: 'Manual 1', seedLabel: 'Jade Moon', year: 4, term: 8, houseId: 0, houseName: 'Sable Family', savedAt: '2026-12-15T01:00:00Z' },
     '{"dummy":2}',
     store,
   );

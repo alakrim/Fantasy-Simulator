@@ -44,9 +44,9 @@ test('lanes: the dashboard agent stays in its own lane, and never commits tuning
 });
 
 test('lanes: the fixes lane (the news agent\'s) has its own files, files on loan and files shared with the simulation agent', () => {
-  const own = ['src/sim/actions/action.ts', 'src/sim/knowing/store.ts', 'tests/fixes/elixir.test.ts', 'tools/fixes/wealth.ts', 'docs/fixes-notes.md', 'tools/experiments.json'];
+  const own = ['src/sim/actions/action.ts', 'src/sim/knowing/store.ts', 'tests/fixes/fees.test.ts', 'tools/fixes/wealth.ts', 'docs/fixes-notes.md', 'tools/experiments.json'];
   const lent = ['src/sim/intel.ts', 'src/sim/economy.ts', 'src/sim/conflict.ts', 'src/sim/treasures.ts'];
-  const shared = ['src/sim/factions.ts', 'src/sim/cultivation.ts', 'src/sim/life.ts', 'src/sim/wants.ts', 'src/sim/journeys.ts', 'src/sim/chronicle.ts', 'src/sim/types.ts', 'src/sim/step.ts', 'data/tuning/sim.json', 'data/content/chronicle.json', 'tools/engine/golden.json'];
+  const shared = ['src/sim/factions.ts', 'src/sim/life.ts', 'src/sim/wants.ts', 'src/sim/journeys.ts', 'src/sim/chronicle.ts', 'src/sim/types.ts', 'src/sim/step.ts', 'data/tuning/sim.json', 'data/content/chronicle.json', 'tools/engine/golden.json'];
   assert.deepEqual(outsideLane('fixes', [...own, ...lent, ...shared]), []);
   assert.deepEqual(outsideLane('news,voice,engine,fixes', [...own, 'src/sim/news/index.ts', 'src/voice/frame.ts', 'src/engine/save.ts']), []);
   // Not the rest of the simulation, nor its docs.

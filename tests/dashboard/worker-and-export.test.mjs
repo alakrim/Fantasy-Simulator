@@ -36,7 +36,7 @@ function copyTuningDir() {
 
 test('probabilities helper: formats %, permille, in-N ratios, multipliers, and share totals', () => {
   assert.equal(
-    formatProbabilityReadout('death.trained', { label: 'Death per year: qi', unit: 'permille', min: 0, max: 200 }, 6),
+    formatProbabilityReadout('death.trained', { label: 'Death per year: trained', unit: 'permille', min: 0, max: 200 }, 6),
     '0.6% · ~1 in 167',
   );
   assert.equal(

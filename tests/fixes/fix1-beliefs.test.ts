@@ -324,13 +324,12 @@ describe('Fix 1: eliminate NPC omniscience via unified subjective beliefs', () =
       rank: 4,
       level: 1,
     });
-    seeker.method = 'thunder';
     seeker.progress = 1000;
     seeker.wants = [{ kind: 'treasure', weight: 100, target: -1 }];
 
-    // Lay an undiscovered thunder treasure in an adjacent county (previously visible via knowledgeOf!).
+    // Lay an undiscovered treasure in an adjacent county (previously visible via knowledgeOf!).
     const adjCounty = w.adjacency[f.seat][0];
-    const tr = { id: 0, element: 'thunder' as const, county: adjCounty, appeared: w.year, holder: -1, keeper: -1, used: false };
+    const tr = { id: 0, county: adjCounty, appeared: w.year, holder: -1, keeper: -1, used: false };
     w.treasures.push(tr);
 
     assert.equal(knowsOfTreasure(w, seeker, tr), false, 'undiscovered treasure in adjacent county is unknown');

@@ -10,15 +10,15 @@ import { remember } from '../src/sim/life.ts';
 import { alive } from '../src/sim/people.ts';
 import { TRAITS, type Person, type Rank } from '../src/sim/types.ts';
 import { DEFAULT_SIM_TUNING as T } from '../src/sim/tuning.ts';
+import { topRank, trainedRank } from '../src/sim/rules.ts';
 
 function setup() {
   const w = createWorld('Wants Test');
   runYears(w, 10);
   const grown = (q: Person) => alive(q) && w.year - q.born >= 30 && w.year - q.born < 80;
-  const p = w.living.find((q) => grown(q) && q.rooted && q.rank >= 2 && q.faction >= 0)!;
+  const p = w.living.find((q) => grown(q) && q.gift > 0 && q.rank >= trainedRank() && q.faction >= 0)!;
   for (const k of TRAITS) p.personality[k] = 50;
   p.memories = [];
-  p.heartDemons = 0;
   return { w, p, grown };
 }
 const has = (list: { kind: string; target: number }[] | undefined, kind: string, target?: number) => !!list?.some((a) => a.kind === kind && (target === undefined || a.target === target));
@@ -39,12 +39,12 @@ test('the grown hold a few wants and fears; children hold none', () => {
   for (const p of grown) for (let i = 1; i < p.wants!.length; i++) assert.ok(p.wants![i - 1].weight >= p.wants![i].weight);
 });
 
-test('cultivators want the next rank, the ambitious more; mortals do not', () => {
+test('the gifted want the next rank, the ambitious more; the ungifted do not', () => {
   const { w, p, grown } = setup();
-  const mortal = w.living.find((q) => grown(q) && q.rank === 0)!;
+  const ungifted = w.living.find((q) => grown(q) && q.gift <= 0)!;
   wantsYear(w, T);
   const before = p.wants!.find((a) => a.kind === 'rank')!.weight;
-  assert.ok(!has(mortal.wants, 'rank'));
+  assert.ok(!has(ungifted.wants, 'rank'));
   p.personality.ambition = 90;
   wantsYear(w, T);
   assert.ok(p.wants!.find((a) => a.kind === 'rank')!.weight > before);
@@ -59,7 +59,7 @@ test('a grudge against someone within reach becomes a want of revenge on them', 
   assert.ok(has(p.wants, 'revenge', weaker.id), JSON.stringify(p.wants));
   // The same grudge against someone two ranks above is not worth holding.
   const far = { ...weaker };
-  weaker.rank = Math.min(6, p.rank + 2) as Rank;
+  weaker.rank = Math.min(topRank(), p.rank + 2) as Rank;
   wantsYear(w, T);
   assert.ok(!has(p.wants, 'revenge', far.id));
 });
@@ -86,14 +86,4 @@ test('hard times sharpen the greedy\'s want of wealth', () => {
   f.provision = -80;
   wantsYear(w, T);
   assert.ok((p.wants!.find((a) => a.kind === 'wealth')?.weight ?? 0) > easy);
-});
-
-test('heart demons are feared by cultivators, who face them at a breakthrough; not by mortals', () => {
-  const { w, p, grown } = setup();
-  const mortal = w.living.find((q) => grown(q) && q.rank === 0)!;
-  p.heartDemons = 40;
-  mortal.heartDemons = 40;
-  wantsYear(w, T);
-  assert.ok(has(p.fears, 'heart'));
-  assert.ok(!has(mortal.fears, 'heart'));
 });

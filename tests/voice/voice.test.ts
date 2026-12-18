@@ -26,6 +26,9 @@ import {
   speakTemplate,
 } from '../../src/voice/index.ts';
 import type { Topic } from '../../src/voice/index.ts';
+import { setDefaultRuleset } from '../../src/sim/rules.ts';
+import { SKILL } from '../../src/rules/skill.ts';
+import { EXAMPLE_RULESET } from '../../src/rules/example-laws.ts';
 
 const KEYS = { OPENROUTER_API_KEY: 'sk-or-test-key', NANOGPT_API_KEY: 'sk-nano-test-key' };
 
@@ -79,15 +82,18 @@ test('V1: building frames across all 6 topics is strictly read-only and leaves s
 });
 
 test('V1: beliefs, not truth — changing true laws or unseen hidden facts leaves frame identical', () => {
+  // A world with laws to hold beliefs about: the example ruleset (src/rules/example-laws.ts).
+  setDefaultRuleset(EXAMPLE_RULESET);
   const w = createWorld('Voice Beliefs');
+  setDefaultRuleset(SKILL);
   runYears(w, 40);
   const living = w.living.filter(alive);
-  const speaker = living.find((p) => p.faction >= 0 && p.beliefs.tides)!;
+  const speaker = living.find((p) => p.faction >= 0 && p.beliefs['example.season'])!;
   const asker = living.find((p) => p.faction >= 0 && p.faction !== speaker.faction)!;
 
   // Pick a distant stranger in another faction/county whom speaker does not know.
   const hiddenStranger = newPerson(w, DEFAULT_SIM_TUNING, {
-    surname: 'Qian',
+    surname: 'Marsh',
     female: false,
     born: -90,
     faction: asker.faction,
@@ -107,10 +113,11 @@ test('V1: beliefs, not truth — changing true laws or unseen hidden facts leave
     for (const k of Object.keys(law.params)) {
       if (typeof law.params[k] === 'number') law.params[k] = (law.params[k] as number) + 7;
     }
+    law.truth = law.truth === law.folk ? law.truth + 1 : law.folk;
   }
   speaker.comprehension = 3;
   speaker.fortune = -3;
-  hiddenStranger.secluded = { why: 'bottleneck', since: w.year, until: w.year + 8 };
+  hiddenStranger.secluded = { why: 'plateau', since: w.year, until: w.year + 8 };
   hiddenStranger.woundedUntil = w.year + 5;
   hiddenStranger.rank = 6;
 
@@ -135,7 +142,7 @@ test('V2: candour follows opinion, loyalty protects house secrets from outsiders
   if (f0.leader >= 0) w.people[f0.leader].woundedUntil = w.year + 4;
 
   const loyalMember = newPerson(w, T, {
-    surname: 'Lin',
+    surname: 'Linden',
     female: false,
     born: -35,
     faction: f0.id,
@@ -144,7 +151,7 @@ test('V2: candour follows opinion, loyalty protects house secrets from outsiders
     personality: { ambition: 40, pride: 40, prudence: 75, ruthlessness: 30, loyalty: 95, greed: 20, guile: 15, zeal: 60 },
   });
   const guileMember = newPerson(w, T, {
-    surname: 'Xu',
+    surname: 'Ivers',
     female: true,
     born: -35,
     faction: f0.id,
@@ -161,7 +168,7 @@ test('V2: candour follows opinion, loyalty protects house secrets from outsiders
     rank: 2,
   });
   const housePeer = newPerson(w, T, {
-    surname: 'Lin',
+    surname: 'Linden',
     female: true,
     born: -30,
     faction: f0.id,

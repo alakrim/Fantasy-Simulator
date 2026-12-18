@@ -4,7 +4,7 @@
 //
 // lane: map | dashboard | news | voice | engine | fixes | sim, or several joined by commas for an agent that
 // owns more than one (the news agent: news,voice,engine). base: the git ref to compare with (default: the
-// merge-base with origin/claude/determined-brown-5r5rzq). Exits 1 if anything is outside.
+// merge-base with origin/claude/cool-franklin-askk9k). Exits 1 if anything is outside.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -16,8 +16,8 @@ export const LANES = {
   news: [/^src\/sim\/news\//, /^tests\/news\//, /^tools\/news\//, /^data\/tuning\/news\.json$/, /^data\/content\/news\.json$/, /^docs\/news-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/],
   voice: [/^src\/voice\//, /^tests\/voice\//, /^tools\/voice\//, /^data\/tuning\/voice\.json$/, /^data\/content\/voice\.json$/, /^docs\/voice-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/],
   engine: [/^src\/engine\//, /^tests\/engine\//, /^tools\/engine\//, /^docs\/engine-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/],
-  fixes: [/^src\/sim\/actions\//, /^src\/sim\/knowing\//, /^tests\/fixes\//, /^tools\/fixes\//, /^docs\/fixes-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/, /^src\/sim\/(intel|economy|conflict|treasures)\.ts$/, /^src\/sim\/(factions|cultivation|life|wants|journeys|chronicle|types|step)\.ts$/, /^data\/tuning\/sim\.json$/, /^data\/content\/chronicle\.json$/, /^tools\/engine\/golden\.json$/],
-  sim: [/^src\/sim\/(?!news\/|actions\/|knowing\/)/, /^src\/ai\//, /^src\/contracts\//, /^tools\/(?!news\/|voice\/|engine\/|fixes\/)/, /^data\/(?!tuning\/(news|voice)\.json$|content\/(news|voice)\.json$)/, /^tests\/[^/]+$/, /^docs\/[0-9][0-9]-/, /^README\.md$/, /^CLAUDE\.md$/, /^AGENTS\.md$/, /^package\.json$/, /^package-lock\.json$/, /^\.gitignore$/, /^tools\/engine\/golden\.json$/],
+  fixes: [/^src\/sim\/actions\//, /^src\/sim\/knowing\//, /^tests\/fixes\//, /^tools\/fixes\//, /^docs\/fixes-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/, /^src\/sim\/(intel|economy|conflict|treasures)\.ts$/, /^src\/sim\/(factions|life|wants|journeys|chronicle|types|step)\.ts$/, /^data\/tuning\/sim\.json$/, /^data\/content\/chronicle\.json$/, /^tools\/engine\/golden\.json$/],
+  sim: [/^src\/sim\/(?!news\/|actions\/|knowing\/)/, /^src\/rules\//, /^src\/ai\//, /^src\/contracts\//, /^tools\/(?!news\/|voice\/|engine\/|fixes\/)/, /^data\/(?!tuning\/(news|voice)\.json$|content\/(news|voice)\.json$)/, /^tests\/[^/]+$/, /^docs\/[0-9][0-9]-/, /^README\.md$/, /^CLAUDE\.md$/, /^AGENTS\.md$/, /^package\.json$/, /^package-lock\.json$/, /^\.gitignore$/, /^tools\/engine\/golden\.json$/],
 };
 
 /** Files outside `lane`; several lanes may be given joined by commas ("news,voice"). */
@@ -33,7 +33,7 @@ const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split
 if (isMain) {
   const [lane, baseArg] = process.argv.slice(2);
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-  const base = baseArg ?? git('merge-base', 'HEAD', 'origin/claude/determined-brown-5r5rzq');
+  const base = baseArg ?? git('merge-base', 'HEAD', 'origin/claude/cool-franklin-askk9k');
   const files = git('diff', '--name-only', `${base}...HEAD`).split('\n').filter(Boolean);
   const status = execFileSync('git', ['status', '--porcelain', '-uall'], { encoding: 'utf8' });
   const uncommitted = status.split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^.* -> /, ''));

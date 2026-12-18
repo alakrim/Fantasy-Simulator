@@ -15,7 +15,7 @@ test('a reserve raises how well a household provides; a short year lowers it', (
   economy(w, T);
   assert.equal(f.provision, T['provision.rise']);
   f.wealth = 0;
-  for (const c of w.counties) if (c.owner === f.id) c.veins = [];
+  for (const c of w.counties) if (c.owner === f.id) w.geo.counties[c.id].minerals = 0;
   economy(w, T);
   if (f.shortage) assert.equal(f.provision, T['provision.rise'] - T['provision.fall']);
 });

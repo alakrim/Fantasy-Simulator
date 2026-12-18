@@ -96,48 +96,48 @@ test('N1 & N2: witnesses see local/omen events, rumours spread with falling cert
   assert.deepEqual(factionNews(pWorld, 0), factionNews(npcWorld, 0));
 });
 
-test('N3: weak observers cannot see a strong cultivator rank, hidden strength veils rank, and gifted perceivers catch glimpses', () => {
+test('N3: weak observers cannot see a strong expert\'s rank, hidden strength veils rank, and gifted perceivers catch glimpses', () => {
   const w = createWorld('Perception Test');
   const T: Tuning = { ...DEFAULT_SIM_TUNING };
 
   // Construct an openly powerful expert (high pride -> does not hide) and a veiled expert (high prudence & guile, low pride).
   const weak = newPerson(w, T, {
-    surname: 'Lin',
+    surname: 'Linden',
     female: false,
     born: -25,
     faction: 0,
     county: 0,
-    rank: 2, // Qi Condensation
+    rank: 2, // Trained
     level: 3,
   });
   const openExpert = newPerson(w, T, {
-    surname: 'Zhao',
+    surname: 'Thorne',
     female: false,
     born: -120,
     faction: 1,
     county: 5,
-    rank: 4, // Spirit Refinement (2 above Qi Condensation -> far beyond)
+    rank: 4, // Expert (2 above Trained -> far beyond)
     level: 2,
     personality: { ambition: 60, pride: 90, prudence: 40, ruthlessness: 50, loyalty: 50, greed: 40, guile: 20, zeal: 50 },
   });
   const hiddenExpert = newPerson(w, T, {
-    surname: 'Su',
+    surname: 'Sable',
     female: true,
     born: -100,
     faction: 1,
     county: 5,
-    rank: 4, // Spirit Refinement, veiled down by 1 -> Foundation (readable by Qi Condensation!)
+    rank: 4, // Expert, veiled down by 1 -> Adept (readable by Trained!)
     level: 2,
     personality: { ambition: 50, pride: 15, prudence: 85, ruthlessness: 40, loyalty: 60, greed: 30, guile: 85, zeal: 40 },
   });
 
-  const cautiousQi = newPerson(w, T, {
-    surname: 'He',
+  const cautiousTrained = newPerson(w, T, {
+    surname: 'Hale',
     female: false,
     born: -35,
     faction: 1,
     county: 5,
-    rank: 2, // Qi Condensation -> hides down to Body Constitution (1)
+    rank: 2, // Trained -> hides down to Novice (1)
     level: 4,
     personality: { ambition: 45, pride: 20, prudence: 80, ruthlessness: 40, loyalty: 60, greed: 30, guile: 70, zeal: 40 },
   });
@@ -145,16 +145,16 @@ test('N3: weak observers cannot see a strong cultivator rank, hidden strength ve
   assert.equal(hidesStrength(T, openExpert), false);
   assert.equal(hidesStrength(T, hiddenExpert), true);
   assert.equal(veiledRank(T, hiddenExpert), 3);
-  assert.equal(hidesStrength(T, cautiousQi), true);
-  assert.equal(veiledRank(T, cautiousQi), 1);
+  assert.equal(hidesStrength(T, cautiousTrained), true);
+  assert.equal(veiledRank(T, cautiousTrained), 1);
 
-  // Weak observer cannot read open Spirit Refinement expert (gap 2 > rankGap 1).
+  // Weak observer cannot read open Expert (gap 2 > rankGap 1).
   const openImp = impressionOf(w, T, weak, openExpert, 'test-open');
   assert.equal(openImp.knownName, false, 'stranger name is not known');
   assert.equal(openImp.farBeyond, true);
   assert.equal(openImp.apparentRank, -1);
 
-  // Ordinary perception observer sees veiled Foundation rank and never catches a glimpse.
+  // Ordinary perception observer sees veiled Adept rank and never catches a glimpse.
   const allOrdinary: Tuning = {
     ...T,
     'news.perception.dist.0': 0,
@@ -233,7 +233,7 @@ test('N5: marks emerge from temperament, memories and history, and stay hidden f
   const T = DEFAULT_SIM_TUNING;
 
   const subject = newPerson(w, T, {
-    surname: 'Chen',
+    surname: 'Crane',
     female: false,
     born: -45,
     faction: 0,
@@ -243,7 +243,6 @@ test('N5: marks emerge from temperament, memories and history, and stay hidden f
     personality: { ambition: 55, pride: 60, prudence: 70, ruthlessness: 85, loyalty: 40, greed: 35, guile: 50, zeal: 40 },
   });
   subject.memories.push({ year: -2, kind: 'killed_kin', person: 999, faction: 1, weight: -70 });
-  subject.daoInjuries = 1;
   subject.taught = { seclusion: 4 };
 
   const marks = marksOf(w, T, subject);
@@ -251,8 +250,8 @@ test('N5: marks emerge from temperament, memories and history, and stay hidden f
   assert.ok(ids.includes('vengeful'), `expected vengeful in ${ids.join(', ')}`);
   assert.ok(ids.includes('reclusive') || ids.includes('scarred'));
 
-  const sameFaction = newPerson(w, T, { surname: 'Chen', female: true, born: -30, faction: 0, county: 0, rank: 2 });
-  const stranger = newPerson(w, T, { surname: 'Wu', female: false, born: -30, faction: 2, county: 10, rank: 2 });
+  const sameFaction = newPerson(w, T, { surname: 'Crane', female: true, born: -30, faction: 0, county: 0, rank: 2 });
+  const stranger = newPerson(w, T, { surname: 'Wren', female: false, born: -30, faction: 2, county: 10, rank: 2 });
 
   assert.deepEqual(knownMarks(w, T, sameFaction, subject), marks);
   assert.deepEqual(knownMarks(w, T, stranger, subject), [], 'strangers must not know someone else marks');

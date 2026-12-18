@@ -21,7 +21,7 @@ function setup() {
   return { w, f, p };
 }
 
-test('a wounded cultivator withdraws to heal, and heals sooner', () => {
+test('a wounded expert withdraws to heal, and heals sooner', () => {
   const { w, p } = setup();
   p.woundedUntil = w.year + 10;
   seclusion(w, { ...T, 'seclusion.wounds.chance': 100 });

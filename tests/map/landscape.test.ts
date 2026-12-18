@@ -62,7 +62,7 @@ test('journey progress follows the same road in either direction and weights leg
   const { a, b } = l.routes[0];
   const next = l.routes.find((r) => r.a === b)!;
   const at = (path: number[], progress: number) =>
-    positionOf(l, { id: 5, kind: 'cultivator', faction: null, path, progress });
+    positionOf(l, { id: 5, kind: 'traveller', faction: null, path, progress });
   assert.deepEqual(at([a, b], 0), centre(g, a));
   assert.deepEqual(at([b, a], 0), centre(g, b));
   assert.deepEqual(at([a, b], 500), at([b, a], 500));
