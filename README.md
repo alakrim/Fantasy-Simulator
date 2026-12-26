@@ -30,6 +30,7 @@ What comes with it:
 | [`10-ai.md`](docs/10-ai.md) | The language model: keys, checks, cost |
 | [`14-relationships.md`](docs/14-relationships.md) | What people feel for each other; masters, sworn kin, rivals |
 | [`17-building-on-the-core.md`](docs/17-building-on-the-core.md) | **How to build a project on the core:** the ruleset seam, laws, tuning, content, screens |
+| [`18-gameplay-review.md`](docs/18-gameplay-review.md) | Why the world feels flat: a measured review and a prioritised list of fixes |
 | [`99-owner-questions.md`](docs/99-owner-questions.md) | Questions waiting for the owner |
 
 ## Commands
