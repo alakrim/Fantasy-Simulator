@@ -148,7 +148,7 @@ export interface Omen {
  */
 export interface HeardItem {
   id: number; // stable for the world's life
-  kind: string; // what happened, as heard: "rise.4", "duel.high", "secluded", "journey.passed"…
+  kind: string; // what happened, as heard: "rise", "duel.high", "secluded", "journey.passed"…
   year: number; // when it is said to have happened
   heard: number; // the year it reached us
   county: number | null; // where it is said to have happened

@@ -1,7 +1,7 @@
 # 09: Brief for the Voice Layer
 
 > **Status:** Draft 1. Written by the simulation side for the news agent, who builds this next. The owner approves changes.
-> **Read first:** `00-north-star.md` (the goal: "a hermit answers as himself"; the world is a mystery to the player), `AGENTS.md` (the voice lane and its rules), this brief, then `02-simulation-architecture.md` §9 (the voice layer as designed), `06-cultivators-as-people.md` §3 (temperament, wants, fears) and your own `docs/news-notes.md`.
+> **Read first:** `00-north-star.md` (the goal: "a hermit answers as himself"; the world is a mystery to the player), `AGENTS.md` (the voice lane and its rules), this brief, then `02-simulation-architecture.md` §9 (the voice layer as designed), `06-people.md` §3 (temperament, wants, fears) and your own `docs/news-notes.md`.
 > **Your notes, design and requests:** `docs/voice-notes.md` (create it). The simulation agent answers there.
 
 ---
@@ -23,10 +23,10 @@ Today nobody in the world can be asked anything. Your job is to let any person a
 
 | What | Where | Use it for |
 |---|---|---|
-| A person: temperament (`personality`, and `nature` at birth), memories, realm, roots, method, faction, kin, seclusion, wounds | `src/sim/types.ts`, `src/sim/people.ts` | Who the speaker is |
+| A person: temperament (`personality`, and `nature` at birth), memories, rank, gift, method, faction, kin, seclusion, wounds | `src/sim/types.ts`, `src/sim/people.ts` | Who the speaker is |
 | What a person wants and fears (top 3 wants, top 2 fears, with weight and target) | `p.wants`, `p.fears`, `src/sim/wants.ts` (doc 06 §3.3–3.4) | What is on their mind |
 | What one person thinks of another | `opinion(w, a, b)` in `src/sim/factions.ts` | How they take the asker |
-| Beliefs about the world's laws (tides, veins, inheritance) | `p.beliefs`, readers in `src/sim/knowledge.ts` (`believedVein`, `believedPeak`) and `tools/knowledge.mjs` (`read`, `answer`) | What they think is true, right or wrong |
+| Beliefs about the world's hidden laws (whatever the ruleset's library holds, `03`) | `p.beliefs`, readers in `src/sim/knowledge.ts` (`believedAnswer`) and `src/sim/laws.ts` (`read`, `answerOf`, `feeling`) | What they think is true, right or wrong |
 | What a faction believes of others' strength | `f.intel`, `believed()` in `src/sim/intel.ts` | What a member may repeat |
 | What a leader has been told, and by whom | `src/sim/reports.ts` | Secrets of the house |
 | What was seen, heard and rumoured; impressions; marks; the perception gift; hiding strength | Your own `src/sim/news/**` | What the speaker knows of the asker and of others |
@@ -35,10 +35,10 @@ Today nobody in the world can be asked anything. Your job is to let any person a
 
 ## 3. What to build, in order
 
-**V0. Spread the news pass (smoothness).** The owner: what matters is in-game smoothness. Since the clock was spread over the year (doc 05 §1.1), the news pass at xun 35 is the heaviest tick: about 5 ms, 10% of the year's work (`npm run smoothness`). Export `newsXun(w, T, xun)` from `src/sim/news/index.ts`; the clock already calls it on every xun when it exists, instead of `newsYear` at xun 35. Split the work so no xun carries more than about 5% of the year. The world's hashes must stay deterministic; the news digest may change. Measure before and after with `npm run smoothness`.
+**V0. Spread the news pass (smoothness).** The owner: what matters is in-game smoothness. Since the clock was spread over the year (doc 05 §1.1), the news pass at tick 35 is the heaviest tick: about 5 ms, 10% of the year's work (`npm run smoothness`). Export `newsTick(w, T, tick)` from `src/sim/news/index.ts`; the clock already calls it on every tick when it exists, instead of `newsYear` at tick 35. Split the work so no tick carries more than about 5% of the year. The world's hashes must stay deterministic; the news digest may change. Measure before and after with `npm run smoothness`.
 
 **V1. The speaker's frame.** `frameFor(w, T, speaker, asker, topic)` returns a plain object with only what the speaker knows or believes:
-- who they are, as they see themselves: name, realm, house, what they want and fear;
+- who they are, as they see themselves: name, rank, house, what they want and fear;
 - what they make of the asker: `impressionOf`, `knownMarks`, `opinion`, their memories of the asker or the asker's house;
 - what they hold on the topic: their beliefs, their faction's news and intel, their own memories, with where each came from and how sure they are.
 
@@ -46,11 +46,11 @@ Topics are **structured, not free text**:
 
 | Topic | What the frame holds |
 |---|---|
-| Themselves | Realm (as they would admit it), house, what they want, what they fear |
-| A person | What they know of that person: name, apparent realm, marks, what they have heard |
-| A faction | Its strength and stones as believed, its leader, recent news of it |
+| Themselves | Rank (as they would admit it), house, what they want, what they fear |
+| A person | What they know of that person: name, apparent rank, marks, what they have heard |
+| A faction | Its strength and wealth as believed, its leader, recent news of it |
 | A place | Who holds it, what happened there lately, as heard |
-| The laws as they believe them | Tides, veins, inheritance: their reading and how sure they are |
+| The laws as they believe them | Each law's question, their answer and how sure they are |
 | What they have heard lately | The faction's news, newest first |
 
 Two tests are required: building a frame leaves the world's state hash unchanged (read-only), and changing a true law or a hidden fact the speaker has no evidence of leaves the frame unchanged (beliefs, not truth).
@@ -108,7 +108,7 @@ Everything in `AGENTS.md` for the voice lane, and:
 | Talking to leave a mark on the world (a memory of being asked, a change of opinion, a secret out) | Write a request in `docs/voice-notes.md`; the simulation agent adds it as a general rule |
 | A field on a person or a faction | Ask; keep working without it |
 | The player's requests and offers, and councils answering them | Ask; the simulation agent builds them, you voice them |
-| A change to the clock | Ask. `newsXun` is already wired (V0) |
+| A change to the clock | Ask. `newsTick` is already wired (V0) |
 
 ## 7. Decisions and open questions for the owner
 

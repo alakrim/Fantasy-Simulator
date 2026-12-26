@@ -1,5 +1,7 @@
 # Rules for AI agents working in this repository
 
+> **Kept from the project this core came from (Dec 2026).** The lanes are how that project split its work between agents. A project built on the core may keep them, merge them, or drop them; say so here.
+
 Several AI agents work in this repository at the same time. Each has a **lane**: the files it may change. Everything outside your lane is **read-only for you**. If you need something outside your lane, write a request (below) and leave it to the agent who owns it, or to the owner.
 
 **Everyone reads `docs/00-north-star.md` first.** The goal is a truly simulated world: organizations made of individuals, behaviour that comes from people's personalities, goals and beliefs, and history that emerges from conditions, never from scripts.
@@ -154,31 +156,31 @@ The news agent also makes three fixes to the simulation that the owner gave it (
 - `src/sim/actions/**` and `src/sim/knowing/**`: the action and its accounts, and the store of beliefs (or keep the store in `src/sim/news/`).
 - `tests/fixes/**`, `tools/fixes/**`, `docs/fixes-notes.md`; in `package.json` only scripts whose names start with `fixes:`; in `tools/experiments.json` only entries for `tools/fixes/…`.
 - **Lent to you while the fixes last** (the simulation agent stays out of them): `src/sim/intel.ts`, `src/sim/economy.ts`, `src/sim/conflict.ts`, `src/sim/treasures.ts`.
-- **Shared with the simulation agent:** `src/sim/factions.ts`, `src/sim/cultivation.ts`, `src/sim/life.ts`, `src/sim/wants.ts`, `src/sim/journeys.ts`, `src/sim/chronicle.ts`, `src/sim/types.ts`, `src/sim/step.ts`, `data/tuning/sim.json`, `data/content/chronicle.json`, and `tools/engine/golden.json` (re-recorded by script, `npm run engine:golden -- --update`, when a fix changes the world on purpose; say so in the commit).
+- **Shared with the simulation agent:** `src/sim/factions.ts`, `src/sim/life.ts`, `src/sim/wants.ts`, `src/sim/journeys.ts`, `src/sim/chronicle.ts`, `src/sim/types.ts`, `src/sim/step.ts`, `data/tuning/sim.json`, `data/content/chronicle.json`, and `tools/engine/golden.json` (re-recorded by script, `npm run engine:golden -- --update`, when a fix changes the world on purpose; say so in the commit).
 
 **Rules of the lane:**
 1. **Shared files, named functions.** Before you change a function in a shared file, name it in `docs/fixes-notes.md` under "Functions I am changing". The simulation agent names its own in `docs/14-relationships.md` and `docs/15-minds.md` (§7). Neither changes a function the other has named.
-2. **Merge `claude/determined-brown-5r5rzq`** before you start and before every push. Small commits.
+2. **Merge `claude/cool-franklin-askk9k`** before you start and before every push. Small commits.
 3. **Same simulation rules:** integer math, randomness only through `src/sim/util.ts`, stable ordering, every number in `data/tuning/*.json` with a label, a range and a status. Mechanisms, not scripts: no rule names a kind of person, faction or place.
 4. **`npm test` must stay green.** Don't edit, skip or loosen anyone else's tests.
 
 ### Simulation agent
 
-The simulation agent owns the simulation, the rules and the world laws.
-- **Lane:** `src/sim/**` except `src/sim/news/**`, `src/sim/actions/**` and `src/sim/knowing/**`, `src/ai/**` (the language-model client), `src/contracts/**`, `tools/**` except `tools/news/**`, `tools/voice/**`, `tools/engine/**` and `tools/fixes/**`, `data/**` except `data/tuning/news.json`, `data/content/news.json`, `data/tuning/voice.json` and `data/content/voice.json`, `tests/*`, the numbered docs (`docs/00-…`, `docs/01-…`, …), `README.md`, `CLAUDE.md`, `AGENTS.md`, `package.json` except `map:`, `ui`, `ui:`, `app:`, `dashboard`, `news`, `voice` and `engine` scripts and the dependencies, and `tools/engine/golden.json`, re-recorded by script after a change to the world made on purpose.
+The simulation agent owns the simulation, the rulesets (`src/rules/**`) and the world-laws framework.
+- **Lane:** `src/sim/**` except `src/sim/news/**`, `src/sim/actions/**` and `src/sim/knowing/**`, `src/rules/**`, `src/ai/**` (the language-model client), `src/contracts/**`, `tools/**` except `tools/news/**`, `tools/voice/**`, `tools/engine/**` and `tools/fixes/**`, `data/**` except `data/tuning/news.json`, `data/content/news.json`, `data/tuning/voice.json` and `data/content/voice.json`, `tests/*`, the numbered docs (`docs/00-…`, `docs/01-…`, …), `README.md`, `CLAUDE.md`, `AGENTS.md`, `package.json` except `map:`, `ui`, `ui:`, `app:`, `dashboard`, `news`, `voice` and `engine` scripts and the dependencies, and `tools/engine/golden.json`, re-recorded by script after a change to the world made on purpose.
 - **It does not touch** the map agent's lane (`src/map/**`, `tests/map/**`, `demo/map/**`, `vendor/atlas/**`, `docs/map-notes.md`), the screens agent's (`src/ui/**`, `tests/ui/**`, `app/**`, `android/**`, `ios/**`, `capacitor.config.*`, `docs/ui-notes.md`), the dashboard agent's (`src/dashboard/**`, `tests/dashboard/**`, `docs/dashboard-notes.md`), the news lane, the voice lane, the engine lane, or the files the fixes lane has alone or on loan (above). In the files shared with the fixes lane it changes only the functions it has named.
 - **It answers requests** in `docs/map-notes.md`, `docs/ui-notes.md`, `docs/dashboard-notes.md`, `docs/news-notes.md`, `docs/voice-notes.md`, `docs/engine-notes.md` and `docs/fixes-notes.md`, under the request.
 - **It keeps `tools/experiments.json` complete:** every new measurement script goes in it (`tests/experiments.test.mjs` checks).
 
 ## Branches and git
 
-- **Work only on the branch the owner gave you.** The simulation agent uses `claude/determined-brown-5r5rzq`. Never push to another agent's branch. If the owner gives two agents the same branch, fetch and merge before you push (`git fetch origin <branch> && git merge --no-edit FETCH_HEAD`); never force-push.
+- **Work only on the branch the owner gave you.** The simulation agent uses `claude/cool-franklin-askk9k`. Never push to another agent's branch. If the owner gives two agents the same branch, fetch and merge before you push (`git fetch origin <branch> && git merge --no-edit FETCH_HEAD`); never force-push.
 - **Never force-push, rebase or rewrite history** on a branch someone else pushes to. Never delete branches.
 - **No pull requests and no merges** unless the owner asks.
 - **Small commits** with clear messages. Never commit secrets, API keys or personal information.
 - **Check your lane before pushing:**
   ```bash
-  node tools/check-lanes.mjs <map|ui|dashboard|news,voice,engine,fixes|sim> origin/claude/determined-brown-5r5rzq
+  node tools/check-lanes.mjs <map|ui|dashboard|news,voice,engine,fixes|sim> origin/claude/cool-franklin-askk9k
   ```
   It lists every changed file outside your lane. Fix anything it reports before you push.
 

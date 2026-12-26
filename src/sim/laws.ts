@@ -14,7 +14,7 @@
 //
 // The framework knows no law. A project writes templates (see src/rules/example-laws.ts for a small
 // one) and its ruleset reads beliefs (`believedAnswer`, knowledge.ts) to act on them, and the
-// truth (`lawOf`) to decide what really happens.
+// truth (`lawIn(w.laws, id).truth`) to decide what really happens.
 
 import type { Ledger } from './types.ts';
 import { cursor, type Cursor } from './util.ts';

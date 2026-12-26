@@ -1,79 +1,33 @@
 # 99. Questions waiting for the owner
 
-> **Status:** A list kept by the simulation agent. The owner asked (14 Dec) to save these and answer them later. None blocks the work in hand. Each says where it comes from; the answer goes back into that doc. New questions are added at the end of their group.
+> **Status:** started fresh with the core (Dec 2026). The questions of the project this core came from were about its setting and stay with it; a few that are about the core itself are carried over (marked "carried"). Each says where it comes from and offers a suggestion. None blocks the work in hand.
 
-## Institutions and the economy
+## The core and its default
 
-| # | Question | From | My suggestion |
+| # | Question | From | Suggestion |
 |---|---|---|---|
-| 1 | Should one **contract** mechanism (who asks, who does, for what pay, by when, what happens if it fails) underlie escorts, assassins, information houses and crafts' alliances? Or should each institution be built on its own? | `91` §5 | One mechanism. Addition 3 in the owner's list of 14 Dec asks for the same |
-| 2 | Which institution comes first, after merchants? | `91` §5 | Escort contracts, then information for pay, then killing for pay |
-| 3 | Is killing for pay hidden and shameful (a discovered assassins' house is hunted by all), or tolerated? It is about the world's customs | `91` §5 | Yours to decide |
-| 4 | Shall I write the brief for the other agent to draft the **catalogue** of items and manuals (where each comes from, what it does), on the three conditions in `12` §8? | `12` §8 | Yes, when the fixes now with the other agent are done |
+| 1 | **Lifespan by rank.** The default lets rank extend life (60 years untrained, 3000 at the top), and the balance leans on it: with a flat 70 years, every family in "Crimson Winter" died out by year 100. Keep it as a knob each project sets, or re-tune the default for ordinary lives? | `17` §9 | Keep the knob; let each project set it, and re-tune the default only if a project wants ordinary lives |
+| 2 | **The top ranks are not reached.** Under the default numbers no one passes Expert (rank 4) in 300 years (`npm run equilibrium`). Should the default reach its top within a few centuries? | `05` §8 | Leave it: it is a placeholder ruleset, and each project tunes its own |
+| 3 | **Treasures in the core.** Rare treasures are a core mechanism that a ruleset opts into (`needsTreasure`). Keep them in the core, or move them to the rulesets that want them? | `17` §9 | Keep: journeys, wants and fights over them are general |
+| 4 | **One ruleset per process.** Two worlds under different rulesets cannot step side by side in one process. Is that enough? | `17` §9 | Enough for a game |
+| 5 | **A quirk in councils' fear.** A council that knows a lesser expert surely may take a faint rumour of a greater one for the truth, and fear less. Fix it in the core? | `05` §6.1 | Yes, later: the surer knowledge should hold unless the rumour is sure enough |
+| 6 | **The agent lanes.** `AGENTS.md` keeps the old project's split of work between agents. Keep, merge or drop the lanes for the next project? | `AGENTS.md` | Keep until a new project says otherwise |
 
-## Players and the AI voice
+## People
 
-| # | Question | From | My suggestion |
+| # | Question | From | Suggestion |
 |---|---|---|---|
-| 5 | A spending cap for the language model: lines per play session, or money a month? | `10` §8 | A cap on lines per session in `data/tuning/voice.json` |
-| 6 | Which are the "few cases to be decided" for the AI besides dialogue? | `10` §8 | Wait until the voice layer is in play |
-| 7 | What tone for voiced lines: plain modern English, or a period flavour? | `09` §7 | Plain, short, in character, unless you give sample lines |
-| 8 | Should dialogue be on by default (it needs a key and a connection), or off with templated lines until the player turns it on? | `02` §15 | Off until turned on |
+| 7 | Which wants should people act on next (revenge, heirs, safety)? | `06` §8 | Revenge and safety, as general mechanisms |
+| 8 | Should fears change what people do (keeping the household home, seeking protection)? | `06` §8 | Yes, with the wants above |
+| 9 | Should a master be chosen only within one's own house, or may a wandering expert take a disciple from anywhere? (carried) | `14` §8 | Within the house first; a wandering expert may take a disciple with no house |
+| 10 | When elders elect a leader, should strength count most, or whom they like and trust? Today liking wins most elections. (carried) | `14` §8 | Keep liking; it makes elections differ from "the strongest" |
+| 11 | Should equals ever give way to each other at a treasure? (carried) | `06` §3.5 | Only from a fuller mind: plans, fears |
 
-## Saves
+## The voice and the app
 
-| # | Question | From | My suggestion |
+| # | Question | From | Suggestion |
 |---|---|---|---|
-| 9 | Clear dead people's unused fields (beliefs, wants, fears) to halve the raw save? Gzip already brings year 300 to about 1 MB | `engine-notes` R7 | Not yet: check first who reads the dead (voice, marks, family trees) |
-
-## The world (early drafts; some may be settled by now)
-
-| # | Question | From |
-|---|---|---|
-| 10 | Can the rootless train Body Constitution (to layer 5) and serve as guards and soldiers? | `01` §12 |
-| 11 | Void leads to Spatial and Soul Arts; Light to Exorcism, which can sometimes cure qi deviation. Does that fit? | `01` §12 |
-| 12 | Mixed roots: more options but more clashes at a crossing; "one deep root beats many shallow ones". Is that the trade-off? | `01` §12 |
-| 13 | Spirit stones as the currency: keep them? | `01` §12 |
-| 14 | The questions on world laws | `03` §15 |
-| 15 | Sea travel in the first worlds, or one landmass? | `04` §8 |
-| 16 | Place names: placeholder syllables, or will you give name lists? | `04` §8 |
-| 17 | Which Android phone to test the map's speed on? | `02` §15 |
-
-## Deferred by the owner
-
-| # | Question | From |
-|---|---|---|
-| 18 | Should equals ever give way to each other at a treasure? The owner: it should come from a fuller mind of each cultivator. Addition 1 (minds, `docs/15-minds.md`) is where it will be answered | `06` §8 Q11 |
-
-## Relationships (addition 2)
-
-| # | Question | From | My suggestion |
-|---|---|---|---|
-| 19 | Should a master be chosen only within one's own sect or family, or may a wandering expert take a disciple from anywhere? | `14` §8 Q1 | Within the house; one with no house takes one with no house (built so) |
-| 20 | Sworn kinship: a custom of this world, or too much of a trope? It is rare: 2% of people | `14` §8 Q2 | Keep it; `sworn.max` 0 turns it off |
-| 21 | Should a broken promise be known widely, or only to those wronged and their friends? | `14` §8 Q3 | Spread as news, by witnesses and talk |
-| 22 | When elders elect a leader, should strength count most, or whom they like and trust? Today liking wins: 90% of council leaders are not the strongest elector | `14` §8 Q4 | As it is |
-| 23 | Should a master matter more to a disciple's climb? Today they add little over a life; the tie matters mostly through feeling | `14` §8 Q5 | As it is |
-
-## Screens and the app
-
-| # | Question | From | My suggestion |
-|---|---|---|---|
-| 24 | ~~Which house does the player start as in the first build, and is it chosen on a screen or by the seed?~~ **Answered (15 Dec):** a random seed; the world decides the family and tells its story | `16` §6 Q1 | Built (`src/sim/start.ts`) |
-| 25 | ~~Should the first build on a phone be "watch the world" before player acts exist?~~ **Answered (15 Dec):** yes, the first APK | `16` §6 Q2 | Built |
-
-## From the independent review (16 Dec)
-
-Two points the review called bugs are choices for you, not bugs.
-
-| # | Question | From | My suggestion |
-|---|---|---|---|
-| 26 | ~~A head away for years: today only a *named* heir acts for them (your answer to `06` §8 Q10); with none, the elders decide alone. Families pass the seat to the eldest child, but never name an heir, so an absent family head is never stood in for. Should the one who would inherit act instead?~~ **Answered (16 Dec):** yes | Review; `05` §5.1 | Built (`actingHead`, `05` §5.1) |
-| 27 | ~~Two limits at the heights: seats per element (one main, two lesser, `05` §6.3) and the circuit's capacity law (a crossing with no room left kills, `03`). They do not know of each other. Should they be one rule?~~ **Answered (16 Dec):** they stay as they are | Review; `03`, `05` §6.3 | Both stay |
-
-## Saves (16 Dec)
-
-| # | Question | From | My suggestion |
-|---|---|---|---|
-| 28 | Saves are now compressed: about 0.5 million characters at year 100, 1.4 million at year 300. The app keeps them in the browser's storage, which holds about 5 million per site: about ten saves early, three late. Move saves to IndexedDB (no new dependency, far more room) or to the phone's files (a Capacitor plugin, a new dependency)? | `ui-notes`, `engine-notes` R8 | IndexedDB, when the screens worker next touches saves |
-
+| 12 | A spending cap for the language model: lines per play session, or money a month? (carried) | `10` | A cap on lines per session in `data/tuning/voice.json` |
+| 13 | Which are the "few cases to be decided" for the AI besides dialogue? (carried) | `10` | Wait until a project's voice is in play |
+| 14 | Should dialogue be on by default (it needs a key and a connection), or off with templated lines until the player turns it on? (carried) | `09` | Off by default; the app works offline |
+| 15 | The map keeps its own look (`parchment`). Keep it as the core's default, or pick a plainer style? | `04`, `src/map/map-view.ts` | Keep; a project changes one line |

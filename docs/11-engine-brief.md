@@ -12,7 +12,7 @@ The world runs only in Node, from the command line, and only from its first year
 | Need | Why | Task |
 |---|---|---|
 | Know at once whether a change moved the world, and where | "Same answers, less work" refactors, and your own changes, must leave the world as it was. Today the simulation agent checks this with scratch scripts | E1 |
-| Run the world in a browser and on a phone | The owner is building a map that shows cultivators near the player's people. The game runs in a phone's web view (Capacitor) | E2 |
+| Run the world in a browser and on a phone | The owner is building a map that shows trained people near the player's people. The game runs in a phone's web view (Capacitor) | E2 |
 | Save a world and carry on later | A game can't replay 300 years each time it opens | E3 |
 | Know where the time goes | The owner's budget: a world's whole history in about 45 s on the development machine, and smooth ticks during play (`05` §1.1). The world grows heavier with every rule | E4 |
 
@@ -87,7 +87,7 @@ The owner accepted both recommendations from E3: compress saves rather than drop
 
 ## 3. Not yours (for now)
 
-- **What the map shows,** and who can see a cultivator from where. The owner is working on it ("integrate all cultivators to the map … if they're visible distance from the player or scouts").
+- **What the map shows,** and who can see a trained person from where. The owner is working on it ("integrate all trained people to the map … if they're visible distance from the player or scouts").
 - **The world's rules.** If a rule looks wrong while you profile or save, write it down and ask.
 - **New dependencies.** None without the owner's approval.
 

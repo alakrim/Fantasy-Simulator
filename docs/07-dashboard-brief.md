@@ -2,7 +2,7 @@
 
 > **Status:** Draft 1. Written by the simulation side for the agent who builds the dashboard. The owner approves changes.
 > **Read first:** `00-north-star.md` (the goal), `AGENTS.md` (your lane and its rules), this document, then `02-simulation-architecture.md` §12 (the original plan for the dashboard).
-> **Milestone:** M2.5 in `02` §14. Proof that it works: the owner tunes how deadly life is and sees the realm pyramid change.
+> **Status:** built (Dec 2026); kept with the core. Proof that it works: the owner tunes how deadly life is and sees the rank pyramid change.
 > **Your notes and requests:** `docs/dashboard-notes.md` (create it). The simulation agent answers there.
 
 ---
@@ -12,7 +12,7 @@
 Every balance number in the game lives in `data/tuning/*.json`: 852 of them in December 2026 (`npm run dashboard:check` counts them), almost all placeholders. The owner means to tune them on a dashboard ("Put placeholders for now; I will fine-tune this later on the dashboard"). Today the only way to see what a number does is to ask the simulation agent to run a script and paste its tables. The dashboard is a **developer web page, run locally**, that lets the owner:
 1. read and change every number;
 2. run any measurement with the changed numbers, side by side with the saved ones;
-3. run one world and watch its realm pyramid, its factions and its history;
+3. run one world and watch its rank pyramid, its factions and its history;
 4. save the numbers back to the files as a small diff they can review and commit.
 
 It is a tool for the developer, not part of the game. It never decides anything in the world and never changes how the simulation works.
@@ -23,35 +23,18 @@ It is a tool for the developer, not part of the game. It never decides anything 
 
 | File | Numbers | Read by | Layout on disk |
 |---|---|---|---|
-| `data/tuning/sim.json` | 415 | `src/sim/tuning.ts`, as one flat map `T` | One field per line, indented by one space |
-| `data/tuning/roots.json` | 20 | `src/sim/tuning.ts`, ids prefixed `roots.` in `T` | One number per line |
-| `data/tuning/breakthrough.json` | 43 (6 calibrated, 2 hidden) | `tools/breakthrough.mjs` | One number per line |
-| `data/tuning/laws.json` | 37 | `tools/laws.mjs` | One number per line |
-| `data/tuning/knowledge.json` | 25 | `tools/knowledge.mjs` | One number per line, no spaces inside braces |
-| `data/tuning/news.json` | 0 so far | `src/sim/tuning.ts`, ids prefixed `news.` in `T` | Written by the news agent (`08-news-brief.md`); one field per line, indented by one space |
-| `data/tuning/voice.json` | 0 so far | `src/sim/tuning.ts`, ids prefixed `voice.` in `T` | Written by the voice layer (`09-voice-brief.md`), from the same agent |
+| `data/tuning/sim.json` | the core's | `src/sim/tuning.ts`, as one flat map `T` | One field per line, indented by one space |
+| `data/tuning/skill.json` | the default ruleset's | `src/sim/tuning.ts`, ids prefixed `skill.` in `T` | Same |
+| `data/tuning/laws.json` | the hidden-laws framework's | `src/sim/tuning.ts`, ids prefixed `laws.` in `T` | Same |
+| `data/tuning/news.json` | the news layer's | `src/sim/tuning.ts`, ids prefixed `news.` in `T` | Same |
+| `data/tuning/voice.json` | the voice layer's | `src/sim/tuning.ts`, ids prefixed `voice.` in `T` | Same |
 
-Read the list of files from `TUNING_FILES` in `tools/tuning-overrides.mjs`, not from this table: files are added as the game grows (news.json came after this brief).
-
-Each file has `system`, `title`, `doc` (where the numbers are explained) and `params`. Each number has:
-
-| Field | Meaning |
-|---|---|
-| `label` | What it does, in words. Show it; it is how the owner reads the file |
-| `value` | An integer. Some are negative (41 of them) |
-| `min`, `max` | The range the owner may set |
-| `unit` | Sometimes: `%`, `solar terms`… |
-| `status` | `placeholder` (a guess), `calibrated` (checked against a target) or `tuned` (set by the owner by hand) |
-| `hidden` | Sometimes `true`: a hidden world law. The developer may see it; the player never does |
-
-Ids group by their first part: `seclusion.*`, `plot.*`, `provision.*`, `death.*` and so on. That is the natural grouping for pages.
-
-### 1.2 Running with unsaved numbers (built for you)
+A project that adds a ruleset adds its own file (`17` §5).
 
 `tools/tuning-overrides.mjs`: when the environment variable `SIM_TUNING_OVERRIDES` names a JSON file like
 
 ```json
-{ "sim": { "seclusion.calm": 3 }, "breakthrough": { "difficulty.foundation": 30 } }
+{ "sim": { "seclusion.plateau.chance": 30 }, "skill": { "trial.chance.adept": 60 } }
 ```
 
 then every Node process started with it uses those numbers instead of the saved ones, for every file in `TUNING_FILES`. The files on disk are never touched. An unknown file or id, or a value that is not an integer, stops the run with an error naming it. Tested in `tests/tuning-overrides.test.mjs`.
@@ -72,8 +55,8 @@ The world page needs to look inside a running world. Write a small runner script
 |---|---|
 | `createWorld(seed)`, `runYears(w, years)` | `src/sim/world.ts`, `src/sim/step.ts` |
 | Who is alive: `alive(p)` over `w.living` | `src/sim/people.ts` |
-| A person's `realm` (0 Mortal … 6 Return to the Void), `faction`, `born`, `died`, `cause` | `src/sim/types.ts` (`Person`); names in `REALM_NAMES` |
-| A faction's `name`, `kind` (family, sect, mercenary), `ended` (−1 while alive), `leader` | `src/sim/types.ts` (`Faction`) |
+| A person's `rank` (0 Untrained … 6 Grandmaster), `faction`, `born`, `died`, `cause` | `src/sim/types.ts` (`Person`); names from the ruleset (`rankName`, `src/sim/rules.ts`) |
+| A faction's `name`, `kind` (family, order, company), `ended` (−1 while alive), `leader` | `src/sim/types.ts` (`Faction`) |
 | Who owns each county: `w.counties[i].owner` | `src/sim/types.ts` |
 | The history: `w.chronicle`, each event with `year`, `kind`, `text`, `notability` (0 to 3) | `src/sim/types.ts` (`ChronicleEvent`) |
 | Counters: `w.stats` (keys like `event.death.battle`; more appear over time) | |
@@ -111,7 +94,7 @@ The owner's first use will likely be `seclusion` (`06` §3.6): change `seclusion
 
 - Seed and years; run with the saved or the changed numbers.
 - Over time, every 10 years:
-  - **the realm pyramid**: people alive at each realm, mortals apart, since they outnumber the rest;
+  - **the rank pyramid**: people alive at each rank, common people apart, since they outnumber the rest;
   - factions and families alive, and the largest faction's share of counties;
   - wars declared and counties taken per decade;
   - deaths by cause per decade.
@@ -122,7 +105,7 @@ The owner's first use will likely be `seclusion` (`06` §3.6): change `seclusion
 ### 3.4 Saving
 
 - **Show the diff first**: each changed number, old → new, with its label.
-- **Change only the `value` numbers**, in place in the text. Every other byte stays the same: layout, order, labels, the trailing newline. A save with no changes rewrites nothing. A save that changes one number changes one line of `git diff` for the value, plus one for its status the first time it becomes `tuned` (on `breakthrough.json`, where a number sits on one line, both changes fall on that line).
+- **Change only the `value` numbers**, in place in the text. Every other byte stays the same: layout, order, labels, the trailing newline. A save with no changes rewrites nothing. A save that changes one number changes one line of `git diff` for the value, plus one for its status the first time it becomes `tuned`.
 - **Check before writing:** each value is an integer within its range, and the file has not changed on disk since the page read it. If it has (someone pulled new numbers), reload and re-apply the changes, or refuse with a clear message. Never overwrite a change you did not read.
 - Write to a temporary file and rename it over the old one, so a crash cannot leave half a file.
 - Never add, remove or rename a number, and never change a label, range or unit.
@@ -148,8 +131,8 @@ These are in `AGENTS.md` too.
 |---|---|
 | The owner can start it with one command | `npm run dashboard` prints the address |
 | Every number in every tuning file can be found, read and changed | Search for `seclusion.calm`; change it |
-| An experiment runs saved against changed | Change `death.qi`, run `lives`: the two "died of illness" rows differ |
-| The pyramid moves with the numbers | One world, 300 years: raise `death.qi` and the Qi Condensation line falls |
+| An experiment runs saved against changed | Change `death.trained`, run `lives`: the two "died of illness" rows differ |
+| The pyramid moves with the numbers | One world, 300 years: raise `death.trained` and the Trained line falls |
 | Same seed and numbers, same world | The same run twice shows the same hash |
 | Saving is a clean diff | Change one number in each file and save: `git diff` shows exactly those lines |
 | Saving refuses stale files | Edit a value on disk by hand after loading; saving warns instead of overwriting |
@@ -161,7 +144,7 @@ These are in `AGENTS.md` too.
 These come from `02` §12; do not start them before version 1 is done and the owner has used it.
 - **Target ranges**: the owner sets "experts usually occupied: 60–80%"; runs say whether each target is met.
 - **Many seeds**: one measurement over 100 seeds, with spread.
-- **Pages per system** with live views, such as breakthrough odds that move as you drag.
+- **Pages per system** with live views, such as a ruleset's odds that move as you drag.
 - **Runs in the browser**, if the owner wants the dashboard on the phone (question 1).
 
 ## 7. Questions for the owner
