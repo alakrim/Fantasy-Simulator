@@ -31,6 +31,7 @@ What comes with it:
 | [`14-relationships.md`](docs/14-relationships.md) | What people feel for each other; masters, sworn kin, rivals |
 | [`17-building-on-the-core.md`](docs/17-building-on-the-core.md) | **How to build a project on the core:** the ruleset seam, laws, tuning, content, screens |
 | [`18-gameplay-review.md`](docs/18-gameplay-review.md) | Why the world feels flat: a measured review and a prioritised list of fixes |
+| [`19-lines.md`](docs/19-lines.md) | The line engine: a bank of lines chosen by what is true for the reader, and drafting lines with a model |
 | [`99-owner-questions.md`](docs/99-owner-questions.md) | Questions waiting for the owner |
 
 ## Commands

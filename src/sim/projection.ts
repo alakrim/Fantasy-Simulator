@@ -12,6 +12,7 @@ import { t, type Tuning, DEFAULT_SIM_TUNING } from './tuning.ts';
 import { yearPart } from './clock.ts';
 import { roadOf } from './journeys.ts';
 import { factionNews } from './news/index.ts';
+import { tellNews } from '../text/news.ts';
 
 const WATCHED: Knowledge = 3;
 const KNOWN: Knowledge = 2;
@@ -22,9 +23,10 @@ const RUMOURED: Knowledge = 1;
  * not, newest first.
  */
 export function heardBy(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUNING): HeardItem[] {
-  return factionNews(w, viewer, { sinceYear: w.year - t(T, 'projection.heardYears') })
-    .slice(0, t(T, 'projection.heardMax'))
-    .map((n) => ({
+  const items = factionNews(w, viewer, { sinceYear: w.year - t(T, 'projection.heardYears') }).slice(0, t(T, 'projection.heardMax'));
+  // Told for this house from the line bank (docs/19): the words are chosen here, not stored.
+  const told = tellNews(w, viewer, items, T);
+  return items.map((n, i) => ({
       id: n.id,
       kind: n.kind,
       year: n.year,
@@ -36,7 +38,7 @@ export function heardBy(w: World, viewer: number, T: Tuning = DEFAULT_SIM_TUNING
       farBeyond: n.farBeyond,
       certainty: n.certainty,
       hops: n.hops,
-      text: n.text,
+      text: told[i].text,
     }));
 }
 

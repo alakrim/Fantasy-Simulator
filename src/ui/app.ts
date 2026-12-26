@@ -606,7 +606,9 @@ export class SimulatorApp {
   private heardRow(x: HeardItem): string {
     const m = formatHeardMeta(x);
     const links = [x.person !== null ? `<button type="button" class="link" data-person="${x.person}">who</button>` : '', x.county !== null ? `<button type="button" class="link" data-county="${x.county}">where</button>` : ''].join(' ');
-    return `<li><span class="muted">Year ${x.year}${x.heard !== x.year ? ` (heard ${x.heard})` : ''} · ${h(m.category)} · ${h(m.source)}${x.certainty < 100 ? `, ${x.certainty}% sure` : ''}</span><br/>${h(x.text)} ${links}</li>`;
+    // The line itself says who told it and how sure it is (docs/19); the exact figures stay in the tooltip.
+    const exact = `${m.source}${x.certainty < 100 ? `, ${x.certainty}% sure` : ''}`;
+    return `<li title="${h(exact)}"><span class="muted">Year ${x.year}${x.heard !== x.year ? ` (heard ${x.heard})` : ''} · ${h(m.category)}</span><br/>${h(x.text)} ${links}</li>`;
   }
 
   // ------------------------------------------------------------------ detail panel

@@ -14,10 +14,10 @@ export const LANES = {
   ui: [/^src\/ui\//, /^tests\/ui\//, /^app\//, /^android\//, /^ios\//, /^capacitor\.config\.(json|ts|js|mjs)$/, /^docs\/ui-notes\.md$/, /^package\.json$/, /^package-lock\.json$/],
   dashboard: [/^src\/dashboard\//, /^tests\/dashboard\//, /^docs\/dashboard-notes\.md$/, /^package\.json$/],
   news: [/^src\/sim\/news\//, /^tests\/news\//, /^tools\/news\//, /^data\/tuning\/news\.json$/, /^data\/content\/news\.json$/, /^docs\/news-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/],
-  voice: [/^src\/voice\//, /^tests\/voice\//, /^tools\/voice\//, /^data\/tuning\/voice\.json$/, /^data\/content\/voice\.json$/, /^docs\/voice-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/],
+  voice: [/^src\/voice\//, /^src\/text\//, /^tests\/voice\//, /^tests\/text\//, /^data\/content\/lines\.json$/, /^tools\/voice\//, /^data\/tuning\/voice\.json$/, /^data\/content\/voice\.json$/, /^docs\/voice-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/],
   engine: [/^src\/engine\//, /^tests\/engine\//, /^tools\/engine\//, /^docs\/engine-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/],
   fixes: [/^src\/sim\/actions\//, /^src\/sim\/knowing\//, /^tests\/fixes\//, /^tools\/fixes\//, /^docs\/fixes-notes\.md$/, /^package\.json$/, /^tools\/experiments\.json$/, /^src\/sim\/(intel|economy|conflict|treasures)\.ts$/, /^src\/sim\/(factions|life|wants|journeys|chronicle|types|step)\.ts$/, /^data\/tuning\/sim\.json$/, /^data\/content\/chronicle\.json$/, /^tools\/engine\/golden\.json$/],
-  sim: [/^src\/sim\/(?!news\/|actions\/|knowing\/)/, /^src\/rules\//, /^src\/ai\//, /^src\/contracts\//, /^tools\/(?!news\/|voice\/|engine\/|fixes\/)/, /^data\/(?!tuning\/(news|voice)\.json$|content\/(news|voice)\.json$)/, /^tests\/[^/]+$/, /^docs\/[0-9][0-9]-/, /^README\.md$/, /^CLAUDE\.md$/, /^AGENTS\.md$/, /^package\.json$/, /^package-lock\.json$/, /^\.gitignore$/, /^tools\/engine\/golden\.json$/],
+  sim: [/^src\/sim\/(?!news\/|actions\/|knowing\/)/, /^src\/rules\//, /^src\/ai\//, /^src\/contracts\//, /^tools\/(?!news\/|voice\/|engine\/|fixes\/)/, /^data\/(?!tuning\/(news|voice)\.json$|content\/(news|voice|lines)\.json$)/, /^tests\/[^/]+$/, /^docs\/[0-9][0-9]-/, /^README\.md$/, /^CLAUDE\.md$/, /^AGENTS\.md$/, /^package\.json$/, /^package-lock\.json$/, /^\.gitignore$/, /^tools\/engine\/golden\.json$/],
 };
 
 /** Files outside `lane`; several lanes may be given joined by commas ("news,voice"). */

@@ -608,6 +608,46 @@
    "min": 0,
    "max": 100,
    "status": "placeholder"
+  },
+  "text.sure": {
+   "label": "Certainty at or above which a rumour is told as known",
+   "value": 80,
+   "min": 50,
+   "max": 100,
+   "unit": "percent",
+   "status": "placeholder"
+  },
+  "text.likely": {
+   "label": "Certainty at or above which a rumour is told as likely; below it, as thin",
+   "value": 50,
+   "min": 10,
+   "max": 90,
+   "unit": "percent",
+   "status": "placeholder"
+  },
+  "text.farHops": {
+   "label": "Hops at or beyond which a rumour is told as having come a long way",
+   "value": 3,
+   "min": 2,
+   "max": 8,
+   "unit": "hops",
+   "status": "placeholder"
+  },
+  "text.lookback": {
+   "label": "How many lines just used the engine avoids repeating, per topic and kind",
+   "value": 3,
+   "min": 0,
+   "max": 10,
+   "unit": "lines",
+   "status": "placeholder"
+  },
+  "text.feud": {
+   "label": "Relation at or below which a house is told of as a foe, though not at war",
+   "value": -50,
+   "min": -100,
+   "max": 0,
+   "unit": "points",
+   "status": "placeholder"
   }
  }
 }

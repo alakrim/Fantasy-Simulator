@@ -107,6 +107,8 @@ The news agent also builds the voice layer: people answer as themselves. The sim
 
 **You may create and change only:**
 - `src/voice/**`: the voice layer: frames, what a person will say, the template voice and the model voice.
+- `src/text/**` and `tests/text/**`: the line engine, which chooses and fills lines from the bank for whoever reads them (`docs/19`).
+- `data/content/lines.json`: the line bank. Every line must pass `checkBank`.
 - `tests/voice/**`: your tests. Name them `*.test.mjs` or `*.test.ts` so `npm test` runs them.
 - `tools/voice/**`: your measurement and demonstration scripts.
 - `data/tuning/voice.json`: your balance numbers (read into `T` as `voice.<id>`).

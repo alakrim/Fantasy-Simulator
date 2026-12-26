@@ -1,6 +1,6 @@
 # 18. Why the world feels flat, and what to do about it
 
-> **Status:** Review, 26 Dec. The owner said the game "seems flat. I can almost see the script behind characters, I cannot see someone grow, send them away to a school, the map is also boring to look at since nothing happens, no decent texts (heavily repetitive)". Two reviewers went through the newest game build (the family game the core came from, commit c577f0f, 22 Dec) and debated in two rounds. Reviewer A spoke for the player: screens, text, map. Reviewer B spoke for the simulation: minds and mechanisms. Each checked the other's numbers. Numbers are from the game's own scripts (`lives`, `bonds`, `masters`, `temper`, `wants`, `leaders`) and from the reviewers' throwaway scripts, run on 5–6 seeds. The mechanisms are the core's, so the fixes apply here too. Each idea says whether it belongs in the core, a ruleset or content, or the screens. Nothing here is built yet.
+> **Status:** Review, 26 Dec. The owner said the game "seems flat. I can almost see the script behind characters, I cannot see someone grow, send them away to a school, the map is also boring to look at since nothing happens, no decent texts (heavily repetitive)". Two reviewers went through the newest game build (the family game the core came from, commit c577f0f, 22 Dec) and debated in two rounds. Reviewer A spoke for the player: screens, text, map. Reviewer B spoke for the simulation: minds and mechanisms. Each checked the other's numbers. Numbers are from the game's own scripts (`lives`, `bonds`, `masters`, `temper`, `wants`, `leaders`) and from the reviewers' throwaway scripts, run on 5–6 seeds. The mechanisms are the core's, so the fixes apply here too. Each idea says whether it belongs in the core, a ruleset or content, or the screens. 26 Dec: items 1 and 3 are built, as the line engine (`docs/19`): code names on screen went from 16% to 0%, and distinct lines from 76% to 93% (`npm run text`).
 
 ## 1. What we found
 
@@ -43,9 +43,9 @@ Size: S = days, M = a week or two, L = several weeks. Kind: **P** presentation o
 
 | # | Change | Kind | Size | Where |
 |---|---|---|---|---|
-| 1 | A real observation line for every event kind, and a test that fails on any kind without one. Drop the doubled county and the per-line percentage | P | S | content + core test |
+| 1 | **Built.** A real observation line for every event kind, and a test that fails on any kind without one. Drop the doubled county and the per-line percentage | P | S | content + core test |
 | 2 | Group news by parties and place ("the war at Lanqing: three fights, two dead, one of them Su Chun's brother"). Rank it by tie to our people | P | M | screens |
-| 3 | 4–8 variants per chronicle kind, picked by event id. Add clauses only when true and known: who they are to us, "the third raid this winter" (counted from what the house heard, not from truth) | P | M | core renderer + content |
+| 3 | **Built for the news** (`docs/19`). 4–8 variants per chronicle kind, picked by event id. Add clauses only when true and known: who they are to us, "the third raid this winter" (counted from what the house heard, not from truth) | P | M | core renderer + content |
 | 4 | The council stops the clock only when something changed: new courses, an elder switched, grave news. Otherwise it gets one line | P | S | screens, `moments.json` |
 | 5 | Record discipleships, oaths and rank-ups at every rank, not only the high ones, so lives have events | W | S | core (`masters.ts:155`, `:228`) |
 

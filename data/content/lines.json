@@ -1,0 +1,1617 @@
+{
+ "status": "placeholder",
+ "note": "Lines for the line engine (src/text/lines.ts, docs/19). Plain words, no setting. A project brings its own bank. Every line must pass checkBank: slots and facts the topic declares, no digits, no names but slots.",
+ "topics": {
+  "news.what": {
+   "slots": {
+    "who": "The subject as the reader knows them: a name, or \"a stranger\"",
+    "rank": "The rank the reader believes they hold",
+    "house": "The house the event belongs to, by name",
+    "county": "Where, as the reader believes"
+   },
+   "facts": {
+    "kind": "text",
+    "named": "boolean",
+    "rank": [
+     "known",
+     "unknown",
+     "beyond"
+    ],
+    "ours": "boolean",
+    "side": [
+     "us",
+     "ally",
+     "kin",
+     "war",
+     "feud",
+     "other",
+     "none"
+    ],
+    "home": "boolean",
+    "again": "boolean"
+   },
+   "lines": [
+    {
+     "id": "death.age/1",
+     "when": {
+      "kind": "death.age"
+     },
+     "text": "{who} died of old age in {county}"
+    },
+    {
+     "id": "death.age/2",
+     "when": {
+      "kind": "death.age"
+     },
+     "text": "{who} [is gone|has died], old and [full of years|worn out by time], in {county}"
+    },
+    {
+     "id": "death.age/3",
+     "when": {
+      "kind": "death.age"
+     },
+     "text": "[old|long] age took {who} in {county}"
+    },
+    {
+     "id": "death.age/4",
+     "when": {
+      "kind": "death.age",
+      "ours": true
+     },
+     "text": "our own {who} died of old age in {county}, [as the old must|after a long life]"
+    },
+    {
+     "id": "death.age/5",
+     "when": {
+      "kind": "death.age",
+      "ours": true
+     },
+     "text": "{who} has died. [Old age, nothing more|It was only age]"
+    },
+    {
+     "id": "death.illness/1",
+     "when": {
+      "kind": "death.illness"
+     },
+     "text": "{who} died of [an illness|a fever|a sickness] in {county}"
+    },
+    {
+     "id": "death.illness/2",
+     "when": {
+      "kind": "death.illness"
+     },
+     "text": "[a sickness|illness] carried off {who} in {county}"
+    },
+    {
+     "id": "death.illness/3",
+     "when": {
+      "kind": "death.illness"
+     },
+     "text": "{who} [took ill and died|was taken by a fever] in {county}"
+    },
+    {
+     "id": "death.illness/4",
+     "when": {
+      "kind": "death.illness",
+      "ours": true
+     },
+     "text": "[sickness|a fever] took our own {who} in {county}"
+    },
+    {
+     "id": "death.illness/5",
+     "when": {
+      "kind": "death.illness",
+      "ours": true
+     },
+     "text": "we lost {who} to [an illness|a fever]"
+    },
+    {
+     "id": "death.battle/1",
+     "when": {
+      "kind": "death.battle"
+     },
+     "text": "{who} fell in battle in {county}"
+    },
+    {
+     "id": "death.battle/2",
+     "when": {
+      "kind": "death.battle"
+     },
+     "text": "{who} was killed in the fighting in {county}"
+    },
+    {
+     "id": "death.battle/3",
+     "when": {
+      "kind": "death.battle"
+     },
+     "text": "{who} [did not come back from|died in] the fighting at {county}"
+    },
+    {
+     "id": "death.battle/4",
+     "when": {
+      "kind": "death.battle",
+      "ours": true
+     },
+     "text": "our own {who} fell in battle in {county}"
+    },
+    {
+     "id": "death.battle/5",
+     "when": {
+      "kind": "death.battle",
+      "ours": true
+     },
+     "text": "{who} [died fighting for us|gave their life for the house] in {county}"
+    },
+    {
+     "id": "death.battle/6",
+     "when": {
+      "kind": "death.battle",
+      "side": [
+       "war",
+       "feud"
+      ]
+     },
+     "text": "{who}, one of our enemies, fell in {county}"
+    },
+    {
+     "id": "death.duel/1",
+     "when": {
+      "kind": "death.duel"
+     },
+     "text": "{who} died in a duel in {county}"
+    },
+    {
+     "id": "death.duel/2",
+     "when": {
+      "kind": "death.duel"
+     },
+     "text": "{who} [was killed|fell] in single combat in {county}"
+    },
+    {
+     "id": "death.duel/3",
+     "when": {
+      "kind": "death.duel",
+      "ours": true
+     },
+     "text": "our own {who} died in a duel in {county}"
+    },
+    {
+     "id": "rise/1",
+     "when": {
+      "kind": "rise"
+     },
+     "text": "{who} rose to a higher rank in {county}"
+    },
+    {
+     "id": "rise/2",
+     "when": {
+      "kind": "rise"
+     },
+     "text": "{who} [has grown stronger|has risen a rank] in {county}"
+    },
+    {
+     "id": "rise/3",
+     "when": {
+      "kind": "rise",
+      "rank": "known"
+     },
+     "text": "{who} reached {rank} in {county}"
+    },
+    {
+     "id": "rise/4",
+     "when": {
+      "kind": "rise",
+      "ours": true,
+      "rank": "known"
+     },
+     "text": "our own {who} rose to {rank}"
+    },
+    {
+     "id": "rise/5",
+     "when": {
+      "kind": "rise",
+      "ours": true
+     },
+     "text": "{who} has grown stronger. The house [is proud|takes heart]"
+    },
+    {
+     "id": "rise/6",
+     "when": {
+      "kind": "rise",
+      "side": [
+       "war",
+       "feud"
+      ]
+     },
+     "text": "{who}, of a house at war with us, has grown stronger"
+    },
+    {
+     "id": "rise.failed/1",
+     "when": {
+      "kind": "rise.failed"
+     },
+     "text": "{who} tried to rise in {county}, and failed"
+    },
+    {
+     "id": "rise.failed/2",
+     "when": {
+      "kind": "rise.failed"
+     },
+     "text": "{who} [fell short|did not manage] in an attempt to rise"
+    },
+    {
+     "id": "rise.failed/3",
+     "when": {
+      "kind": "rise.failed",
+      "ours": true
+     },
+     "text": "our own {who} tried to rise, and fell short"
+    },
+    {
+     "id": "rise.injured/1",
+     "when": {
+      "kind": "rise.injured"
+     },
+     "text": "{who} was hurt trying to rise in {county}"
+    },
+    {
+     "id": "rise.injured/2",
+     "when": {
+      "kind": "rise.injured"
+     },
+     "text": "{who} [came to harm|was wounded] in an attempt to rise"
+    },
+    {
+     "id": "rise.injured/3",
+     "when": {
+      "kind": "rise.injured",
+      "ours": true
+     },
+     "text": "our own {who} was hurt trying to rise"
+    },
+    {
+     "id": "gift.shown/1",
+     "when": {
+      "kind": "gift.shown",
+      "named": true
+     },
+     "text": "a child in {county} shows a rare gift: {who}"
+    },
+    {
+     "id": "gift.shown/2",
+     "when": {
+      "kind": "gift.shown"
+     },
+     "text": "{who}, still a child, shows a rare gift"
+    },
+    {
+     "id": "gift.shown/3",
+     "when": {
+      "kind": "gift.shown",
+      "ours": true
+     },
+     "text": "a child of ours, {who}, shows a rare gift"
+    },
+    {
+     "id": "marriage/1",
+     "when": {
+      "kind": "marriage"
+     },
+     "text": "{who} married in {county}"
+    },
+    {
+     "id": "marriage/2",
+     "when": {
+      "kind": "marriage"
+     },
+     "text": "{who} [has wed|took a spouse] in {county}"
+    },
+    {
+     "id": "marriage/3",
+     "when": {
+      "kind": "marriage",
+      "named": true
+     },
+     "text": "there was a wedding in {county}: {who}"
+    },
+    {
+     "id": "marriage/4",
+     "when": {
+      "kind": "marriage",
+      "ours": true
+     },
+     "text": "our own {who} married"
+    },
+    {
+     "id": "marriage/5",
+     "when": {
+      "kind": "marriage",
+      "named": true,
+      "side": "!none"
+     },
+     "text": "{who} of {house} married"
+    },
+    {
+     "id": "marriage/6",
+     "when": {
+      "kind": "marriage",
+      "side": [
+       "ally",
+       "kin"
+      ]
+     },
+     "text": "{who} of {house}, [our allies|friends of ours], married"
+    },
+    {
+     "id": "marriage/7",
+     "when": {
+      "kind": "marriage",
+      "side": [
+       "war",
+       "feud"
+      ]
+     },
+     "text": "{who} of {house}, [our enemies|a house at war with us], married"
+    },
+    {
+     "id": "succession/1",
+     "when": {
+      "kind": "succession"
+     },
+     "text": "{who} now leads {house}"
+    },
+    {
+     "id": "succession/2",
+     "when": {
+      "kind": "succession",
+      "named": true
+     },
+     "text": "{house} has a new head: {who}"
+    },
+    {
+     "id": "succession/3",
+     "when": {
+      "kind": "succession",
+      "side": "us"
+     },
+     "text": "{who} is now head of our house"
+    },
+    {
+     "id": "succession.inlaw/1",
+     "when": {
+      "kind": "succession.inlaw"
+     },
+     "text": "{who}, who married into {house}, now leads it"
+    },
+    {
+     "id": "succession.inlaw/2",
+     "when": {
+      "kind": "succession.inlaw"
+     },
+     "text": "{house} is now led by {who}, who married into it"
+    },
+    {
+     "id": "succession.annexation/1",
+     "when": {
+      "kind": "succession.annexation"
+     },
+     "text": "{who}, who married into {house}, now leads it, and some say another house is swallowing it"
+    },
+    {
+     "id": "succession.outsider/1",
+     "when": {
+      "kind": "succession.outsider"
+     },
+     "text": "{who}, of {house} by blood but raised elsewhere, now leads it"
+    },
+    {
+     "id": "succession.yield/1",
+     "when": {
+      "kind": "succession.yield"
+     },
+     "text": "{who}, now grown, has been handed the headship of {house}"
+    },
+    {
+     "id": "succession.heir/1",
+     "when": {
+      "kind": "succession.heir"
+     },
+     "text": "{who} succeeded as head of {house}, as named"
+    },
+    {
+     "id": "succession.heir/2",
+     "when": {
+      "kind": "succession.heir"
+     },
+     "text": "{house} has a new head, {who}, the named heir"
+    },
+    {
+     "id": "succession.elected/1",
+     "when": {
+      "kind": "succession.elected"
+     },
+     "text": "the elders of {house} chose {who} to lead them"
+    },
+    {
+     "id": "succession.elected/2",
+     "when": {
+      "kind": "succession.elected"
+     },
+     "text": "{who} was chosen by the elders to lead {house}"
+    },
+    {
+     "id": "succession.regent/1",
+     "when": {
+      "kind": "succession.regent"
+     },
+     "text": "{who} holds {house} as regent"
+    },
+    {
+     "id": "succession.none/1",
+     "when": {
+      "kind": "succession.none"
+     },
+     "text": "{house} has no one left to lead it"
+    },
+    {
+     "id": "regent.refused/1",
+     "when": {
+      "kind": "regent.refused"
+     },
+     "text": "the regent of {house}, {who}, will not hand over"
+    },
+    {
+     "id": "heir.named/1",
+     "when": {
+      "kind": "heir.named"
+     },
+     "text": "{who} was named heir to {house}"
+    },
+    {
+     "id": "heir.named/2",
+     "when": {
+      "kind": "heir.named",
+      "named": true
+     },
+     "text": "{house} has named its heir: {who}"
+    },
+    {
+     "id": "master.took/1",
+     "when": {
+      "kind": "master.took"
+     },
+     "text": "{who} took on a disciple in {county}"
+    },
+    {
+     "id": "master.took/2",
+     "when": {
+      "kind": "master.took"
+     },
+     "text": "{who} [has a disciple now|began to teach a disciple] in {county}"
+    },
+    {
+     "id": "master.took/3",
+     "when": {
+      "kind": "master.took",
+      "ours": true
+     },
+     "text": "our own {who} took on a disciple"
+    },
+    {
+     "id": "sworn/1",
+     "when": {
+      "kind": "sworn"
+     },
+     "text": "{who} swore to be as kin with another, in {county}"
+    },
+    {
+     "id": "sworn/2",
+     "when": {
+      "kind": "sworn"
+     },
+     "text": "{who} and another swore an oath of kinship"
+    },
+    {
+     "id": "turned.out/1",
+     "when": {
+      "kind": "turned.out"
+     },
+     "text": "{house} turned some of its untrained kin out"
+    },
+    {
+     "id": "turned.out/2",
+     "when": {
+      "kind": "turned.out"
+     },
+     "text": "{house} sent untrained kin away from its household"
+    },
+    {
+     "id": "deserted/1",
+     "when": {
+      "kind": "deserted"
+     },
+     "text": "unpaid, some members left {house}"
+    },
+    {
+     "id": "deserted/2",
+     "when": {
+      "kind": "deserted"
+     },
+     "text": "members of {house} left it, unpaid"
+    },
+    {
+     "id": "deserted/3",
+     "when": {
+      "kind": "deserted",
+      "side": "us"
+     },
+     "text": "unpaid, some of our own have left us"
+    },
+    {
+     "id": "secluded/1",
+     "when": {
+      "kind": "secluded"
+     },
+     "text": "{who} went into seclusion in {county}"
+    },
+    {
+     "id": "secluded/2",
+     "when": {
+      "kind": "secluded"
+     },
+     "text": "{who} [has withdrawn from the world|shut themselves away] in {county}"
+    },
+    {
+     "id": "secluded/3",
+     "when": {
+      "kind": "secluded",
+      "ours": true
+     },
+     "text": "our own {who} has withdrawn into seclusion"
+    },
+    {
+     "id": "report.whisper/1",
+     "when": {
+      "kind": "report.whisper"
+     },
+     "text": "there is talk about {who}"
+    },
+    {
+     "id": "report.whisper/2",
+     "when": {
+      "kind": "report.whisper"
+     },
+     "text": "people whisper about {who}"
+    },
+    {
+     "id": "plot.told/1",
+     "when": {
+      "kind": "plot.told"
+     },
+     "text": "a plot was uncovered in {house}"
+    },
+    {
+     "id": "plot.told/2",
+     "when": {
+      "kind": "plot.told"
+     },
+     "text": "someone in {house} plotted, and was found out"
+    },
+    {
+     "id": "plot.found/1",
+     "when": {
+      "kind": "plot.found"
+     },
+     "text": "a plot was uncovered in {house}"
+    },
+    {
+     "id": "plot.found/2",
+     "when": {
+      "kind": "plot.found"
+     },
+     "text": "the head of {house} found a plot against them"
+    },
+    {
+     "id": "coup/1",
+     "when": {
+      "kind": "coup"
+     },
+     "text": "{who} rose against the head of {house}, and now leads it"
+    },
+    {
+     "id": "coup/2",
+     "when": {
+      "kind": "coup",
+      "named": true
+     },
+     "text": "{house} has a new head by force: {who}"
+    },
+    {
+     "id": "coup.failed/1",
+     "when": {
+      "kind": "coup.failed"
+     },
+     "text": "{who} rose against the head of {house}, and was cut down"
+    },
+    {
+     "id": "awe/1",
+     "when": {
+      "kind": "awe"
+     },
+     "text": "the young of {house} speak of {who} with awe"
+    },
+    {
+     "id": "treasure.omen/1",
+     "when": {
+      "kind": "treasure.omen"
+     },
+     "text": "signs of a rare treasure appeared in {county}"
+    },
+    {
+     "id": "treasure.omen/2",
+     "when": {
+      "kind": "treasure.omen"
+     },
+     "text": "[strange lights|signs] in {county} [tell of|point to] a rare treasure"
+    },
+    {
+     "id": "treasure.found/1",
+     "when": {
+      "kind": "treasure.found"
+     },
+     "text": "{who} found a rare treasure in {county}"
+    },
+    {
+     "id": "treasure.found/2",
+     "when": {
+      "kind": "treasure.found"
+     },
+     "text": "{who} [came away with|laid hands on] a rare treasure in {county}"
+    },
+    {
+     "id": "treasure.found/3",
+     "when": {
+      "kind": "treasure.found",
+      "ours": true
+     },
+     "text": "our own {who} found a rare treasure"
+    },
+    {
+     "id": "treasure.given/1",
+     "when": {
+      "kind": "treasure.given"
+     },
+     "text": "{who} was given a rare treasure by {house}"
+    },
+    {
+     "id": "duel.treasure/1",
+     "when": {
+      "kind": "duel.treasure"
+     },
+     "text": "{who} fought over a rare treasure in {county}, and the land around lies in ruins"
+    },
+    {
+     "id": "duel.high/1",
+     "when": {
+      "kind": "duel.high"
+     },
+     "text": "{who} fought a great duel in {county}"
+    },
+    {
+     "id": "duel.high/2",
+     "when": {
+      "kind": "duel.high"
+     },
+     "text": "a great duel in {county} left the land in ruins"
+    },
+    {
+     "id": "journey.left/1",
+     "when": {
+      "kind": "journey.left"
+     },
+     "text": "{who} set out from {county} after a rare treasure"
+    },
+    {
+     "id": "journey.left/2",
+     "when": {
+      "kind": "journey.left"
+     },
+     "text": "{who} left {county} on a long search"
+    },
+    {
+     "id": "journey.passed/1",
+     "when": {
+      "kind": "journey.passed"
+     },
+     "text": "{who} passed through {county}"
+    },
+    {
+     "id": "journey.passed/2",
+     "when": {
+      "kind": "journey.passed"
+     },
+     "text": "{who} was seen on the road in {county}"
+    },
+    {
+     "id": "journey.passed/3",
+     "when": {
+      "kind": "journey.passed"
+     },
+     "text": "a traveller, {who}, came through {county}"
+    },
+    {
+     "id": "journey.arrived/1",
+     "when": {
+      "kind": "journey.arrived"
+     },
+     "text": "{who} came to {county} and began to search the land"
+    },
+    {
+     "id": "journey.yielded/1",
+     "when": {
+      "kind": "journey.yielded"
+     },
+     "text": "{who} gave up a search in {county} and turned back"
+    },
+    {
+     "id": "journey.home/1",
+     "when": {
+      "kind": "journey.home"
+     },
+     "text": "{who} came back to {county}"
+    },
+    {
+     "id": "journey.home/2",
+     "when": {
+      "kind": "journey.home"
+     },
+     "text": "{who} is home again in {county}"
+    },
+    {
+     "id": "journey.home/3",
+     "when": {
+      "kind": "journey.home",
+      "ours": true
+     },
+     "text": "our own {who} is back"
+    },
+    {
+     "id": "head.heir/1",
+     "when": {
+      "kind": "head.heir"
+     },
+     "text": "the head of {house} has been away for years; an heir acts for them"
+    },
+    {
+     "id": "head.elders/1",
+     "when": {
+      "kind": "head.elders"
+     },
+     "text": "the head of {house} has been away for years; the elders decide without them"
+    },
+    {
+     "id": "head.back/1",
+     "when": {
+      "kind": "head.back"
+     },
+     "text": "{who} is back at the head of {house}"
+    },
+    {
+     "id": "schism/1",
+     "when": {
+      "kind": "schism"
+     },
+     "text": "{who} broke away and founded {house}"
+    },
+    {
+     "id": "schism/2",
+     "when": {
+      "kind": "schism"
+     },
+     "text": "a house split, and {who} leads the new one, {house}"
+    },
+    {
+     "id": "founded/1",
+     "when": {
+      "kind": "founded"
+     },
+     "text": "{who}, a wanderer, founded {house} in {county}"
+    },
+    {
+     "id": "ended/1",
+     "when": {
+      "kind": "ended"
+     },
+     "text": "{house} has come to an end"
+    },
+    {
+     "id": "ended/2",
+     "when": {
+      "kind": "ended"
+     },
+     "text": "nothing is left of {house}"
+    },
+    {
+     "id": "joined/1",
+     "when": {
+      "kind": "joined"
+     },
+     "text": "{who}, a wanderer, joined {house}"
+    },
+    {
+     "id": "joined/2",
+     "when": {
+      "kind": "joined",
+      "named": true
+     },
+     "text": "{house} took in a wanderer, {who}"
+    },
+    {
+     "id": "joined/3",
+     "when": {
+      "kind": "joined"
+     },
+     "text": "{who} [gave up the road|stopped wandering] and joined {house}"
+    },
+    {
+     "id": "joined/4",
+     "when": {
+      "kind": "joined",
+      "side": "us"
+     },
+     "text": "{who}, a wanderer, joined us"
+    },
+    {
+     "id": "joined/5",
+     "when": {
+      "kind": "joined",
+      "side": "us",
+      "named": true
+     },
+     "text": "we took in a wanderer, {who}"
+    },
+    {
+     "id": "enrolled/1",
+     "when": {
+      "kind": "enrolled"
+     },
+     "text": "{who} left their house in hard times, and {house} took them in"
+    },
+    {
+     "id": "left.hard/1",
+     "when": {
+      "kind": "left.hard"
+     },
+     "text": "hard times: people left {house} to make their way elsewhere"
+    },
+    {
+     "id": "left.hard/2",
+     "when": {
+      "kind": "left.hard",
+      "side": "us"
+     },
+     "text": "in hard times, some of our own have left us"
+    },
+    {
+     "id": "expand/1",
+     "when": {
+      "kind": "expand"
+     },
+     "text": "{house} took {county} under its protection"
+    },
+    {
+     "id": "expand/2",
+     "when": {
+      "kind": "expand"
+     },
+     "text": "{county} is now under the protection of {house}"
+    },
+    {
+     "id": "expand/3",
+     "when": {
+      "kind": "expand",
+      "side": "us"
+     },
+     "text": "we took {county} under our protection"
+    },
+    {
+     "id": "recruit/1",
+     "when": {
+      "kind": "recruit"
+     },
+     "text": "{house} took in new recruits"
+    },
+    {
+     "id": "recruit/2",
+     "when": {
+      "kind": "recruit"
+     },
+     "text": "{house} is growing: new recruits came in"
+    },
+    {
+     "id": "raid/1",
+     "when": {
+      "kind": "raid"
+     },
+     "text": "{house} raided in {county}"
+    },
+    {
+     "id": "raid/2",
+     "when": {
+      "kind": "raid"
+     },
+     "text": "[raiders from|men of] {house} struck in {county}"
+    },
+    {
+     "id": "raid/3",
+     "when": {
+      "kind": "raid",
+      "again": true
+     },
+     "text": "{house} raided in {county} again"
+    },
+    {
+     "id": "raid/4",
+     "when": {
+      "kind": "raid",
+      "side": "us"
+     },
+     "text": "our people raided in {county}"
+    },
+    {
+     "id": "raid/5",
+     "when": {
+      "kind": "raid",
+      "side": [
+       "war",
+       "feud"
+      ]
+     },
+     "text": "{house}, at war with us, raided in {county}"
+    },
+    {
+     "id": "raid.repelled/1",
+     "when": {
+      "kind": "raid.repelled"
+     },
+     "text": "a raid by {house} in {county} was driven off"
+    },
+    {
+     "id": "raid.repelled/2",
+     "when": {
+      "kind": "raid.repelled"
+     },
+     "text": "raiders from {house} were driven off in {county}"
+    },
+    {
+     "id": "raid.repelled/3",
+     "when": {
+      "kind": "raid.repelled",
+      "side": "us"
+     },
+     "text": "our raid in {county} was driven off"
+    },
+    {
+     "id": "war.declared/1",
+     "when": {
+      "kind": "war.declared"
+     },
+     "text": "{house} has gone to war"
+    },
+    {
+     "id": "war.declared/2",
+     "when": {
+      "kind": "war.declared"
+     },
+     "text": "{house} declared war"
+    },
+    {
+     "id": "war.declared/3",
+     "when": {
+      "kind": "war.declared",
+      "side": "us"
+     },
+     "text": "we are at war"
+    },
+    {
+     "id": "battle.won/1",
+     "when": {
+      "kind": "battle.won"
+     },
+     "text": "{house} won a battle in {county}"
+    },
+    {
+     "id": "battle.won/2",
+     "when": {
+      "kind": "battle.won"
+     },
+     "text": "[there was fighting in|a battle was fought in] {county}, and {house} carried the day"
+    },
+    {
+     "id": "battle.won/3",
+     "when": {
+      "kind": "battle.won",
+      "again": true
+     },
+     "text": "{house} won again in {county}"
+    },
+    {
+     "id": "battle.won/4",
+     "when": {
+      "kind": "battle.won",
+      "side": "us"
+     },
+     "text": "we won a battle in {county}"
+    },
+    {
+     "id": "battle.won/5",
+     "when": {
+      "kind": "battle.won",
+      "side": [
+       "war",
+       "feud"
+      ]
+     },
+     "text": "our enemies, {house}, won a battle in {county}"
+    },
+    {
+     "id": "battle.won/6",
+     "when": {
+      "kind": "battle.won",
+      "side": [
+       "ally",
+       "kin"
+      ]
+     },
+     "text": "our allies, {house}, won a battle in {county}"
+    },
+    {
+     "id": "battle.lost/1",
+     "when": {
+      "kind": "battle.lost"
+     },
+     "text": "{house} was beaten in {county}"
+    },
+    {
+     "id": "battle.lost/2",
+     "when": {
+      "kind": "battle.lost"
+     },
+     "text": "{house} [lost a fight|was thrown back] in {county}"
+    },
+    {
+     "id": "battle.lost/3",
+     "when": {
+      "kind": "battle.lost",
+      "again": true
+     },
+     "text": "{house} was beaten in {county} again"
+    },
+    {
+     "id": "battle.lost/4",
+     "when": {
+      "kind": "battle.lost",
+      "side": "us"
+     },
+     "text": "we were beaten in {county}"
+    },
+    {
+     "id": "battle.lost/5",
+     "when": {
+      "kind": "battle.lost",
+      "side": [
+       "war",
+       "feud"
+      ]
+     },
+     "text": "our enemies, {house}, were beaten in {county}"
+    },
+    {
+     "id": "battle.lost/6",
+     "when": {
+      "kind": "battle.lost",
+      "side": [
+       "ally",
+       "kin"
+      ]
+     },
+     "text": "our allies, {house}, were thrown back in {county}"
+    },
+    {
+     "id": "county.taken/1",
+     "when": {
+      "kind": "county.taken"
+     },
+     "text": "{house} took {county}"
+    },
+    {
+     "id": "county.taken/2",
+     "when": {
+      "kind": "county.taken"
+     },
+     "text": "{county} fell to {house}"
+    },
+    {
+     "id": "county.taken/3",
+     "when": {
+      "kind": "county.taken",
+      "side": "us"
+     },
+     "text": "we took {county}"
+    },
+    {
+     "id": "county.taken/4",
+     "when": {
+      "kind": "county.taken",
+      "side": [
+       "war",
+       "feud"
+      ]
+     },
+     "text": "{county} fell to our enemies, {house}"
+    },
+    {
+     "id": "revolt/1",
+     "when": {
+      "kind": "revolt"
+     },
+     "text": "{county} rose against {house} and threw off its rule"
+    },
+    {
+     "id": "revolt/2",
+     "when": {
+      "kind": "revolt",
+      "side": "us"
+     },
+     "text": "{county} rose against us and threw off our rule"
+    },
+    {
+     "id": "peace/1",
+     "when": {
+      "kind": "peace"
+     },
+     "text": "{house} made peace"
+    },
+    {
+     "id": "peace/2",
+     "when": {
+      "kind": "peace"
+     },
+     "text": "{house} has put down its arms"
+    },
+    {
+     "id": "peace/3",
+     "when": {
+      "kind": "peace",
+      "side": "us"
+     },
+     "text": "we made peace"
+    },
+    {
+     "id": "peace.county/1",
+     "when": {
+      "kind": "peace.county"
+     },
+     "text": "{house} gave up {county} for peace"
+    },
+    {
+     "id": "peace.county/2",
+     "when": {
+      "kind": "peace.county",
+      "side": "us"
+     },
+     "text": "we gave up {county} for peace"
+    },
+    {
+     "id": "peace.tribute/1",
+     "when": {
+      "kind": "peace.tribute"
+     },
+     "text": "{house} paid for peace"
+    },
+    {
+     "id": "peace.tribute/2",
+     "when": {
+      "kind": "peace.tribute"
+     },
+     "text": "{house} bought peace with wealth"
+    },
+    {
+     "id": "peace.tribute/3",
+     "when": {
+      "kind": "peace.tribute",
+      "side": "us"
+     },
+     "text": "we paid for peace"
+    },
+    {
+     "id": "peace.refused/1",
+     "when": {
+      "kind": "peace.refused"
+     },
+     "text": "an offer of peace was refused"
+    },
+    {
+     "id": "peace.refused/2",
+     "when": {
+      "kind": "peace.refused"
+     },
+     "text": "{house} refused an offer of peace"
+    },
+    {
+     "id": "alliance/1",
+     "when": {
+      "kind": "alliance"
+     },
+     "text": "{house} swore an alliance"
+    },
+    {
+     "id": "alliance/2",
+     "when": {
+      "kind": "alliance"
+     },
+     "text": "{house} has a new ally"
+    },
+    {
+     "id": "alliance/3",
+     "when": {
+      "kind": "alliance",
+      "side": "us"
+     },
+     "text": "we swore an alliance"
+    },
+    {
+     "id": "absorbed/1",
+     "when": {
+      "kind": "absorbed"
+     },
+     "text": "{house} was destroyed, and its survivors scattered"
+    },
+    {
+     "id": "archivist/1",
+     "when": {
+      "kind": "archivist"
+     },
+     "text": "{house} appointed {who} to keep its records"
+    },
+    {
+     "id": "policy/1",
+     "when": {
+      "kind": "policy"
+     },
+     "text": "under {who}, {house} changed its course"
+    },
+    {
+     "id": "ally.aided/1",
+     "when": {
+      "kind": "ally.aided"
+     },
+     "text": "{house} marched to aid an ally in {county}"
+    },
+    {
+     "id": "ally.aided/2",
+     "when": {
+      "kind": "ally.aided",
+      "side": [
+       "ally",
+       "kin"
+      ]
+     },
+     "text": "{house} came to our aid in {county}"
+    },
+    {
+     "id": "ally.late/1",
+     "when": {
+      "kind": "ally.late"
+     },
+     "text": "{house} set out to aid an ally in {county}, but came too late"
+    },
+    {
+     "id": "ally.refused/1",
+     "when": {
+      "kind": "ally.refused"
+     },
+     "text": "{house} would not answer a call to defend {county}"
+    },
+    {
+     "id": "ally.refused/2",
+     "when": {
+      "kind": "ally.refused",
+      "side": [
+       "ally",
+       "kin"
+      ]
+     },
+     "text": "{house} would not come to our aid at {county}"
+    },
+    {
+     "id": "challenge.won/1",
+     "when": {
+      "kind": "challenge.won"
+     },
+     "text": "{who} challenged the head of {house} for the leadership, and won"
+    },
+    {
+     "id": "challenge.lost/1",
+     "when": {
+      "kind": "challenge.lost"
+     },
+     "text": "{who} challenged the head of {house} for the leadership, and lost"
+    },
+    {
+     "id": "any",
+     "fallback": true,
+     "text": "something happened in {county} that touched {who}"
+    }
+   ]
+  },
+  "news.frame": {
+   "slots": {
+    "what": "What happened, from news.what, as a clause",
+    "What": "The same, opening a sentence",
+    "teller": "The one of ours who saw it",
+    "source": "The house that passed the rumour on",
+    "county": "Where"
+   },
+   "facts": {
+    "via": [
+     "self",
+     "witness",
+     "rumour"
+    ],
+    "afar": "boolean",
+    "sure": [
+     "sure",
+     "likely",
+     "thin"
+    ],
+    "far": "boolean",
+    "ours": "boolean",
+    "side": [
+     "us",
+     "ally",
+     "kin",
+     "war",
+     "feud",
+     "other",
+     "none"
+    ],
+    "kind": "text",
+    "byWho": "boolean"
+   },
+   "lines": [
+    {
+     "id": "self/1",
+     "when": {
+      "via": "self",
+      "afar": false
+     },
+     "text": "I saw it myself: {what}."
+    },
+    {
+     "id": "self/2",
+     "when": {
+      "via": "self",
+      "afar": false
+     },
+     "text": "I was there when {what}."
+    },
+    {
+     "id": "self/3",
+     "when": {
+      "via": "self",
+      "afar": false
+     },
+     "text": "{What}. I saw it with my own eyes."
+    },
+    {
+     "id": "self.afar/1",
+     "when": {
+      "via": "self",
+      "afar": true
+     },
+     "text": "I saw signs of it from afar: {what}."
+    },
+    {
+     "id": "self.afar/2",
+     "when": {
+      "via": "self",
+      "afar": true
+     },
+     "text": "From a distance, I [saw|could make out] that {what}."
+    },
+    {
+     "id": "self.afar/3",
+     "when": {
+      "via": "self",
+      "afar": true
+     },
+     "text": "{What}, or so it looked from afar."
+    },
+    {
+     "id": "witness/1",
+     "when": {
+      "via": "witness",
+      "afar": false,
+      "byWho": false
+     },
+     "text": "{teller} saw it: {what}."
+    },
+    {
+     "id": "witness/2",
+     "when": {
+      "via": "witness",
+      "afar": false,
+      "byWho": false
+     },
+     "text": "{teller} [brings word|reports] that {what}."
+    },
+    {
+     "id": "witness/3",
+     "when": {
+      "via": "witness",
+      "afar": false,
+      "byWho": false
+     },
+     "text": "{What}, [says|reports] {teller}, who was there."
+    },
+    {
+     "id": "witness/4",
+     "when": {
+      "via": "witness",
+      "afar": false,
+      "ours": true,
+      "byWho": false
+     },
+     "text": "{teller} brought the news home: {what}."
+    },
+    {
+     "id": "witness.grief/1",
+     "when": {
+      "via": "witness",
+      "ours": true,
+      "kind": [
+       "death.age",
+       "death.illness",
+       "death.battle",
+       "death.duel"
+      ],
+      "byWho": false
+     },
+     "text": "{teller} came back with [sad|heavy] news: {what}."
+    },
+    {
+     "id": "witness.afar/1",
+     "when": {
+      "via": "witness",
+      "afar": true,
+      "byWho": false
+     },
+     "text": "{teller} saw signs from afar: {what}."
+    },
+    {
+     "id": "witness.afar/2",
+     "when": {
+      "via": "witness",
+      "afar": true,
+      "byWho": false
+     },
+     "text": "{teller} [thinks|believes], from what could be seen at a distance, that {what}."
+    },
+    {
+     "id": "witness.afar/3",
+     "when": {
+      "via": "witness",
+      "afar": true,
+      "byWho": false
+     },
+     "text": "{What}, {teller} [thinks|says], though it was seen only from afar."
+    },
+    {
+     "id": "rumour.sure/1",
+     "when": {
+      "via": "rumour",
+      "sure": "sure"
+     },
+     "text": "Word from {source}: {what}."
+    },
+    {
+     "id": "rumour.sure/2",
+     "when": {
+      "via": "rumour",
+      "sure": "sure"
+     },
+     "text": "{source} [tell us|send word] that {what}."
+    },
+    {
+     "id": "rumour.sure/3",
+     "when": {
+      "via": "rumour",
+      "sure": "sure"
+     },
+     "text": "It is known now: {what}."
+    },
+    {
+     "id": "rumour.likely/1",
+     "when": {
+      "via": "rumour",
+      "sure": "likely"
+     },
+     "text": "By most accounts {what}, so {source} say."
+    },
+    {
+     "id": "rumour.likely/2",
+     "when": {
+      "via": "rumour",
+      "sure": "likely"
+     },
+     "text": "Word from {source}, [likely true|not yet certain]: {what}."
+    },
+    {
+     "id": "rumour.likely/3",
+     "when": {
+      "via": "rumour",
+      "sure": "likely"
+     },
+     "text": "People of {source} say that {what}."
+    },
+    {
+     "id": "rumour.thin/1",
+     "when": {
+      "via": "rumour",
+      "sure": "thin"
+     },
+     "text": "A [thin|faint] rumour from {source}: {what}, if it is true."
+    },
+    {
+     "id": "rumour.thin/2",
+     "when": {
+      "via": "rumour",
+      "sure": "thin"
+     },
+     "text": "It is said, though the word is thin, that {what}."
+    },
+    {
+     "id": "rumour.thin/3",
+     "when": {
+      "via": "rumour",
+      "sure": "thin"
+     },
+     "text": "Some say {what}. No one is sure."
+    },
+    {
+     "id": "rumour.far/1",
+     "when": {
+      "via": "rumour",
+      "far": true
+     },
+     "text": "Word has come a long way, by way of {source}: {what}."
+    },
+    {
+     "id": "own/1",
+     "when": {
+      "via": "witness",
+      "byWho": true
+     },
+     "text": "{teller} sent word of their own news: {what}."
+    },
+    {
+     "id": "own/2",
+     "when": {
+      "via": "witness",
+      "byWho": true
+     },
+     "text": "News from {teller} [themselves|in person]: {what}."
+    },
+    {
+     "id": "own/3",
+     "when": {
+      "via": "witness",
+      "byWho": true
+     },
+     "text": "{What}, as {teller} [told us|let us know]."
+    }
+   ]
+  }
+ }
+}

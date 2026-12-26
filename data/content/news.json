@@ -14,9 +14,9 @@
   "omen": "{teller} saw signs from {county}: {detail}",
   "secluded": "{teller} reports that {who} has withdrawn into seclusion in {county}.",
   "rumour": "Word from {source} ({certainty}% sure): {detail}",
-  "rumourDistortedRank": "Word from {source} ({certainty}% sure): {who}, said to be {rank}, in {county} ({kind}).",
+  "rumourDistortedRank": "Word from {source} ({certainty}% sure): {who}, said to be {rank}, in {county}.",
   "rumourDistortedCounty": "Word from {source} ({certainty}% sure): {detail} — said to have happened in {county}.",
-  "rumourDistortedPerson": "Word from {source} ({certainty}% sure): {who} in {county} ({kind}).",
+  "rumourDistortedPerson": "Word from {source} ({certainty}% sure): {who}, in {county}.",
   "seclusionLeak": "Word from {source} ({certainty}% sure): {teller} let slip that {who} has withdrawn into seclusion in {county}."
  },
  "observations": {
@@ -31,8 +31,8 @@
   "treasureFound": "{who} claimed a rare treasure in {county}",
   "journey": "{who} passed through {county}",
   "marriage": "a marriage involving {who} in {county}",
-  "generic": "{who} ({kind}) in {county}",
-  "genericFaction": "{faction} ({kind}) in {county}"
+  "generic": "something happened to {who} in {county}",
+  "genericFaction": "something happened to {faction} in {county}"
  },
  "marks": {
   "vengeful": { "label": "Vengeful", "reason": "ruthless and nursing heavy grievances" },

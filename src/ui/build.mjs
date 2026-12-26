@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const DEFAULT_UI_BUILD_DIR = join(ROOT, 'build', 'app');
 
-const SRC_SUBDIRS = ['src/sim', 'src/rules', 'src/contracts', 'src/engine', 'src/voice', 'src/ui', 'src/map', 'vendor/atlas'];
+const SRC_SUBDIRS = ['src/sim', 'src/rules', 'src/contracts', 'src/engine', 'src/voice', 'src/text', 'src/ui', 'src/map', 'vendor/atlas'];
 
 function rewriteTsImports(code) {
   return code

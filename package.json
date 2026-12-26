@@ -27,6 +27,8 @@
     "rivals": "node tools/rivals.ts",
     "temper": "node tools/temper.ts",
     "wants": "node tools/wants.ts",
+    "text": "node tools/text.ts",
+    "lines": "node tools/lines.ts",
     "smoothness": "node tools/smoothness.ts",
     "bonds": "node tools/bonds.ts",
     "masters": "node tools/masters.ts",

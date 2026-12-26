@@ -12,6 +12,7 @@ import type { ChronicleEvent, Faction, Person, World } from '../types.ts';
 import { TICKS_PER_YEAR } from '../types.ts';
 import { rankName } from '../rules.ts';
 import { below, clamp, div, roll } from '../util.ts';
+import { tell } from '../../text/lines.ts';
 import { t, type Tuning } from '../tuning.ts';
 import { age, alive, fullName, members } from '../people.ts';
 import { secluded } from '../seclusion.ts';
@@ -308,10 +309,16 @@ function formatSubjectiveDetail(w: World, rec: WitnessRecord, obs: WitnessObserv
   if (rec.kind === 'marriage') {
     return fillTemplate(TPL.marriage, { who, county: cName });
   }
-  if (rec.subjectPerson >= 0) {
-    return fillTemplate(TPL.generic, { who, kind: rec.kind, county: cName });
-  }
-  return fillTemplate(TPL.genericFaction, { faction: factionName, kind: rec.kind, county: cName });
+  // Every other kind is told from the line bank (docs/19), from what the witness perceived only.
+  const told = tell(
+    'news.what',
+    { kind: rec.kind, named: obs.person >= 0, rank: obs.farBeyond ? 'beyond' : obs.rank >= 0 ? 'known' : 'unknown' },
+    { who, house: factionName, county: cName, rank: obs.rank >= 0 ? rankName(obs.rank) : 'an unknown rank' },
+    { keys: [w.seed, rec.eventIndex, obs.witness], capital: false },
+  );
+  if (told.line) return told.text;
+  if (rec.subjectPerson >= 0) return fillTemplate(TPL.generic, { who, county: cName });
+  return fillTemplate(TPL.genericFaction, { faction: factionName, county: cName });
 }
 
 function buildFactionEventMap(state: NewsState, factionId: number): Map<number, number> {
